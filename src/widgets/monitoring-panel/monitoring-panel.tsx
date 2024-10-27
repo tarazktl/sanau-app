@@ -1,0 +1,23 @@
+"use client";
+import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
+import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
+import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
+import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
+import { HeaderTitle, MeterTypeTabs, TReactFC } from "@/shared";
+import { Grid, Title } from "@mantine/core";
+
+export const MonitoringPanel: TReactFC = () => {
+  return (
+    <>
+      <AdminLayoutHeaderPortal>
+        <HeaderTitle title="Мониторинг показаний" />
+      </AdminLayoutHeaderPortal>
+      <MeterTypeTabs />
+      <Grid columns={11}>
+        <Grid.Col span={3}>
+          <ReadoutLeftSection />
+        </Grid.Col>
+      </Grid>
+    </>
+  );
+};

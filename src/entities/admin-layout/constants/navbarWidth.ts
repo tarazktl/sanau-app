@@ -1,0 +1,1 @@
+export const ADMIN_LAYOUT_NAVBAR_WIDTH = 80;

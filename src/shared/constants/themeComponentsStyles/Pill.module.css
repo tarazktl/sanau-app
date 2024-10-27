@@ -1,0 +1,13 @@
+.root {
+  background-color: var(--mantine-white);
+  border: 1px solid var(--mantine-color-myGray-2);
+  border-radius: var(--mantine-radius-sm);
+  height: rem(32);
+  align-content: center;
+}
+
+.label {
+  font-size: rem(14);
+  align-self: center;
+  height: auto;
+}

@@ -1,0 +1,22 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 32px;
+  align-self: stretch;
+}
+
+.root label {
+  color: #344054;
+  min-width: 280px;
+}
+
+.mantine-Input-wrapper {
+  width: 688px;
+  /* outline: 5px solid #ed0b1a; */
+  
+}
+
+.root input {
+  width: 688px;
+}

@@ -1,0 +1,59 @@
+import { TReactFC, useCreateQueryParam } from "@/shared";
+import {
+  DateInput,
+  DatePicker,
+  DateTimePicker,
+  DateValue,
+} from "@mantine/dates";
+import { useSearchParams } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useState } from "react";
+import { match } from "ts-pattern";
+
+interface DateFilterProps {
+  label: string;
+  queryKey: string;
+  defaultValue: string;
+}
+
+export const DateFilter: TReactFC<DateFilterProps> = ({
+  label,
+  queryKey,
+  defaultValue,
+}) => {
+  const [queryParam, setQueryParam] = useQueryState(queryKey, {
+    defaultValue: defaultValue,
+  });
+  const onChange = (value: DateValue) => {
+    if (value) {
+      setQueryParam(value.toISOString());
+    } else {
+      setQueryParam(null);
+    }
+  };
+
+  return (
+    <>
+      {match(queryParam)
+        .with("HOURLY", () => (
+          <DateTimePicker
+            clearable
+            variant="filled"
+            valueFormat="DD.MM.YYYY HH:mm"
+            placeholder={label}
+            value={queryParam ? new Date(queryParam) : null}
+            onChange={onChange}
+          />
+        ))
+        .otherwise(() => (
+          <DateInput
+            clearable
+            variant="filled"
+            placeholder={label}
+            value={queryParam ? new Date(queryParam) : null}
+            onChange={onChange}
+          />
+        ))}
+    </>
+  );
+};

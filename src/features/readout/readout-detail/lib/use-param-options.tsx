@@ -1,0 +1,22 @@
+import {
+  electricParamOptions,
+  warmParamOptions,
+  waterParamOptions,
+} from "@/entities/readout/lib";
+import { TMeterType } from "@/shared";
+
+import { useParams } from "next/navigation";
+
+export const useParamOptions = () => {
+  const { meterType } = useParams() as { meterType: TMeterType };
+
+  if (meterType === "water") {
+    return waterParamOptions;
+  }
+
+  if (meterType === "warm") {
+    return warmParamOptions;
+  }
+
+  return electricParamOptions;
+};

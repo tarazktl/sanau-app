@@ -1,0 +1,12 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--mantine-spacing-lg);
+  padding-bottom: var(--mantine-spacing-lg);
+  background-color: #e9eef3;
+  border-bottom: none !important;
+}
+
+.headerWrapper {
+  flex: 1 1 auto;
+}

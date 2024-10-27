@@ -1,0 +1,137 @@
+import { IconHome, IconMain, IPrivilegeName, privilege } from "@/shared";
+import {
+  IconCategory,
+  IconChartArea,
+  IconClipboardCheck,
+  IconComponents,
+  IconDeviceDesktopAnalytics,
+  IconDiscount2,
+  IconFile,
+  IconFileCheck,
+  IconFileDescription,
+  IconLayoutDashboard,
+  IconLock,
+  IconNews,
+  IconRobot,
+  IconStack2,
+  IconUserCheck,
+  IconUsers,
+} from "@tabler/icons-react";
+import { ReactNode } from "react";
+
+export type TAdminNavLink = {
+  href?: string;
+  label?: string;
+  icon?: ReactNode;
+  links?: TAdminNavLink[];
+  requiredPermissions?: IPrivilegeName[];
+};
+
+const ICON_SIZE = 20;
+
+export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
+  {
+    href: "/main",
+    // icon: <IconComponents size={ICON_SIZE} stroke={1.5} />,
+    icon: <IconMain />,
+    label: "Главная",
+  },
+  {
+    href: "/readout/electric",
+    icon: <IconDiscount2 size={ICON_SIZE} stroke={1.5} />,
+    label: "Считывание показаний",
+    //requiredPermissions: [privilege.EMPLOYEE_VIEW],
+  },
+  {
+    href: "/reports",
+    icon: <IconFileDescription size={ICON_SIZE} stroke={1.5} />,
+    label: "Отчеты",
+    //requiredPermissions: [privilege.REQUEST_VIEW],
+  },
+  {
+    href: "/monitoring/electric",
+    icon: <IconDeviceDesktopAnalytics size={ICON_SIZE} stroke={1.5} />,
+    label: "Мониторинг показаний",
+    //requiredPermissions: [privilege.DEPARTMENT_VIEW],
+  },
+  {
+    icon: <IconUsers size={ICON_SIZE} stroke={1.5} />,
+    label: "Конфигурация системы",
+    links: [
+      {
+        href: "/meter-management/electric",
+        label: "Управление ПУ электроэнергии",
+      },
+      {
+        href: "/meter-management/water",
+        label: "Управление ПУ воды",
+      },
+      {
+        href: "/meter-management/gas",
+        label: "Управление ПУ газа",
+      },
+      {
+        href: "/meter-management/warm",
+        label: "Управление ПУ тепла",
+      },
+    ],
+  },
+  {
+    href: "/chat-bot",
+    icon: <IconRobot size={ICON_SIZE} stroke={1.5} />,
+    label: "Документы",
+    //requiredPermissions: [privilege.DOCUMENT_VIEW],
+  },
+  {
+    href: "/analytics",
+    icon: <IconChartArea size={ICON_SIZE} stroke={1.5} />,
+    label: "Проекты",
+    //requiredPermissions: [privilege.PROJECT_VIEW],
+  },
+  {
+    href: "/access-template",
+    icon: <IconLock size={ICON_SIZE} stroke={1.5} />,
+    label: "Онбординг",
+    //requiredPermissions: [privilege.ONBOARDING_VIEW],
+  },
+  {
+    icon: <IconNews size={ICON_SIZE} stroke={1.5} />,
+    label: "Пользователей",
+    // requiredPermissions: [
+    //   privilege.ROLE_CREATE,
+    //   privilege.ROLE_UPDATE,
+    //   privilege.ROLE_DELETE,
+    // ],
+    links: [
+      {
+        href: "/operators",
+        label: "Операторы",
+      },
+      {
+        href: "/clients",
+        label: "Клиенты",
+      },
+    ],
+  },
+
+  {
+    href: "/news",
+    icon: <IconNews size={ICON_SIZE} stroke={1.5} />,
+    label: "Роли",
+    // requiredPermissions: [
+    //   privilege.ROLE_CREATE,
+    //   privilege.ROLE_UPDATE,
+    //   privilege.ROLE_DELETE,
+    // ],
+    links: [
+      {
+        href: "/position",
+        label: "Должности",
+      },
+      {
+        href: "/role",
+        label: "Роли",
+      },
+    ],
+  },
+];

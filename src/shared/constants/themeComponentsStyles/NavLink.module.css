@@ -1,0 +1,10 @@
+.root {
+  &[data-variant='theme'] {
+    border-radius: var(--mantine-radius-sm);
+    padding: 6px 6px 6px 12px;
+
+    &:hover {
+      background: var(--mantine-color-gray-1);
+    }
+  }
+}
