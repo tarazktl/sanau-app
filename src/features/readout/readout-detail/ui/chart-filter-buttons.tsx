@@ -28,8 +28,8 @@ export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({}) => {
 
   return (
     <Grid>
-      {buttonOptions.map((button) => (
-        <Grid.Col span="content">
+      {buttonOptions.map((button, index) => (
+        <Grid.Col span="content" key={index}>
           <Button
             variant={chartSegmentValue === button.value ? "filled" : "outline"}
             key={button.value}

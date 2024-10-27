@@ -31,7 +31,6 @@ import { IStructure, TMeterStatus } from "../types/structureType";
 import { useGetStructure } from "../lib/use-get-structure";
 import { useTreeStore } from "../lib/use-tree-store";
 import { useEffect, useRef } from "react";
-import { StructureTreeItem } from "./structure-tree-item";
 import classes from "../lib/tree.module.css";
 import { useIntersection } from "@mantine/hooks";
 
@@ -125,17 +124,18 @@ export const MeterStructureTree: TReactFC = () => {
       renderNode={({ node, expanded, elementProps, hasChildren }) => {
         const { onClick, ...rest } = elementProps;
         return (
-          <StructureTreeItem
-            entry={entry}
-            ref={intersectionRef}
-            node={node}
-            expanded={expanded}
-            isLoadingChildren={isLoadingChildren}
-            nodeProps={node.nodeProps as IStructure}
-            onClick={onClick}
-            setMeterIdToParams={setMeterIdToParams}
-            {...rest}
-          />
+          // <StructureTreeItem
+          //   entry={entry}
+          //   ref={intersectionRef}
+          //   node={node}
+          //   expanded={expanded}
+          //   isLoadingChildren={isLoadingChildren}
+          //   nodeProps={node.nodeProps as IStructure}
+          //   onClick={onClick}
+          //   setMeterIdToParams={setMeterIdToParams}
+          //   {...rest}
+          // />
+          <div></div>
         );
       }}
     />

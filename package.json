@@ -8,6 +8,11 @@
     "start": "next start",
     "lint": "next lint"
   },
+  "pnpm": {
+    "overrides": {
+      "react-is": "^19.0.0-rc-cae764ce-20241025"
+    }
+  },
   "dependencies": {
     "@mantine/charts": "^7.13.4",
     "@mantine/code-highlight": "^7.13.4",
@@ -36,8 +41,8 @@
     "nuqs": "^2.0.4",
     "ofetch": "^1.4.1",
     "rc-tree": "^5.10.1",
-    "react": "19.0.0-rc-cae764ce-20241025",
-    "react-dom": "19.0.0-rc-cae764ce-20241025",
+    "react": "^19.0.0-rc-cae764ce-20241025",
+    "react-dom": "^19.0.0-rc-cae764ce-20241025",
     "react-imask": "^7.6.1",
     "recharts": "2",
     "ts-pattern": "^5.5.0",

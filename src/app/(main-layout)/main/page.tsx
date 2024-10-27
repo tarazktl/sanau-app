@@ -4,6 +4,7 @@ import { getPageMetadataResolver } from "@/shared";
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Box } from "@mantine/core";
 import { MainPanel } from "@/widgets/main-panel";
+import { BarChart } from "@mantine/charts";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   /**

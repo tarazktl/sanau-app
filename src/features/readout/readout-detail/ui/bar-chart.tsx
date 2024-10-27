@@ -41,7 +41,7 @@ export const BarChart: TReactFC<IBarChartProps> = ({ readoutData }) => {
       tickLine="y"
       withLegend
       minBarSize={3}
-     // withBarValueLabel
+      // withBarValueLabel
       xAxisProps={{ padding: { left: 0, right: 10 } }}
     />
   );

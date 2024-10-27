@@ -63,17 +63,15 @@ export const AdminLayoutNavbar: TReactFC = () => {
         }}
       >
         <ScrollAreaAutosize h={"calc(100vh - 200px)"} scrollHideDelay={0}>
-          {/* <Stack key="sideBar" align="center" pt={16} gap="xs">
-            {ADMIN_NAV_LINKS.map((link) => (
-              <div key={link.href}>
-                <NavLinkComponent
-                  key={link.href}
-                  link={link}
-                  pathname={pathname}
-                />
-              </div>
+          <Stack align="center" pt={16} gap="xs">
+            {ADMIN_NAV_LINKS.map((link, index) => (
+              <NavLinkComponent
+                key={`${link.href}-${index}`}
+                link={link}
+                pathname={pathname}
+              />
             ))}
-          </Stack> */}
+          </Stack>
         </ScrollAreaAutosize>
       </AppShellSection>
 

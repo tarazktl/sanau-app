@@ -1,6 +1,5 @@
 import { BoxComponentProps, Container, ContainerProps } from "@mantine/core";
 import cx from "clsx";
-import { forwardRef } from "react";
 import classes from "./AdminLayoutBodyContainer.module.css";
 import { TReactFC } from "@/shared";
 

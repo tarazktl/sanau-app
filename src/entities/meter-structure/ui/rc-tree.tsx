@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect } from "react";
 import Tree from "rc-tree";
 import { IStructure, TMeterStatus } from "../types/structureType";

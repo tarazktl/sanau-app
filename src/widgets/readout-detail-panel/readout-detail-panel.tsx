@@ -33,6 +33,7 @@ import {
   TReactFC,
   useQueryParam,
 } from "@/shared";
+import { LineChart } from "@mantine/charts";
 import {
   Button,
   Center,
@@ -122,8 +123,6 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
   const totalElements = readoutData?.pages[0]?.elementsSize ?? 0;
 
-  console.log("infiniteReadoutData = ", infiniteReadoutData);
-
   return (
     <>
       <AdminLayoutHeaderPortal>
@@ -139,6 +138,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
+
       <Paper p="md" mb="md">
         <Grid>
           <Grid.Col span="auto">
