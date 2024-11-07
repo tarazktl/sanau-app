@@ -1,5 +1,6 @@
 import { IconHome, IconMain, IPrivilegeName, privilege } from "@/shared";
 import {
+  IconBolt,
   IconCategory,
   IconChartArea,
   IconClipboardCheck,
@@ -53,6 +54,11 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     icon: <IconDeviceDesktopAnalytics size={ICON_SIZE} stroke={1.5} />,
     label: "Мониторинг показаний",
     //requiredPermissions: [privilege.DEPARTMENT_VIEW],
+  },
+  {
+    href: "/relay",
+    icon: <IconBolt size={ICON_SIZE} stroke={1.5} />,
+    label: "Управление нагрузкой",
   },
   {
     icon: <IconUsers size={ICON_SIZE} stroke={1.5} />,
