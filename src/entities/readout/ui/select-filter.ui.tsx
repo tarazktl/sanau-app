@@ -2,6 +2,7 @@ import { TReactFC, useCreateQueryParam, useQueryParam } from "@/shared";
 import {
   DatePeriodType,
   ElectricParamType,
+  GasParamType,
   OptionParamType,
   SelectOption,
   WarmParamType,
@@ -15,7 +16,9 @@ interface SelectFilterProps {
   label?: string;
   queryKey: string;
   selectData: SelectOption<
-    | OptionParamType<WarmParamType | ElectricParamType | WaterParamType>
+    | OptionParamType<
+        WarmParamType | ElectricParamType | WaterParamType | GasParamType
+      >
     | DatePeriodType
   >[];
   defaultValue: string;

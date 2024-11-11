@@ -6,7 +6,7 @@ export const getReleInfoById = async (
   type: TElectricDeviceType
 ): Promise<Rele> => {
   return oFetch(
-    `meter/relay`,
+    `/relay`,
     {
       method: "GET",
     },
@@ -23,7 +23,7 @@ export const confirmReleUpdateAction = async (
   password: string
 ): Promise<void> => {
   return oFetch(
-    `/meter/relay/${id}`,
+    `/relay/${id}`,
     {
       method: "PUT",
       body: JSON.stringify({ password }),

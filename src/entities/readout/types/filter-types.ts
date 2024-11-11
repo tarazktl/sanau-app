@@ -22,6 +22,8 @@ export type WaterParamType =
   | "waterIndication"
   | "signalIntensity";
 
+export type GasParamType = "usegascount" | "diff";
+
 export type OptionParamType<T> = "all" | T;
 
 export type DatePeriodType =

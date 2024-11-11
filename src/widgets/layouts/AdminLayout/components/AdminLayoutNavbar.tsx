@@ -48,7 +48,7 @@ export const AdminLayoutNavbar: TReactFC = () => {
               Sanau
             </Title>
             <Text lh={0.5} fz={11} c="dimmed">
-              Onboarding
+              light
             </Text>
           </Stack>
         </Group>

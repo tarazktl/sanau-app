@@ -10,4 +10,7 @@ export type TElectricDeviceType =
   | "dlms-otan"
   | "dlms-uspd"
   | "bluetooth"
-  | "alpha-meter";
+  | "alpha-meter"
+  //old
+  | "gprsMeter"
+  | "uspdMeter";

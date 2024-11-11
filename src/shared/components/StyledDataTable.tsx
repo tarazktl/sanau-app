@@ -34,21 +34,21 @@ export const StyledDataTable: TReactFC<TStyledDataTableProps> = ({
 
   const pageFromParams = searchParams.get(pageQueryName);
 
-  useEffect(() => {
-    if (setPage) {
-      setPage(pageFromParams ? Number(pageFromParams) : 1);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageFromParams]);
+  // useEffect(() => {
+  //   if (setPage) {
+  //     setPage(pageFromParams ? Number(pageFromParams) : 1);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [pageFromParams]);
 
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-      return params.toString();
-    },
-    [searchParams]
-  );
+  // const createQueryString = useCallback(
+  //   (name: string, value: string) => {
+  //     const params = new URLSearchParams(searchParams.toString());
+  //     params.set(name, value);
+  //     return params.toString();
+  //   },
+  //   [searchParams]
+  // );
 
   return (
     <Box
@@ -70,15 +70,15 @@ export const StyledDataTable: TReactFC<TStyledDataTableProps> = ({
         noRecordsText="Нет данных"
         height={height}
         borderRadius="md"
-        onPageChange={(page: number) => {
-          const newPage = page;
+        // onPageChange={(page: number) => {
+        //   const newPage = page;
 
-          push(
-            pathname + "?" + createQueryString(pageQueryName, String(newPage))
-          );
+        //   push(
+        //     pathname + "?" + createQueryString(pageQueryName, String(newPage))
+        //   );
 
-          props.onPageChange?.(page);
-        }}
+        //   props.onPageChange?.(page);
+        // }}
       />
     </Box>
   );

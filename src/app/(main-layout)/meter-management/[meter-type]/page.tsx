@@ -7,20 +7,24 @@ import { MainPanel } from "@/widgets/main-panel";
 import { ReadoutPanel } from "@/widgets/readout-panel";
 import { MeterManagementPanel } from "@/widgets/meter-management-panel/meter-management-panel";
 
-export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
-  /**
-   * @todo: fetch seller info title by id here
-   */
+export const generateMetadata = getPageMetadataResolver(
+  async ({ pageProps }) => {
+    /**
+     * @todo: fetch seller info title by id here
+     */
 
-  return {
-    title: "Конфигурация системы",
-  };
-});
+    return {
+      title: "Конфигурация системы",
+    };
+  }
+);
 
 const MeterManagement: NextPage = () => {
-  return <AdminLayoutBodyContainer withPadding>
-     <MeterManagementPanel />
-  </AdminLayoutBodyContainer>;
+  return (
+    <AdminLayoutBodyContainer withPadding>
+      <MeterManagementPanel />
+    </AdminLayoutBodyContainer>
+  );
 };
 
 export default MeterManagement;

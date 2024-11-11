@@ -8,7 +8,7 @@ import {
   WaterParamType,
 } from "../types/filter-types";
 
-export const electricPeriodOptions: {
+export const defaultPeriodOptions: {
   value: Exclude<DatePeriodType, "QUARTERLY">;
   label: string;
 }[] = [
@@ -70,6 +70,20 @@ export const waterPeriodOptions: {
   },
 ];
 
+export const warmParamOptions: {
+  value: WarmParamType;
+  label: string;
+}[] = [
+  {
+    value: "temperature",
+    label: "Температура",
+  },
+  {
+    value: "energy",
+    label: "Энергия",
+  },
+];
+
 export const periodSelectData: {
   [key in TMeterType]: SelectOption<
     | OptionParamType<WarmParamType | ElectricParamType | WaterParamType>
@@ -77,7 +91,7 @@ export const periodSelectData: {
   >[];
 } = {
   water: waterPeriodOptions,
-  electric: electricPeriodOptions,
-  warm: electricPeriodOptions,
-  gas: electricPeriodOptions,
+  electric: defaultPeriodOptions,
+  warm: defaultPeriodOptions,
+  gas: defaultPeriodOptions,
 };

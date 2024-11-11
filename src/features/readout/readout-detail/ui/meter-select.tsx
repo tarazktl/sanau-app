@@ -7,15 +7,19 @@ import {
   Group,
   Input,
   InputBase,
+  ScrollArea,
+  ScrollAreaAutosize,
   Select,
   Text,
   useCombobox,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useQueryState } from "nuqs";
-import { useMemo } from "react";
+import { parseAsBoolean, useQueryState } from "nuqs";
+import { useEffect, useMemo, useState } from "react";
 
 export const MeterSelect: TReactFC = () => {
+  const [value, setValue] = useState("");
+
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),
   });
@@ -26,12 +30,16 @@ export const MeterSelect: TReactFC = () => {
       defaultValue: "",
     }
   );
+  const [isSelectAll, setIsSelectAll] = useQueryState(
+    "isSelectAll",
+    parseAsBoolean.withDefault(false)
+  );
 
   const [selectedMeters] = useQueryState("selectedMeters", {
     defaultValue: "",
   });
 
-  const { data: metersInfo } = useQuery({
+  const { data: metersInfo, isLoading } = useQuery({
     queryKey: ["meters-info", selectedMeters],
     queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
     enabled: !!selectedMeters,
@@ -58,8 +66,13 @@ export const MeterSelect: TReactFC = () => {
       defaultValue: activeMeterInfo?.type ?? "",
     });
 
+  useEffect(() => {
+    setActiveSelectedMeterDeviceType(activeMeterInfo?.type ?? "");
+  }, [activeMeterInfo?.type]);
+
   return (
     <Combobox
+      disabled={isSelectAll}
       store={combobox}
       onOptionSubmit={(val, opt) => {
         //@ts-ignore
@@ -77,34 +90,48 @@ export const MeterSelect: TReactFC = () => {
     >
       <Combobox.Target>
         <InputBase
+          disabled={isSelectAll}
           component="button"
           type="button"
           pointer
           rightSection={<Combobox.Chevron />}
           rightSectionPointerEvents="none"
-          onClick={() => combobox.toggleDropdown()}
+          value={value}
+          onChange={(event) => {
+            setValue(event.currentTarget.value);
+            combobox.openDropdown();
+          }}
+          onClick={() => combobox.openDropdown()}
+          onFocus={() => combobox.closeDropdown()}
+          onBlur={() => combobox.closeDropdown()}
         >
           {activeMeterInfo?.serialNumber ?? activeMeterInfo?.title}
         </InputBase>
       </Combobox.Target>
 
       <Combobox.Dropdown>
-        {meterInfoGroupBuTypeToArrayDynamic &&
-          Object.keys(meterInfoGroupBuTypeToArrayDynamic).map((type) => (
-            <Combobox.Group key={type} label={`Тип прибора - (${type})`}>
-              {meterInfoGroupBuTypeToArrayDynamic[type].map((meter) => (
-                <Combobox.Option
-                  selected={meter.id === activeSelectedMeter}
-                  value={meter.id}
-                  key={meter.id}
-                >
-                  <Group gap="4" key={meter.id} aria-label={`${meter.id}`}>
-                    <Text size="xs">{meter.serialNumber ?? meter.title}</Text>
-                  </Group>
-                </Combobox.Option>
+        <Combobox.Options>
+          <ScrollAreaAutosize type="scroll" mah={250}>
+            {meterInfoGroupBuTypeToArrayDynamic &&
+              Object.keys(meterInfoGroupBuTypeToArrayDynamic).map((type) => (
+                <Combobox.Group key={type} label={`Тип прибора - (${type})`}>
+                  {meterInfoGroupBuTypeToArrayDynamic[type].map((meter) => (
+                    <Combobox.Option
+                      selected={meter.id === activeSelectedMeter}
+                      value={meter.id}
+                      key={meter.id}
+                    >
+                      <Group gap="4" key={meter.id} aria-label={`${meter.id}`}>
+                        <Text size="xs">
+                          {meter.serialNumber ?? meter.title}
+                        </Text>
+                      </Group>
+                    </Combobox.Option>
+                  ))}
+                </Combobox.Group>
               ))}
-            </Combobox.Group>
-          ))}
+          </ScrollAreaAutosize>
+        </Combobox.Options>
       </Combobox.Dropdown>
     </Combobox>
   );

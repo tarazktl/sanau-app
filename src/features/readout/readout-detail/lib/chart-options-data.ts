@@ -2,6 +2,7 @@ import {
   WaterParamType,
   WarmParamType,
   ElectricParamType,
+  GasParamType,
 } from "@/entities/readout/types";
 
 export const waterChartOptions: {
@@ -10,6 +11,13 @@ export const waterChartOptions: {
   consumption: "consumption",
   waterIndication: "waterIndication",
   signalIntensity: "signalIntensity",
+};
+
+export const gasChartOptions: {
+  [key in GasParamType]: GasParamType;
+} = {
+  usegascount: "usegascount",
+  diff: "diff",
 };
 
 export const electricChartOptions: {
@@ -104,6 +112,13 @@ export const waterSeriesColorsOptions: {
   signalIntensity: "#FF9800",
 };
 
+export const gasSeriesColorsOptions: {
+  [key: string]: string;
+} = {
+  usegascount: "#FFC107",
+  diff: "#FF5722",
+};
+
 export const electricSeriesNameOptions: {
   [key: string]: string;
 } = {
@@ -128,4 +143,11 @@ export const waterSeriesNameOptions: {
   consumption: "Потребление",
   waterIndication: "Индикация воды",
   signalIntensity: "Интенсивность сигнала",
+};
+
+export const gasSeriesNameOptions: {
+  [key: string]: string;
+} = {
+  usegascount: "Показания",
+  diff: "Разница",
 };

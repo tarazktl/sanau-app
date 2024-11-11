@@ -7,7 +7,7 @@ import { MonitoringPanel } from "@/widgets/monitoring-panel";
 import { Box } from "@mantine/core";
 import { Suspense } from "react";
 
-export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
+export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => {
   /**
    * @todo: fetch seller info title by id here
    */

@@ -10,7 +10,6 @@ export const getOperators = async ({
   query: string;
   privileges: string[];
   createTo: string | null;
-  sortBy?: string;
 }): Promise<BaseQueryResponse<IOperator>> => {
   return oFetch(
     "operators",
