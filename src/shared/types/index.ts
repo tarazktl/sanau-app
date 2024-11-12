@@ -2,7 +2,6 @@ export * from "./app";
 export * from "./baseQueryResponse";
 export * from "./iconProps";
 export * from "./idName";
-export * from "./mantine-extensions.d";
 export * from "./metadata";
 export * from "./meter-type";
 export * from "./modals";

@@ -7,7 +7,7 @@ import { MainPanel } from "@/widgets/main-panel";
 import { ReadoutPanel } from "@/widgets/readout-panel";
 import { Suspense } from "react";
 
-export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
+export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => {
   /**
    * @todo: fetch seller info title by id here
    */

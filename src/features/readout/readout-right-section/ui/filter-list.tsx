@@ -1,12 +1,10 @@
 import {
   electricParamOptions,
-  electricPeriodOptions,
   paramSelectData,
-  periodSelectData,
   warmParamOptions,
   waterParamOptions,
-  waterPeriodOptions,
 } from "@/entities/readout/lib";
+import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import {
   OptionParamType,
   WarmParamType,
@@ -16,7 +14,7 @@ import {
   SelectOption,
 } from "@/entities/readout/types";
 import { DateFilter, SelectFilter } from "@/entities/readout/ui";
-import { TMeterType, TReactFC } from "@/shared";
+import { TMeterType, TReactFC, useQueryParam } from "@/shared";
 import { Grid } from "@mantine/core";
 import { useParams, useSearchParams } from "next/navigation";
 
@@ -26,6 +24,13 @@ export const ReadoutFilterList: TReactFC = () => {
   const previousMonthDate = new Date(
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
+
+  const dateFrom = useQueryParam("dateFrom");
+
+  const disabledDates = {
+    to: new Date(),
+    from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
+  };
 
   return (
     <Grid>
@@ -50,6 +55,8 @@ export const ReadoutFilterList: TReactFC = () => {
           defaultValue={previousMonthDate.toISOString()}
           queryKey="dateFrom"
           label="Дата от"
+          minDate={disabledDates.from}
+          maxDate={disabledDates.to}
         />
       </Grid.Col>
       <Grid.Col span={3}>
@@ -57,6 +64,8 @@ export const ReadoutFilterList: TReactFC = () => {
           defaultValue={new Date().toISOString()}
           queryKey="dateTo"
           label="Дата до"
+          maxDate={disabledDates.to}
+          minDate={dateFrom ? new Date(dateFrom) : disabledDates.from}
         />
       </Grid.Col>
     </Grid>

@@ -1,8 +1,7 @@
 import { DefaultMantineColor, MantineColorsTuple, MantineThemeColors } from '@mantine/core';
 import { stringToColorHash } from './stringToColorHash';
-import { ExtendedCustomColors } from '../types';
 
-export type ColorPalette = Record<ExtendedCustomColors, MantineColorsTuple>;
+export type ColorPalette = Record<any, MantineColorsTuple>;
 
 export const colorFromHash = (
   str: string,

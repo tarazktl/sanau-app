@@ -123,7 +123,6 @@ const CustomTreeNode = ({
 export const RCStructureTree = () => {
   const { expandedKeys, setExpandedKeys, treeData } = useTreeStore();
   const { meterType } = useParams();
-
   const { setQueryParam, deleteQueryParam } = useCreateQueryParam();
   const searchParams = useSearchParams();
   const meterStatus = searchParams.get("meterStatus") ?? "ALL";

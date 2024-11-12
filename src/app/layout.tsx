@@ -1,4 +1,3 @@
-import { TReactFC } from "@/shared";
 import { ColorSchemeScript } from "@mantine/core";
 
 import "@mantine/core/styles.css";
@@ -16,12 +15,13 @@ import "mantine-contextmenu/styles.layer.css";
 import "./layout.css";
 
 import { AppProvider } from "@/application/providers/app.provider";
+import React, { FC, Ref } from "react";
 
-type Props = {
+export default function RootLayout({
+  children,
+}: {
   children: React.ReactNode;
-};
-
-const RootLayout: TReactFC<Props> = ({ children, ...props }) => {
+}) {
   return (
     <html suppressHydrationWarning>
       <head>
@@ -36,6 +36,4 @@ const RootLayout: TReactFC<Props> = ({ children, ...props }) => {
       </body>
     </html>
   );
-};
-
-export default RootLayout;
+}

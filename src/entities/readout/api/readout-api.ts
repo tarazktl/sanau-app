@@ -5,7 +5,7 @@ import {
   PAGE_SIZE,
   TElectricDeviceType,
 } from "@/shared";
-import { IReadoutMeter } from "../types/readout-meter-type";
+import { DetailMeterInfo, IReadoutMeter } from "../types/readout-meter-type";
 import { TMeterStatus } from "@/entities/meter-structure/types/structureType";
 import { SearchField } from "../types/search-field-types";
 import {
@@ -71,7 +71,7 @@ export const getAllReadoutMeterIds = async ({
 export const getMeterInfo = async (
   meterId: string,
   type: TElectricDeviceType
-): Promise<IReadoutMeter> => {
+): Promise<DetailMeterInfo> => {
   return oFetch(
     "read-data/info",
     {

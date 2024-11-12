@@ -48,3 +48,32 @@ export type IReadoutMeter = {
   waterPipeInstallationPositionReverseAlarm: null | string;
   waterPipeLeakageFaultAlarm: null | boolean;
 };
+
+export type DetailMeterInfo = {
+  address: null | string;
+  avtoCounter: "Да" | "Нет";
+  checkTime: string;
+  fio: string;
+  manufacturer: null | string;
+  relayStatus: boolean;
+  relayUpdatedAt: string;
+  organization: null | string;
+  personalAccountNumber: string;
+  startTime: string;
+  type: string;
+  vid: string;
+  temperature: number;
+  battery: number;
+
+  imsi: string;
+  iccid: string;
+  signalNoise: number;
+  iccId: string;
+  softwareVersion: string;
+  spareBatteryMilliVolt: number;
+  caliber: string;
+  signalIntensity: number;
+  imei: string;
+  workTime: string;
+  csq: string;
+};

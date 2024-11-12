@@ -6,15 +6,17 @@ import { Box } from "@mantine/core";
 import { MainPanel } from "@/widgets/main-panel";
 import { BarChart } from "@mantine/charts";
 
-export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
-  /**
-   * @todo: fetch seller info title by id here
-   */
+export const generateMetadata = getPageMetadataResolver(
+  async ({ pageProps }) => {
+    /**
+     * @todo: fetch seller info title by id here
+     */
 
-  return {
-    title: "Главная",
-  };
-});
+    return {
+      title: "Главная",
+    };
+  }
+);
 
 const Main: NextPage = () => {
   return (

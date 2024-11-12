@@ -13,6 +13,7 @@ import {
   IWaterReadout,
 } from "@/entities/readout/types";
 import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
+import { ReadoutDetail } from "@/features/readout/readout-detail/readout-detail";
 import { MeterSelect } from "@/features/readout/readout-detail/ui";
 import { BarChart } from "@/features/readout/readout-detail/ui/bar-chart";
 import { Chart } from "@/features/readout/readout-detail/ui/chart";
@@ -33,14 +34,17 @@ import {
   TReactFC,
   useQueryParam,
 } from "@/shared";
+import { HintPopover } from "@/shared/components/hint-popover";
 import { LineChart } from "@mantine/charts";
 import {
   Button,
   Center,
+  Checkbox,
   Grid,
   Group,
   Loader,
   Paper,
+  Stack,
   Title,
 } from "@mantine/core";
 import {
@@ -50,7 +54,7 @@ import {
 } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
 
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
@@ -61,7 +65,10 @@ export const ReadoutDetailPanel: TReactFC = () => {
   const dateTo = useQueryParam("dateTo");
   const period = useQueryParam("period") ?? "ALL";
 
-  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(0));
+  const [isSelectAll, setIsSelectAll] = useQueryState(
+    "isSelectAll",
+    parseAsBoolean.withDefault(false)
+  );
 
   const { data: metersInfo } = useQuery({
     queryKey: ["meters-info", activeSelectedMeter],
@@ -71,7 +78,9 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
   const getInfiniteReadout = ({ pageParam }: { pageParam: number }) => {
     return getReadout({
-      meterIds: (activeSelectedMeter as string).split(","),
+      meterIds: isSelectAll
+        ? (selectedMeters as string).split(",")
+        : (activeSelectedMeter as string).split(","),
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
@@ -102,7 +111,14 @@ export const ReadoutDetailPanel: TReactFC = () => {
     isFetchingNextPage,
     fetchNextPage,
   } = useInfiniteQuery({
-    queryKey: ["readout-data", activeSelectedMeter, dateFrom, dateTo, period],
+    queryKey: [
+      "readout-data",
+      activeSelectedMeter,
+      dateFrom,
+      dateTo,
+      period,
+      isSelectAll,
+    ],
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
       return allPages.length * 1;
@@ -129,9 +145,9 @@ export const ReadoutDetailPanel: TReactFC = () => {
         <Group justify="space-between">
           <HeaderTitle title="Считывание показаний" />
           <Group>
-            <Button leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}>
+            {/* <Button leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}>
               Показать
-            </Button>
+            </Button> */}
             <Button leftSection={<IconSettingsAutomation size={ICON_SIZE} />}>
               Считать показания
             </Button>
@@ -139,37 +155,13 @@ export const ReadoutDetailPanel: TReactFC = () => {
         </Group>
       </AdminLayoutHeaderPortal>
 
-      <Paper p="md" mb="md">
-        <Grid>
-          <Grid.Col span="auto">
-            <MeterSelect />
-          </Grid.Col>
-
-          <Grid.Col
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            span="content"
-          >
-            <ReleSwitch />
-          </Grid.Col>
-        </Grid>
-      </Paper>
-      <Paper p="md" mb="md">
-        <ReadoutFilterList />
-      </Paper>
-      <Chart readoutData={infiniteReadoutData as any} isLoading={isLoading} />
-      <Paper p="md">
-        <ReadoutDetailTable
-          fetchNextPage={fetchNextPage}
-          totalElements={totalElements}
-          isLoading={isLoading || isFetchingNextPage}
-          readoutData={infiniteReadoutData ?? []}
-        />
-      </Paper>
+      <ReadoutDetail
+        infiniteReadoutData={infiniteReadoutData}
+        fetchNextPage={fetchNextPage}
+        totalElements={totalElements}
+        isLoading={isLoading}
+        isFetchingNextPage={isFetchingNextPage}
+      />
     </>
   );
 };

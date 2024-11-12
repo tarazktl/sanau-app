@@ -1,8 +1,16 @@
 import { Metadata, ResolvingMetadata } from "next";
-import { MetadataPageProps } from "../types";
+// import { MetadataPageProps } from "../types";
+
+type MetadataPageProps = {
+  params: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 type GetMetadataOptions = {
-  pageProps: MetadataPageProps;
+  pageProps: {
+    params: { [key: string]: string | string[] | undefined };
+    searchParams: { [key: string]: string | string[] | undefined };
+  };
 };
 
 type GetMetadata = (
@@ -15,8 +23,12 @@ export const getPageMetadataResolver =
     { params, searchParams }: MetadataPageProps,
     parent: ResolvingMetadata
   ): Promise<Metadata> => {
+    // Ожидаем выполнения промисов params и searchParams
+    const resolvedParams = await params;
+    const resolvedSearchParams = await searchParams;
+
     const metadata = await getMetadata({
-      pageProps: { params, searchParams },
+      pageProps: { params: resolvedParams, searchParams: resolvedSearchParams },
     });
 
     return {

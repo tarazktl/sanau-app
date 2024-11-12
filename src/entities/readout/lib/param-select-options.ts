@@ -2,6 +2,7 @@ import { TMeterType } from "@/shared";
 import {
   DatePeriodType,
   ElectricParamType,
+  GasParamType,
   OptionParamType,
   SelectOption,
   WarmParamType,
@@ -91,6 +92,20 @@ export const waterParamOptions: {
   },
 ];
 
+export const gasParamOptions: {
+  value: GasParamType;
+  label: string;
+}[] = [
+  {
+    value: "usegascount",
+    label: "Потребление",
+  },
+  {
+    value: "diff",
+    label: "Разница",
+  },
+];
+
 export const allParamOptions: {
   value: "all";
   label: "Все";
@@ -103,12 +118,14 @@ export const allParamOptions: {
 
 export const paramSelectData: {
   [key in TMeterType]: SelectOption<
-    | OptionParamType<WarmParamType | ElectricParamType | WaterParamType>
+    | OptionParamType<
+        WarmParamType | ElectricParamType | WaterParamType | GasParamType
+      >
     | DatePeriodType
   >[];
 } = {
   water: [...allParamOptions, ...waterParamOptions],
   electric: [...allParamOptions, ...electricParamOptions],
   warm: [...allParamOptions, ...warmParamOptions],
-  gas: [...allParamOptions, ...electricParamOptions],
+  gas: [...allParamOptions, ...gasParamOptions],
 };

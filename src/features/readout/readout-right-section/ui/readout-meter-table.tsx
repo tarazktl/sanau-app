@@ -13,8 +13,9 @@ import { useContextMenu } from "mantine-contextmenu";
 import { IconColumnRemove, IconColumns3 } from "@tabler/icons-react";
 import { IReadoutMeter, SearchField } from "@/entities/readout/types";
 import { useQueryState } from "nuqs";
-import { paramSelectData, periodSelectData } from "@/entities/readout/lib";
+import { paramSelectData } from "@/entities/readout/lib";
 import { useColumns } from "../lib/use-columns.ui";
+import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 
 export const ReadoutMeterTable: TReactFC = () => {
   const { showContextMenu } = useContextMenu();

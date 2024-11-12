@@ -39,3 +39,8 @@ export const ReadoutPanel: TReactFC = () => {
     </>
   );
 };
+
+// featura - > enti x
+
+
+// enti -> featura -> widget -> page(app)

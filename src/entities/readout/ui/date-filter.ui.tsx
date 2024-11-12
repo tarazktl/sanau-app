@@ -14,12 +14,16 @@ interface DateFilterProps {
   label: string;
   queryKey: string;
   defaultValue: string;
+  minDate?: Date;
+  maxDate?: Date;
 }
 
 export const DateFilter: TReactFC<DateFilterProps> = ({
   label,
   queryKey,
   defaultValue,
+  minDate,
+  maxDate,
 }) => {
   const [queryParam, setQueryParam] = useQueryState(queryKey, {
     defaultValue: defaultValue,
@@ -38,6 +42,8 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
         .with("HOURLY", () => (
           <DateTimePicker
             clearable
+            minDate={minDate}
+            maxDate={maxDate}
             variant="filled"
             valueFormat="DD.MM.YYYY HH:mm"
             placeholder={label}
@@ -48,6 +54,8 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
         .otherwise(() => (
           <DateInput
             clearable
+            minDate={minDate}
+            maxDate={maxDate}
             variant="filled"
             placeholder={label}
             value={queryParam ? new Date(queryParam) : null}

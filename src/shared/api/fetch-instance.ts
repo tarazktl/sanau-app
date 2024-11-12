@@ -1,4 +1,3 @@
-import { parse } from "cookie";
 import { AUTH_TOKEN_COOKIE, BASE_API_URL, BASE_PATH } from "../constants";
 import { getCookie } from "cookies-next";
 
@@ -33,8 +32,9 @@ export const oFetch = async (
 
   if (isServer) {
     const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
 
-    const token = cookies().get(AUTH_TOKEN_COOKIE)?.value;
+    const token = cookieStore.get(AUTH_TOKEN_COOKIE)?.value;
 
     if (token) {
       authorization = `Bearer ${token}`;
