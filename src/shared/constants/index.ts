@@ -1,3 +1,4 @@
+export * from "./accept-image";
 export * from "./appConfig";
 export * from "./authTokenCookie";
 export * from "./dropzoneAcceptTypes";

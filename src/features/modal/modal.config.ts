@@ -1,18 +1,18 @@
-import { CreateShopModal } from "@/widgets/modals/create-shop/create-shop.modal";
+import { UploadAttachmentModal } from "@/widgets/modals/create-shop/upload-attachment-modal";
 
 import { OpenContextModal } from "@/shared/types";
 
 import { styles } from "./modal-styles";
 
 export const globalModalList = {
-  [CreateShopModal.id]: CreateShopModal.Component,
+  [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
 
 type ModalDict = {
-  [CreateShopModal.id]: React.ComponentProps<
-    typeof CreateShopModal.Component
+  [UploadAttachmentModal.id]: React.ComponentProps<
+    typeof UploadAttachmentModal.Component
   >["innerProps"];
 };
 
@@ -21,8 +21,8 @@ export type ModalInnerProps<T extends AppModals> = ModalDict[T];
 export const APP_MODALS_DEFAULT_PROPS: {
   [key in AppModals]: OpenContextModal;
 } = {
-  [CreateShopModal.id]: {
-    modal: CreateShopModal.id,
+  [UploadAttachmentModal.id]: {
+    modal: UploadAttachmentModal.id,
     size: 480,
     styles,
   },
@@ -31,5 +31,5 @@ export const APP_MODALS_DEFAULT_PROPS: {
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [key in AppModals]: ModalInnerProps<key>;
 } = {
-  [CreateShopModal.id]: {},
+  [UploadAttachmentModal.id]: {},
 } as const;

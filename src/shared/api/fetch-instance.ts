@@ -1,6 +1,26 @@
 import { AUTH_TOKEN_COOKIE, BASE_API_URL, BASE_PATH } from "../constants";
 import { getCookie } from "cookies-next";
 
+function normalizeHeaders(
+  headersInit: HeadersInit | undefined
+): Record<string, string> {
+  const headers: Record<string, string> = {};
+
+  if (headersInit instanceof Headers) {
+    headersInit.forEach((value, key) => {
+      headers[key] = value;
+    });
+  } else if (Array.isArray(headersInit)) {
+    headersInit.forEach(([key, value]) => {
+      headers[key] = value;
+    });
+  } else if (headersInit) {
+    Object.assign(headers, headersInit);
+  }
+
+  return headers;
+}
+
 const isServer = typeof window === "undefined";
 const createQueryString = (params: Record<string, any>): string => {
   const query = new URLSearchParams();
@@ -47,10 +67,12 @@ export const oFetch = async (
     }
   }
 
-  const headers = {
-    ...options.headers,
-    Authorization: authorization,
-  };
+  const headers = normalizeHeaders(options.headers);
+  headers.Authorization = authorization;
+
+  if (options.body instanceof FormData) {
+    delete headers["Content-Type"];
+  }
 
   const queryString = params ? `?${createQueryString(params)}` : "";
 

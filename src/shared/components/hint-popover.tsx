@@ -4,6 +4,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { match } from "ts-pattern";
 
 import { forwardRef, useState } from "react";
+import { TReactFC } from "../types";
 
 type HintPopoverProps = {
   text: string | React.ReactNode;
@@ -33,13 +34,7 @@ export function HintPopover({
       position="bottom"
       withArrow
       shadow="md"
-      opened={
-        openPopover === "hover"
-          ? hovered
-          : openPopover === "click"
-          ? undefined
-          : false
-      }
+      opened={hovered}
       offset={{
         mainAxis: 10,
         crossAxis: -35,
@@ -54,23 +49,20 @@ export function HintPopover({
 type PopoverTargetProps = {
   icon: React.ReactNode;
 };
-const PopoverTarget = forwardRef<HTMLDivElement, PopoverTargetProps>(
-  (props, ref) => {
-    return (
-      <Popover.Target>
-        <Center
-          className="hint-popover-target"
-          ref={ref}
-          component="span"
-          style={{ cursor: "pointer" }}
-        >
-          {props.icon}
-        </Center>
-      </Popover.Target>
-    );
-  }
-);
-PopoverTarget.displayName = "PopoverTarget";
+const PopoverTarget: TReactFC<PopoverTargetProps> = ({ icon, ref }) => {
+  return (
+    <Popover.Target>
+      <Center
+        className="hint-popover-target"
+        ref={ref}
+        component="span"
+        style={{ cursor: "pointer" }}
+      >
+        {icon}
+      </Center>
+    </Popover.Target>
+  );
+};
 
 type PopoverContentProps = {
   text: string | React.ReactNode;

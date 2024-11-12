@@ -22,7 +22,7 @@ export default function Error({
           mah={200}
           width={200}
           height={200}
-          src={errorImage}
+          src={errorImage ?? null}
           alt="Error"
           priority
         />

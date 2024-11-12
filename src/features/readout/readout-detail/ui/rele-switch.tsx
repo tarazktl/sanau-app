@@ -11,6 +11,7 @@ export const ReleSwitch: TReactFC = () => {
   const activeMeterDeviceType = useQueryParam(
     "activeMeterDeviceType"
   ) as TElectricDeviceType;
+
   const [isSelectAll, setIsSelectAll] = useQueryState(
     "isSelectAll",
     parseAsBoolean.withDefault(false)
@@ -18,7 +19,11 @@ export const ReleSwitch: TReactFC = () => {
 
   const { data } = useQuery({
     queryKey: ["rele-switch"],
-    queryFn: () => getReleInfoById(activeMeterId, activeMeterDeviceType),
+    queryFn: () =>
+      getReleInfoById(
+        activeMeterId,
+        activeMeterDeviceType === "uspdMeter" ? "uspd" : activeMeterDeviceType
+      ),
     enabled: !!activeMeterId || !!activeMeterDeviceType,
   });
 

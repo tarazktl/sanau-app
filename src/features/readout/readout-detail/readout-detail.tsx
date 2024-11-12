@@ -24,6 +24,8 @@ import { parseAsBoolean, useQueryState } from "nuqs";
 import { useQuery } from "@tanstack/react-query";
 import { getMeterInfo, getMeterInfoByMeterIds } from "@/entities/readout/api";
 import { useMemo } from "react";
+import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
+import { useDrawerStore } from "./lib/drawer-store";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -44,6 +46,8 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     "isSelectAll",
     parseAsBoolean.withDefault(false)
   );
+
+  const { open } = useDrawerStore();
 
   const [activeSelectedMeter] = useQueryState("activeSelectedMeter", {
     defaultValue: "",
@@ -69,11 +73,8 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
         activeSelectedMeter as string,
         activeMeterInfo?.type as TElectricDeviceType
       ),
-    enabled:
-      !!selectedMeters || !activeSelectedMeter || activeMeterInfo === undefined,
+    enabled: !!activeSelectedMeter && !!activeMeterInfo,
   });
-
-  console.log("detailMeterInfo =", detailMeterInfo);
 
   return (
     <>
@@ -111,6 +112,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                   </Text>
                 }
               >
+                <MeterAttachmentDrawer />
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Text fz={13}>Название прибора учета:</Text>
@@ -159,7 +161,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                   </Group>
                 </Stack>
                 <Group justify="center">
-                  <Button variant="light" leftSection={<IconDocument />}>
+                  <Button
+                    variant="light"
+                    onClick={open}
+                    leftSection={<IconDocument />}
+                  >
                     Посмотреть приложенные документы
                   </Button>
                 </Group>

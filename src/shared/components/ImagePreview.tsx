@@ -1,54 +1,40 @@
 "use client";
 
-import { TReactFC } from "@/shared";
 import {
   ActionIcon,
   Box,
   Card,
-  Group,
   Image as MantineImage,
-  Stack,
   FileButton,
-  Button,
   UnstyledButton,
-  Text,
-  MantineRadius,
-  Loader,
 } from "@mantine/core";
 import { useHover } from "@mantine/hooks";
-import {
-  IconEdit,
-  IconReload,
-  IconTrash,
-  IconUpload,
-} from "@tabler/icons-react";
+import { IconTrash, IconUpload } from "@tabler/icons-react";
+
 import Image from "next/image";
-import { useRef, useState } from "react";
-export interface IImageFilePreviewProps {
-  label?: string;
+
+import { useRef } from "react";
+
+export interface ImageFilePreviewProps {
   onDeleteFile?: () => void;
-  url: string;
-  onChangeFile?: (file: File) => void;
-  width?: number | string;
-  height?: number | string;
+  url: string | null;
+  onChangeFile: (file: File | null) => void;
+  width?: number;
+  height?: number;
   isEditable?: boolean;
   onSelectPhoto?: () => void;
-  radius?: MantineRadius;
-  loading?: boolean;
+  accept?: string;
 }
 
-export const ImagePreview: TReactFC<IImageFilePreviewProps> = ({
+export function ImagePreview({
   onDeleteFile,
   url,
   onChangeFile,
-  width = 100,
-  height = 130,
+  width = 60,
+  height = 78,
   isEditable = true,
-  onSelectPhoto,
-  label,
-  radius = "sm",
-  loading,
-}) => {
+  accept,
+}: ImageFilePreviewProps) {
   const { hovered, ref } = useHover();
 
   const resetRef = useRef<() => void>(null);
@@ -58,68 +44,67 @@ export const ImagePreview: TReactFC<IImageFilePreviewProps> = ({
   };
 
   const onChange = (file: File | null) => {
-    if (!file) return;
-
-    onChangeFile && onChangeFile(file);
+    onChangeFile(file);
     clearFile();
   };
 
   if (!isEditable) {
     return (
-      <Box>
-        {label && (
-          <Text fw={500} fz={12} mb={5}>
-            {label}
-          </Text>
-        )}
-        <Card
-          style={{
-            position: "relative",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            borderRadius: "sm",
-            overflow: "hidden",
-            width: "100%",
-            maxHeight: height,
-            minHeight: height,
-            minWidth: width,
-            cursor: "pointer",
-            background: "transparent",
-          }}
-        >
-          <MantineImage
-            radius={radius}
-            alt={url}
-            component={Image}
-            src={url}
-            fit="cover"
-            fill
-            style={{
-              transition: "opacity 0.2s",
-              width: "100%",
-            }}
-            fallbackSrc={"/images/default-avatar.png"}
-          />
-        </Card>
-      </Box>
+      <Card
+        className="image-preview-non-editable"
+        style={{
+          position: "relative",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          borderRadius: "sm",
+          overflow: "hidden",
+          maxHeight: height,
+          maxWidth: width,
+          minHeight: height,
+          minWidth: width,
+          cursor: "pointer",
+        }}
+      >
+        <MantineImage
+          radius="sm"
+          alt={""}
+          component={Image}
+          width={width}
+          height={height}
+          mih={height}
+          miw={width}
+          src={url}
+          content="cover"
+        />
+      </Card>
     );
   }
 
   return (
-    <Box>
-      {label && (
-        <Text fw={500} fz={12} mb={5}>
-          {label}
-        </Text>
+    <Box ref={ref} pos="relative" className="image-preview">
+      {hovered && (
+        <ActionIcon
+          className="image-preview-action-icon"
+          size="sm"
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            backgroundColor: "var(--mantine-color-red-6)",
+            color: "white",
+            padding: "2px 4px",
+            zIndex: 10000,
+          }}
+          color="white"
+          onClick={onDeleteFile}
+        >
+          <IconTrash size={20} />
+        </ActionIcon>
       )}
-
-      <FileButton resetRef={resetRef} onChange={onChange}>
+      <FileButton accept={accept} resetRef={resetRef} onChange={onChange}>
         {(props) => (
           <Card
-            component={UnstyledButton}
-            ref={ref}
-            withBorder
             style={{
               position: "relative",
               display: "flex",
@@ -129,47 +114,25 @@ export const ImagePreview: TReactFC<IImageFilePreviewProps> = ({
               overflow: "hidden",
               cursor: "pointer",
               // opacity: hovered ? 0.7 : 1,
-              width: "100%",
               maxHeight: height,
-
+              maxWidth: width,
               minHeight: height,
               minWidth: width,
             }}
+            component={UnstyledButton}
             {...props}
           >
             <MantineImage
-              radius={radius}
-              alt={url}
+              radius="sm"
+              alt={""}
               component={Image}
-              style={{
-                transition: "opacity 0.2s",
-                width: "100%",
-              }}
-              fill
+              width={width}
+              height={height}
+              mih={height}
+              miw={width}
               src={url}
-              fit="cover"
-              fallbackSrc={"/images/default-female-user.jpg"}
+              content="cover"
             />
-            {loading && (
-              <Box
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  backgroundColor: "rgba(0, 0, 0, 0.6)",
-                  color: "white",
-                  padding: "2px 4px",
-                  zIndex: 10,
-                  width: "100%",
-                  height: "100%",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
-                <Loader size="sm" />
-              </Box>
-            )}
             {hovered && (
               <Box
                 style={{
@@ -187,7 +150,7 @@ export const ImagePreview: TReactFC<IImageFilePreviewProps> = ({
                   alignItems: "center",
                 }}
               >
-                <IconUpload size={30} />
+                <IconUpload size={20} />
               </Box>
             )}
           </Card>
@@ -195,4 +158,4 @@ export const ImagePreview: TReactFC<IImageFilePreviewProps> = ({
       </FileButton>
     </Box>
   );
-};
+}
