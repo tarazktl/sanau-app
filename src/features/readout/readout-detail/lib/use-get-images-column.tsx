@@ -24,7 +24,6 @@ export const useGetImagesColumns = () => {
     mutationKey: ["image-table", activeSelectedMeterId],
     mutationFn: deleteAttachment,
     onSuccess: () => {
-      console.log("success");
       queryClient.invalidateQueries({
         queryKey: ["image-table", activeSelectedMeterId],
       });
@@ -53,7 +52,6 @@ export const useGetImagesColumns = () => {
         },
       });
     } catch (error) {
-      console.log(error);
       showErrorNotification({
         updateId: "delete-photo",
         notificationProps: {

@@ -12,7 +12,6 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  console.log("error", error.message);
   return (
     <Center h={"calc(100vh - 300px)"}>
       <Stack align="center">

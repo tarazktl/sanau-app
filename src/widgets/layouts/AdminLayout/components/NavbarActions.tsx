@@ -31,7 +31,6 @@ export const NavbarActions: TReactFC = () => {
     deleteCookie("refreshToken");
     push("/auth/sign-in");
     window.location.reload();
-    console.log("logout");
   };
 
   return (

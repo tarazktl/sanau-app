@@ -71,7 +71,6 @@ function UploadAttachmentModalComponent({
     mutationKey: ["image-table", activeSelectedMeterId],
     mutationFn: uploadPhoto,
     onSuccess: () => {
-      console.log("success");
       queryClient.invalidateQueries({
         queryKey: ["image-table", activeSelectedMeterId],
       });
@@ -163,7 +162,6 @@ function UploadAttachmentModalComponent({
 
       onClose();
     } catch (error) {
-      console.log(error);
       showErrorNotification({
         updateId: "upload-photo",
         notificationProps: {

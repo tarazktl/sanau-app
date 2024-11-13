@@ -41,7 +41,6 @@ export const ImageTable: TReactFC = () => {
       }),
   });
 
-  console.log("data = ", data);
 
   const columns = useGetImagesColumns();
 

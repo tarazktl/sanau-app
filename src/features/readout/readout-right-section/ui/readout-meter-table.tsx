@@ -5,7 +5,13 @@ import {
   getAllReadoutMeterIds,
   getReadoutMeters,
 } from "@/entities/readout/api";
-import { PAGE_SIZE, StyledDataTable, TMeterType, TReactFC } from "@/shared";
+import {
+  PAGE_SIZE,
+  SELECTED_METERS,
+  StyledDataTable,
+  TMeterType,
+  TReactFC,
+} from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,7 +34,7 @@ export const ReadoutMeterTable: TReactFC = () => {
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
 
-  const selectedMeterId = params.get("selectedMeter");
+  const selectedMeterIdFromStructure = params.get("selectedMeter");
   const meterStatus = params.get("meterStatus") || "ALL";
 
   const [dateFrom] = useQueryState("dateFrom", {
@@ -53,7 +59,7 @@ export const ReadoutMeterTable: TReactFC = () => {
   const [allRecordsSelected, setAllRecordsSelected] = useState(false);
 
   const [querySelectedRecords, setQuerySelectedRecords] = useQueryState(
-    "selectedMeters",
+    SELECTED_METERS,
     {
       defaultValue: "",
     }
@@ -67,11 +73,11 @@ export const ReadoutMeterTable: TReactFC = () => {
   const { data, isLoading } = useQuery({
     queryKey: [
       "readout-meters",
-      [selectedMeterId, searchText, meterStatus, page, meterType],
+      [selectedMeterIdFromStructure, searchText, meterStatus, page, meterType],
     ],
     queryFn: () =>
       getReadoutMeters({
-        meterId: selectedMeterId || "",
+        meterId: selectedMeterIdFromStructure || "",
         searchText,
         searchField: searchField as SearchField,
         meterStatus: meterStatus as TMeterStatus,
@@ -80,10 +86,10 @@ export const ReadoutMeterTable: TReactFC = () => {
   });
 
   const { data: allMeterIds } = useQuery({
-    queryKey: ["all-meter-ids", selectedMeterId, meterStatus],
+    queryKey: ["all-meter-ids", selectedMeterIdFromStructure, meterStatus],
     queryFn: () =>
       getAllReadoutMeterIds({
-        meterId: selectedMeterId || "",
+        meterId: selectedMeterIdFromStructure || "",
         status: meterStatus as TMeterStatus,
       }),
   });
@@ -141,17 +147,17 @@ export const ReadoutMeterTable: TReactFC = () => {
           : `Выбрать все (${unselectedRecords.length})`,
       }}
       onRowClick={({ record }) => {
-        if (querySelectedRecords.length === 0) {
-          setQuerySelectedRecords(record.id);
-        }
+        // if (querySelectedRecords.length === 0) {
+        //   setQuerySelectedRecords(record.id);
+        // }
 
-        const querySelectedRecordsIds = querySelectedRecords.split(",");
+        // const querySelectedRecordsIds = querySelectedRecords.split(",");
 
-        push(
-          `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-            querySelectedRecordsIds[0]
-          }&selectedMeters=${querySelectedRecordsIds}`
-        );
+        // push(
+        //   `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
+        //     querySelectedRecordsIds[0]
+        //   }&selectedMeters=${querySelectedRecordsIds}`
+        // );
       }}
       onRowContextMenu={({ event }) =>
         showContextMenu([

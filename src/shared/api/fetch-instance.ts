@@ -73,9 +73,10 @@ export const oFetch = async (
 
   const headers = normalizeHeaders(options.headers);
   headers.Authorization = authorization;
-
   if (options.body instanceof FormData) {
     delete headers["Content-Type"];
+  } else if (options.body && typeof options.body === "object") {
+    headers["Content-Type"] = "application/json";
   }
 
   const queryString = params ? `?${createQueryString(params)}` : "";
@@ -85,11 +86,11 @@ export const oFetch = async (
     body:
       options.body instanceof FormData
         ? options.body
-        : JSON.stringify(options.body),
+        : options.body
+        ? JSON.stringify(options.body)
+        : undefined,
     headers,
   });
-
-  console.log(res);
 
   if (!res.ok) {
     throw new Error("Network response was not ok");

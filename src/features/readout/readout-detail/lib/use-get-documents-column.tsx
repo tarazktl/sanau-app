@@ -52,7 +52,6 @@ export const useGetDocumentsColumns = () => {
         },
       });
     } catch (error) {
-      console.log(error);
       showErrorNotification({
         updateId: "delete-photo",
         notificationProps: {

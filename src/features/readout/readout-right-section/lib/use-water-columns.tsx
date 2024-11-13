@@ -59,7 +59,6 @@ export const useWaterColumns = () => {
       draggable: true,
       toggleable: true,
       render: ({ electricityBattery }) => {
-        console.log(electricityBattery);
         return (
           <Box w={70}>
             {electricityBattery !== null ? (

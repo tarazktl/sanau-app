@@ -24,7 +24,6 @@ export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({}) => {
     }
   );
 
-  console.log("chartSegmentValue", chartSegmentValue);
 
   return (
     <Grid>
