@@ -73,8 +73,9 @@ export const ReadoutDetailPanel: TReactFC = () => {
     parseAsBoolean.withDefault(false)
   );
 
+  /* TODO: activeSelectedMeterId надо заменять на selectedMeters  */
   const { data: metersInfo } = useQuery({
-    queryKey: ["meters-info", activeSelectedMeterId],
+    queryKey: ["meter-info", activeSelectedMeterId],
     queryFn: () => getMeterInfoByMeterIds(activeSelectedMeterId as string),
     enabled: !!selectedMeters,
   });

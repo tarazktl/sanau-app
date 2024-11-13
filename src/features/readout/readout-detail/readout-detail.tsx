@@ -70,7 +70,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   }, [activeSelectedMeterId, metersInfo]);
 
   const { data: detailMeterInfo } = useQuery({
-    queryKey: ["meter-info", activeSelectedMeterId],
+    queryKey: ["detail-meter-info", activeSelectedMeterId],
     queryFn: () =>
       getMeterInfo(
         activeSelectedMeterId as string,
