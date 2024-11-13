@@ -41,9 +41,13 @@ const createQueryString = (params: Record<string, any>): string => {
   return query.toString();
 };
 
+interface OFetchOptions extends Omit<RequestInit, "body"> {
+  body?: FormData | Record<string, any>;
+}
+
 export const oFetch = async (
   url: string,
-  options: RequestInit = {},
+  options: OFetchOptions = {},
   params?: Record<string, any>
 ) => {
   let authorization = "";
@@ -78,6 +82,10 @@ export const oFetch = async (
 
   const res = await fetch(`${BASE_PATH}${url}${queryString}`, {
     ...options,
+    body:
+      options.body instanceof FormData
+        ? options.body
+        : JSON.stringify(options.body),
     headers,
   });
 

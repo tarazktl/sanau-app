@@ -29,7 +29,7 @@ export const confirmReleUpdateAction = async (
     `relay/${id}`,
     {
       method: "PUT",
-      body: JSON.stringify({ password }),
+      body: { password },
     },
     {
       deviceType: type,

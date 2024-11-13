@@ -11,6 +11,6 @@ export const loginUser = async (credentials: {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(credentials),
+    body: credentials,
   });
 };

@@ -145,3 +145,62 @@ export const getReadout = async ({
     }
   );
 };
+// getIntegrationMeters: builder.mutation<
+//       any,
+//       IMonitorinMeterRequestParam & IPagination
+//     >({
+//       query: (params) => {
+//         const {
+//           size,
+//           page,
+//           dateFrom,
+//           dateTo,
+//           timeType,
+//           meterIds,
+//           type,
+//           meterType,
+//           parameterValue,
+//         } = params;
+//         return {
+//           url:
+//             type === 'electric'
+//               ? `read-data/get-integration`
+//               : `read-data/get-integration/${type}`,
+//           method: 'POST',
+//           body: {
+//             size,
+//             parameterValue,
+//             page,
+//             dateFrom,
+//             dateTo,
+//             timeType,
+//             meterIds,
+//             meterType,
+//           },
+//         };
+//       },
+//     }),
+
+export const getReadoutIntegration = async (credentials: {
+  size: number;
+  page: number;
+  dateFrom: string;
+  dateTo: string;
+  timeType: string;
+  meterIds: string[];
+  type: string;
+  meterType: TElectricDeviceType | string;
+  parameterValue: string;
+}): Promise<
+  BaseQueryResponse<
+    IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
+  >
+> => {
+  return oFetch("read-data/get-integration", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: credentials
+  });
+};
