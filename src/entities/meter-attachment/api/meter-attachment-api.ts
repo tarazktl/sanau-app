@@ -79,14 +79,18 @@ export const getAttachments = async (params: {
 };
 
 // Функция для удаления фотографии
-export const deletePhoto = async (id: string): Promise<MeterAttachment> => {
-  const params = { id };
+export const deleteAttachment = async (credentials: {
+  id: string;
+}): Promise<MeterAttachment> => {
+  const { id } = credentials;
 
   return oFetch(
     `reading/delete`,
     {
       method: "DELETE",
     },
-    params
+    {
+      id,
+    }
   );
 };

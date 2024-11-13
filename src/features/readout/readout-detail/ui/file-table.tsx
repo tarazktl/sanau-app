@@ -3,8 +3,13 @@ import {
   METER_ATTACHMENT_DATE_FROM,
   METER_ATTACHMENT_DATE_TO,
 } from "@/entities/meter-attachment/lib/date-query";
-import { ACTIVE_SELECTED_METER_ID, StyledDataTable, TReactFC } from "@/shared";
-import { useQuery } from "@tanstack/react-query";
+import {
+  ACTIVE_SELECTED_METER_ID,
+  PAGE_SIZE,
+  StyledDataTable,
+  TReactFC,
+} from "@/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useDrawerStore } from "../lib/drawer-store";
 import { useGetDocumentsColumns } from "../lib/use-get-documents-column";
@@ -23,13 +28,13 @@ export const DocumentTable: TReactFC = () => {
   const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
 
   const { data } = useQuery({
-    queryKey: ["document-table", type],
+    queryKey: ["document-table", activeSelectedMeterId],
     queryFn: () =>
       getAttachments({
         id: activeSelectedMeterId as string,
         fromDate: dataFrom,
         toDate: dateTo,
-        type: type,
+        type: "document",
         page: page,
       }),
   });
@@ -41,6 +46,7 @@ export const DocumentTable: TReactFC = () => {
       <StyledDataTable
         page={page + 1}
         //setPage={setPage}
+        recordsPerPage={PAGE_SIZE}
         onPageChange={(page) => setPage(page - 1)}
         totalRecords={data?.totalElements}
         columns={columns}

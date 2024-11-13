@@ -81,9 +81,47 @@ export const oFetch = async (
     headers,
   });
 
+  console.log(res);
+
   if (!res.ok) {
     throw new Error("Network response was not ok");
   }
+
+  // Проверяем, есть ли тело ответа
+  const contentLength = res.headers.get("Content-Length");
+  if (res.status === 204 || contentLength === "0") {
+    // Нет содержимого для парсинга
+    return null;
+  }
+
+  // Проверяем тип содержимого
+  const contentType = res.headers.get("Content-Type");
+
+  if (!contentType) {
+    const text = await res.text();
+    return text;
+  }
+
+  // if (contentType && contentType.includes("application/json")) {
+  //   console.log("json", res.json());
+
+  //   try {
+  //     return await res.json();
+  //   } catch (error) {
+  //     const errorMessage = error as Error;
+  //     const errorText = await res.text();
+  //     throw new Error(
+  //       `Failed to parse JSON: ${errorMessage.message}. Response: ${errorText}`
+  //     );
+  //   }
+  // } else {
+  //   // Обрабатываем случаи, когда ответ не в формате JSON
+
+  //   console.log("text", res.text());
+
+  //   const text = await res.text();
+  //   return text;
+  // }
 
   return res.json();
 };

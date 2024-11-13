@@ -3,30 +3,45 @@ import {
   METER_ATTACHMENT_DATE_FROM,
   METER_ATTACHMENT_DATE_TO,
 } from "@/entities/meter-attachment/lib/date-query";
-import { StyledDataTable, TReactFC } from "@/shared";
-import { useQuery } from "@tanstack/react-query";
+import {
+  ACTIVE_SELECTED_METER_ID,
+  PAGE_SIZE,
+  StyledDataTable,
+  TReactFC,
+} from "@/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useDrawerStore } from "../lib/drawer-store";
 import { useGetImagesColumns } from "../lib/use-get-images-column";
 
 export const ImageTable: TReactFC = () => {
-  const [dataFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM);
-  const [dateTo] = useQueryState(METER_ATTACHMENT_DATE_TO);
+  const [dataFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM, {
+    defaultValue: new Date(
+      new Date().setMonth(new Date().getMonth() - 1)
+    ).toISOString(),
+  });
+  const [dateTo] = useQueryState(METER_ATTACHMENT_DATE_TO, {
+    defaultValue: new Date().toISOString(),
+  });
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const { type } = useDrawerStore();
-  const [selectedActiveMeterId] = useQueryState("activeSelectedMeter");
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
+
+  const queryClient = useQueryClient();
 
   const { data } = useQuery({
-    queryKey: ["image-table", type],
+    queryKey: ["image-table", activeSelectedMeterId],
     queryFn: () =>
       getAttachments({
-        id: selectedActiveMeterId as string,
+        id: activeSelectedMeterId as string,
         fromDate: dataFrom,
         toDate: dateTo,
-        type: type,
+        type: 'img',
         page: page,
       }),
   });
+
+  console.log("data = ", data);
 
   const columns = useGetImagesColumns();
 
@@ -35,6 +50,7 @@ export const ImageTable: TReactFC = () => {
       <StyledDataTable
         page={page + 1}
         //setPage={setPage}
+        recordsPerPage={PAGE_SIZE}
         onPageChange={(page) => setPage(page - 1)}
         columns={columns}
         totalRecords={data?.totalElements}

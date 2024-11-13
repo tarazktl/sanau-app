@@ -66,7 +66,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
   const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
-  const period = useQueryParam("period") ?? "ALL";
+  const period = useQueryParam("period") ?? "DAILY";
 
   const [isSelectAll, setIsSelectAll] = useQueryState(
     IS_SELECTED_ALL,
@@ -88,7 +88,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
       page: pageParam,
-      parameterValue: "ALL",
+      parameterValue: "ALL", //по дефолту бэкка осылай жибермеиз
       timeType: period,
       deviceTypes:
         metersInfo

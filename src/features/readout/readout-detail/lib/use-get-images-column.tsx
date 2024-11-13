@@ -1,4 +1,5 @@
 import {
+  ACTIVE_SELECTED_METER_ID,
   formatDateWithTime,
   showErrorNotification,
   showLoadingNotification,
@@ -11,19 +12,26 @@ import { NumberFormatter, Text, Image, ActionIcon } from "@mantine/core";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import { IconTrash } from "@tabler/icons-react";
 import { openConfirmModal } from "@mantine/modals";
-import { deletePhoto } from "@/entities/meter-attachment/api/meter-attachment-api";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { deleteAttachment } from "@/entities/meter-attachment/api/meter-attachment-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 
 export const useGetImagesColumns = () => {
-  const [selectedActiveMeterId] = useQueryState("activeSelectedMeter");
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
+  const queryClient = useQueryClient();
 
   const { mutate } = useMutation({
-    mutationKey: ["image-table"],
-    mutationFn: () => deletePhoto(selectedActiveMeterId as string),
+    mutationKey: ["image-table", activeSelectedMeterId],
+    mutationFn: deleteAttachment,
+    onSuccess: () => {
+      console.log("success");
+      queryClient.invalidateQueries({
+        queryKey: ["image-table", activeSelectedMeterId],
+      });
+    },
   });
 
-  const onDelete = async (structureId: string) => {
+  const onDelete = async (imageListId: string) => {
     showLoadingNotification({
       notificationProps: {
         id: "delete-photo",
@@ -33,7 +41,9 @@ export const useGetImagesColumns = () => {
     });
 
     try {
-      await mutate();
+      await mutate({
+        id: imageListId,
+      });
 
       showSuccessNotification({
         updateId: "delete-photo",

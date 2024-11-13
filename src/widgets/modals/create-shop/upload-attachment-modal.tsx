@@ -28,7 +28,7 @@ import { IMaskInput } from "react-imask";
 import { useQueryState } from "nuqs";
 import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
 import { ChangeEvent, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   uploadDocument,
   uploadPhoto,
@@ -65,10 +65,17 @@ function UploadAttachmentModalComponent({
   const [customUrl, setCustomUrl] = useState<string | null>(null);
 
   const resetRef = useRef<() => void>(null);
+  const queryClient = useQueryClient();
 
-  const { mutate: uploadPhotoMutation } = useMutation({
-    mutationKey: ["image-table"],
+  const { mutateAsync: uploadPhotoMutation } = useMutation({
+    mutationKey: ["image-table", activeSelectedMeterId],
     mutationFn: uploadPhoto,
+    onSuccess: () => {
+      console.log("success");
+      queryClient.invalidateQueries({
+        queryKey: ["image-table", activeSelectedMeterId],
+      });
+    },
   });
 
   const form = useForm<{
@@ -85,9 +92,14 @@ function UploadAttachmentModalComponent({
     },
   });
 
-  const { mutate: uploadDocumentMutation } = useMutation({
-    mutationKey: ["document-table"],
+  const { mutateAsync: uploadDocumentMutation } = useMutation({
+    mutationKey: ["document-table", activeSelectedMeterId],
     mutationFn: uploadDocument,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["document-table", activeSelectedMeterId],
+      });
+    },
   });
 
   const onChangeFile = (file: File | null) => {

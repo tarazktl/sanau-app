@@ -25,7 +25,7 @@ export const ReleSwitch: TReactFC = () => {
   );
 
   const { data } = useQuery({
-    queryKey: ["rele-switch"],
+    queryKey: ["rele-switch", activeSelectedMeterId],
     queryFn: () =>
       getReleInfoById(
         activeSelectedMeterId,
@@ -57,9 +57,10 @@ export const ReleSwitch: TReactFC = () => {
 
   if (isLoading)
     return (
-      <Box w={82}>
+      <Group justify="space-between">
+        <Text fz={13}>Состояние реле:</Text>
         <Loader size="xs" />{" "}
-      </Box>
+      </Group>
     );
 
   if (!showRelaySwitch) return <></>;
