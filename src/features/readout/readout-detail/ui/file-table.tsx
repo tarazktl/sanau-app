@@ -3,7 +3,7 @@ import {
   METER_ATTACHMENT_DATE_FROM,
   METER_ATTACHMENT_DATE_TO,
 } from "@/entities/meter-attachment/lib/date-query";
-import { StyledDataTable, TReactFC } from "@/shared";
+import { ACTIVE_SELECTED_METER_ID, StyledDataTable, TReactFC } from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useDrawerStore } from "../lib/drawer-store";
@@ -20,13 +20,13 @@ export const DocumentTable: TReactFC = () => {
   });
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(0));
   const { type } = useDrawerStore();
-  const [selectedActiveMeterId] = useQueryState("activeSelectedMeter");
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
 
   const { data } = useQuery({
     queryKey: ["document-table", type],
     queryFn: () =>
       getAttachments({
-        id: selectedActiveMeterId as string,
+        id: activeSelectedMeterId as string,
         fromDate: dataFrom,
         toDate: dateTo,
         type: type,

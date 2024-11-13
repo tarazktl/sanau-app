@@ -1,6 +1,9 @@
 import {
+  ACTIVE_SELECTED_METER_ID,
   formatDateWithTime,
   IconDocument,
+  IS_SELECTED_ALL,
+  SELECTED_METERS,
   TElectricDeviceType,
   TReactFC,
 } from "@/shared";
@@ -43,16 +46,16 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   isFetchingNextPage,
 }) => {
   const [isSelectAll, setIsSelectAll] = useQueryState(
-    "isSelectAll",
+    IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
   const { open } = useDrawerStore();
 
-  const [activeSelectedMeter] = useQueryState("activeSelectedMeter", {
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID, {
     defaultValue: "",
   });
-  const [selectedMeters] = useQueryState("selectedMeters", {
+  const [selectedMeters] = useQueryState(SELECTED_METERS, {
     defaultValue: "",
   });
 
@@ -63,17 +66,17 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   });
 
   const activeMeterInfo = useMemo(() => {
-    return metersInfo?.find((meter) => meter.id === activeSelectedMeter);
-  }, [activeSelectedMeter, metersInfo]);
+    return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
+  }, [activeSelectedMeterId, metersInfo]);
 
   const { data: detailMeterInfo } = useQuery({
     queryKey: ["meters-info"],
     queryFn: () =>
       getMeterInfo(
-        activeSelectedMeter as string,
+        activeSelectedMeterId as string,
         activeMeterInfo?.type as TElectricDeviceType
       ),
-    enabled: !!activeSelectedMeter && !!activeMeterInfo,
+    enabled: !!activeSelectedMeterId && !!activeMeterInfo,
   });
 
   return (

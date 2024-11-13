@@ -148,7 +148,7 @@ export const ReadoutMeterTable: TReactFC = () => {
         const querySelectedRecordsIds = querySelectedRecords.split(",");
 
         push(
-          `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeter=${
+          `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
             querySelectedRecordsIds[0]
           }&selectedMeters=${querySelectedRecordsIds}`
         );

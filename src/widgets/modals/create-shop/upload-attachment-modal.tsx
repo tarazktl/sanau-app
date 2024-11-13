@@ -16,6 +16,7 @@ import {
 import { DatePickerInput, DateValue } from "@mantine/dates";
 import {
   AcceptedImageMimeTypes,
+  ACTIVE_SELECTED_METER_ID,
   FileDropzone,
   ImagePreview,
   showErrorNotification,
@@ -55,7 +56,7 @@ function UploadAttachmentModalComponent({
   const [attachmentType] = useQueryState(ATTACHMENT_TYPE, {
     defaultValue: "image",
   });
-  const [activeSelectedMeterId] = useQueryState("activeSelectedMeter", {
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID, {
     defaultValue: "",
   });
 

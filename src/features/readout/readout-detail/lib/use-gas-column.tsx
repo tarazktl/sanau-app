@@ -2,8 +2,11 @@ import { IGasReadout } from "@/entities/readout/types";
 import { DataTableColumn } from "mantine-datatable";
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
+import { useQueryState } from "nuqs";
 
 export const useGasColumn = (): DataTableColumn<IGasReadout>[] => {
+  const [period] = useQueryState("period");
+
   return [
     {
       accessor: "barcode",
@@ -18,7 +21,11 @@ export const useGasColumn = (): DataTableColumn<IGasReadout>[] => {
       title: "Дата и время фиксации",
       textAlign: "center",
       render: (record) => (
-        <> {dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")} </>
+        <>
+          {period === "HOURLY"
+            ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
+            : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+        </>
       ),
     },
     {

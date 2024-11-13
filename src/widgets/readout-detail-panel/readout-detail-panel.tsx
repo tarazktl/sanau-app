@@ -26,9 +26,12 @@ import { ReadoutLeftSection } from "@/features/readout/readout-left-section/read
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
 import { ReadoutFilterList } from "@/features/readout/readout-right-section/ui/filter-list";
 import {
+  ACTIVE_SELECTED_METER_ID,
   HeaderTitle,
   ICON_SIZE,
+  IS_SELECTED_ALL,
   MeterTypeTabs,
+  SELECTED_METERS,
   TElectricDeviceType,
   TMeterType,
   TReactFC,
@@ -59,20 +62,20 @@ import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
 
-  const selectedMeters = useQueryParam("selectedMeters");
-  const activeSelectedMeter = useQueryParam("activeSelectedMeter");
+  const selectedMeters = useQueryParam(SELECTED_METERS);
+  const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
   const period = useQueryParam("period") ?? "ALL";
 
   const [isSelectAll, setIsSelectAll] = useQueryState(
-    "isSelectAll",
+    IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
   const { data: metersInfo } = useQuery({
-    queryKey: ["meters-info", activeSelectedMeter],
-    queryFn: () => getMeterInfoByMeterIds(activeSelectedMeter as string),
+    queryKey: ["meters-info", activeSelectedMeterId],
+    queryFn: () => getMeterInfoByMeterIds(activeSelectedMeterId as string),
     enabled: !!selectedMeters,
   });
 
@@ -80,7 +83,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
     return getReadout({
       meterIds: isSelectAll
         ? (selectedMeters as string).split(",")
-        : (activeSelectedMeter as string).split(","),
+        : (activeSelectedMeterId as string).split(","),
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
@@ -113,7 +116,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
   } = useInfiniteQuery({
     queryKey: [
       "readout-data",
-      activeSelectedMeter,
+      activeSelectedMeterId,
       dateFrom,
       dateTo,
       period,
@@ -124,7 +127,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
       return allPages.length * 1;
     },
     queryFn: getInfiniteReadout,
-    enabled: !!activeSelectedMeter && metersInfo !== undefined,
+    enabled: !!activeSelectedMeterId && metersInfo !== undefined,
   });
 
   const infiniteReadoutData = readoutData?.pages.reduce<

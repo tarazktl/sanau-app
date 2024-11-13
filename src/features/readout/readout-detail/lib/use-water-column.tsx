@@ -3,10 +3,13 @@ import { Box } from "@mantine/core";
 import { IconAlertTriangle, IconCircleCheck } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { DataTableColumn } from "mantine-datatable";
+import { useQueryState } from "nuqs";
 
 export const useWaterColumn = (
   paramType: WaterParamType | string
 ): DataTableColumn<IWaterReadout>[] => {
+  const [period] = useQueryState("period");
+
   const defaultColumn = [
     {
       accessor: "deviceName",
@@ -18,7 +21,13 @@ export const useWaterColumn = (
       title: "Дата",
       textAlignment: "center",
       render: (record: IWaterReadout) => {
-        return <> {dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")} </>;
+        return (
+          <>
+            {period === "HOURLY"
+              ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
+              : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+          </>
+        );
       },
     },
   ];

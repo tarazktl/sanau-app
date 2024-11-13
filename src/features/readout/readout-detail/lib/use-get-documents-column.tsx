@@ -1,4 +1,5 @@
 import {
+  ACTIVE_SELECTED_METER_ID,
   formatDateWithTime,
   showErrorNotification,
   showLoadingNotification,
@@ -17,11 +18,11 @@ import { useQueryState } from "nuqs";
 import Link from "next/link";
 
 export const useGetDocumentsColumns = () => {
-  const [selectedActiveMeterId] = useQueryState("activeSelectedMeter");
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
 
   const { mutate } = useMutation({
     mutationKey: ["document-table"],
-    mutationFn: () => deletePhoto(selectedActiveMeterId as string),
+    mutationFn: () => deletePhoto(activeSelectedMeterId as string),
   });
 
   const onDelete = async (structureId: string) => {
