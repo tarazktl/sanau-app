@@ -1,8 +1,11 @@
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
 import { ElectricParamType, IElectricReadout } from "@/entities/readout/types";
+import { useQueryState } from "nuqs";
 
 export const useElectricColumns = (paramType: ElectricParamType | string) => {
+  const [period] = useQueryState("period");
+
   const defaultColumn = {
     id: "meter",
     title: (
@@ -21,7 +24,13 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
         title: "Дата",
         textAlignment: "center",
         render: (record: IElectricReadout) => {
-          return <> {dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")} </>;
+          return (
+            <>
+              {period === "HOURLY"
+                ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
+                : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+            </>
+          );
         },
       },
     ],
