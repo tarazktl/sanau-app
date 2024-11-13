@@ -128,13 +128,13 @@ export const ReadoutPanel: TReactFC = () => {
               href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
                 querySelectedRecords.split(",")[0]
               }&selectedMeters=${querySelectedRecords.split(",")}`}
-              disabled={!querySelectedRecords}
+              disabled={!querySelectedRecords || isPending}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
             >
               Показать
             </Button>
             <Button
-              disabled={!querySelectedRecords}
+              disabled={!querySelectedRecords || isPending}
               leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
               onClick={handleReadoutIntegration}
             >

@@ -5,6 +5,7 @@ import {
   getMeterInfo,
   getMeterInfoByMeterIds,
   getReadout,
+  getReadoutIntegration,
 } from "@/entities/readout/api";
 import {
   IElectricReadout,
@@ -32,6 +33,9 @@ import {
   IS_SELECTED_ALL,
   MeterTypeTabs,
   SELECTED_METERS,
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
   TElectricDeviceType,
   TMeterType,
   TReactFC,
@@ -40,12 +44,14 @@ import {
 import { HintPopover } from "@/shared/components/hint-popover";
 import { LineChart } from "@mantine/charts";
 import {
+  Box,
   Button,
   Center,
   Checkbox,
   Grid,
   Group,
   Loader,
+  LoadingOverlay,
   Paper,
   Stack,
   Title,
@@ -55,12 +61,24 @@ import {
   IconSettingsAutomation,
   IconZoomScan,
 } from "@tabler/icons-react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
 
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
+
+  const queryClient = useQueryClient();
+
+  const { mutateAsync, isPending, isError, isSuccess } = useMutation({
+    mutationKey: ["readout-integration"],
+    mutationFn: getReadoutIntegration,
+  });
 
   const selectedMeters = useQueryParam(SELECTED_METERS);
   const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
@@ -143,21 +161,77 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
   const totalElements = readoutData?.pages[0]?.elementsSize ?? 0;
 
+  const handleReadoutIntegration = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "readout-integration",
+        title: "Считывание показаний",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+
+    {
+      /* TODO: Переделать на более универсальный вариант */
+      /* TODO: meterType надо переделывать */
+    }
+
+    try {
+      await mutateAsync({
+        page: 0,
+        dateFrom: dateFrom as string,
+        dateTo: dateTo as string,
+        timeType: period,
+        meterIds: isSelectAll
+          ? (selectedMeters as string).split(",")
+          : (activeSelectedMeterId as string).split(","),
+        meterType: "uspdMeter", //Надо убрать
+        parameterValue: "ALL",
+      });
+      showSuccessNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Считывание показаний",
+          message: "Показания успешно считаны",
+        },
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["readout-data", activeSelectedMeterId, dateFrom, dateTo],
+      });
+    } catch (error) {
+      showErrorNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Ошибка считывания показаний",
+          message: "Произошла ошибка при считывании показаний",
+        },
+      });
+    }
+  };
+
   return (
-    <>
+    <Box pos="relative">
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
           <HeaderTitle title="Считывание показаний" />
           <Group>
-            {/* <Button leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}>
-              Показать
-            </Button> */}
-            <Button leftSection={<IconSettingsAutomation size={ICON_SIZE} />}>
+            <Button
+              disabled={isPending}
+              onClick={handleReadoutIntegration}
+              leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
+            >
               Считать показания
             </Button>
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
+
+      <LoadingOverlay
+        // h="100vh"
+        visible={isPending}
+        zIndex={10}
+        overlayProps={{ radius: "sm", blur: 2 }}
+      />
 
       <ReadoutDetail
         infiniteReadoutData={infiniteReadoutData}
@@ -166,6 +240,6 @@ export const ReadoutDetailPanel: TReactFC = () => {
         isLoading={isLoading}
         isFetchingNextPage={isFetchingNextPage}
       />
-    </>
+    </Box>
   );
 };
