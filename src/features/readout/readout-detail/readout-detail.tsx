@@ -18,6 +18,7 @@ import {
   TextInput,
   Text,
   Button,
+  Box,
 } from "@mantine/core";
 import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
 import { MeterSelect, ReadoutDetailTable } from "./ui";
@@ -80,10 +81,18 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   });
 
   return (
-    <>
-      <Paper p="sm" mb="md">
+    <Box>
+      <Paper
+        p="sm"
+        mb="md"
+        pos="sticky"
+        top={0}
+        bg="#fff"
+        style={{ zIndex: 100, boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.05)" }}
+      >
         <ReadoutFilterList />
       </Paper>
+
       <Paper p="sm" mb="md">
         <Group align="center" gap="xs" mb="md">
           <Checkbox
@@ -230,6 +239,6 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
           readoutData={infiniteReadoutData ?? []}
         />
       </Paper>
-    </>
+    </Box>
   );
 };
