@@ -31,7 +31,6 @@ import {
   HeaderTitle,
   ICON_SIZE,
   IS_SELECTED_ALL,
-  MeterTypeTabs,
   SELECTED_METERS,
   showErrorNotification,
   showLoadingNotification,

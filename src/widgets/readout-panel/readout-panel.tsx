@@ -143,7 +143,7 @@ export const ReadoutPanel: TReactFC = () => {
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
-      <MeterTypeTabs />
+      <MeterTypeTabs path="readout"/>
       <Grid columns={13}>
         <Grid.Col span={4}>
           <ReadoutLeftSection />

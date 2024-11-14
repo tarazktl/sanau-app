@@ -43,7 +43,7 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     //requiredPermissions: [privilege.EMPLOYEE_VIEW],
   },
   {
-    href: "/reports",
+    href: "/report/electric",
     icon: <IconFileDescription size={ICON_SIZE} stroke={1.5} />,
     label: "Отчеты",
     //requiredPermissions: [privilege.REQUEST_VIEW],

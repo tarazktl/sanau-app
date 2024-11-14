@@ -12,7 +12,7 @@ export const MonitoringPanel: TReactFC = () => {
       <AdminLayoutHeaderPortal>
         <HeaderTitle title="Мониторинг показаний" />
       </AdminLayoutHeaderPortal>
-      <MeterTypeTabs />
+      <MeterTypeTabs path="monitoring" />
       <Grid columns={11}>
         <Grid.Col span={3}>
           <ReadoutLeftSection />

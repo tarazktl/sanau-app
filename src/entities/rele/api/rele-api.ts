@@ -9,9 +9,6 @@ export const getReleInfoById = async (
     `relay`,
     {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
     },
     {
       id,

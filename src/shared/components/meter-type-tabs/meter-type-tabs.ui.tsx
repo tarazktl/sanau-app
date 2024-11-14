@@ -2,7 +2,7 @@
 
 import { getServiceStatus } from "@/entities/service/api/service-api";
 import { TReactFC, useCreateQueryParam } from "@/shared";
-import { Tabs, Text } from "@mantine/core";
+import { Loader, Tabs, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
   useParams,
@@ -11,8 +11,13 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { meterTypeTabOptions } from "./lib/meter-type-tab-options";
+import { match } from "ts-pattern";
 
-export const MeterTypeTabs: TReactFC = () => {
+interface MeterTypeTabsProps {
+  path: string;
+}
+
+export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({ path }) => {
   const router = useRouter();
   const { meterType } = useParams();
 
@@ -24,7 +29,7 @@ export const MeterTypeTabs: TReactFC = () => {
   const viewedTabs = serviceData?.filter((item) => item.active === true);
 
   const setQueryParamValue = (meterType: string) => {
-    router.push(`/readout/${meterType}`);
+    router.push(`/${path}/${meterType}`);
     //deleteQueryParam(["page", "searchText", "searchField", "selectedMeter"]);
   };
 
@@ -34,20 +39,32 @@ export const MeterTypeTabs: TReactFC = () => {
       value={meterType as string}
       onChange={(meterType) => meterType && setQueryParamValue(meterType)}
     >
-      <Tabs.List>
-        {viewedTabs?.map((item) => {
-          if (item.type === "mobile") {
-            return null;
-          }
+      {match(isLoading)
+        .with(true, () => (
+          <Tabs.Tab
+            leftSection={<Loader size="xs" />}
+            disabled
+            value={"loading"}
+          >
+            <Text size="smx">Загрузка статусов услуг</Text>
+          </Tabs.Tab>
+        ))
+        .otherwise(() => (
+          <Tabs.List>
+            {viewedTabs?.map((item) => {
+              if (item.type === "mobile") {
+                return null;
+              }
 
-          const { icon, label } = meterTypeTabOptions[item.type];
-          return (
-            <Tabs.Tab leftSection={icon} key={item.id} value={item.type}>
-              <Text size="smx">{label}</Text>
-            </Tabs.Tab>
-          );
-        })}
-      </Tabs.List>
+              const { icon, label } = meterTypeTabOptions[item.type];
+              return (
+                <Tabs.Tab leftSection={icon} key={item.id} value={item.type}>
+                  <Text size="smx">{label}</Text>
+                </Tabs.Tab>
+              );
+            })}
+          </Tabs.List>
+        ))}
     </Tabs>
   );
 };
