@@ -33,6 +33,7 @@ import { useTreeStore } from "../lib/use-tree-store";
 import { useEffect, useRef } from "react";
 import classes from "../lib/tree.module.css";
 import { useIntersection } from "@mantine/hooks";
+import { StructureTreeItem } from "./structure-tree-item";
 
 const useRootQuery = (meterType: TMeterType, meterStatus: TMeterStatus) => {
   const { data, isSuccess } = useQuery({
@@ -121,21 +122,29 @@ export const MeterStructureTree: TReactFC = () => {
       classNames={classes}
       data={treeData}
       levelOffset={23}
-      renderNode={({ node, expanded, elementProps, hasChildren }) => {
+      renderNode={({
+        node,
+        expanded,
+        tree,
+        elementProps,
+        level,
+        hasChildren,
+      }) => {
         const { onClick, ...rest } = elementProps;
         return (
-          // <StructureTreeItem
-          //   entry={entry}
-          //   ref={intersectionRef}
-          //   node={node}
-          //   expanded={expanded}
-          //   isLoadingChildren={isLoadingChildren}
-          //   nodeProps={node.nodeProps as IStructure}
-          //   onClick={onClick}
-          //   setMeterIdToParams={setMeterIdToParams}
-          //   {...rest}
-          // />
-          <div></div>
+          <StructureTreeItem
+            entry={entry}
+            level={level}
+            ref={intersectionRef}
+            node={node}
+            tree={tree}
+            expanded={expanded}
+            isLoadingChildren={isLoadingChildren}
+            nodeProps={node.nodeProps as IStructure}
+            onClick={onClick}
+            setMeterIdToParams={setMeterIdToParams}
+            {...rest}
+          />
         );
       }}
     />

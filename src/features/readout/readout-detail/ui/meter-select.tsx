@@ -1,7 +1,13 @@
 import { IMeterInfo } from "@/entities/meter-structure/types/structureType";
 import { getMeterInfoByMeterIds } from "@/entities/readout/api";
 import { IReadoutMeter } from "@/entities/readout/types";
-import { TReactFC, useCreateQueryParam } from "@/shared";
+import {
+  ACTIVE_SELECTED_METER_ID,
+  IS_SELECTED_ALL,
+  SELECTED_METERS,
+  TReactFC,
+  useCreateQueryParam,
+} from "@/shared";
 import {
   Combobox,
   Group,
@@ -24,18 +30,18 @@ export const MeterSelect: TReactFC = () => {
     onDropdownClose: () => combobox.resetSelectedOption(),
   });
 
-  const [activeSelectedMeter, setActiveSelectedMeter] = useQueryState(
-    "activeSelectedMeter",
+  const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
+    ACTIVE_SELECTED_METER_ID,
     {
       defaultValue: "",
     }
   );
-  const [isSelectAll, setIsSelectAll] = useQueryState(
-    "isSelectAll",
+  const [isSelectAll] = useQueryState(
+    IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
-  const [selectedMeters] = useQueryState("selectedMeters", {
+  const [selectedMeters] = useQueryState(SELECTED_METERS, {
     defaultValue: "",
   });
 
@@ -58,16 +64,16 @@ export const MeterSelect: TReactFC = () => {
   );
 
   const activeMeterInfo = useMemo(() => {
-    return metersInfo?.find((meter) => meter.id === activeSelectedMeter);
-  }, [activeSelectedMeter, metersInfo]);
+    return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
+  }, [activeSelectedMeterId, metersInfo]);
 
-  const [activeMeterDeviceType, setActiveSelectedMeterDeviceType] =
+  const [activeMeterDeviceType, setActiveSelectedMeterIdDeviceType] =
     useQueryState("activeMeterDeviceType", {
       defaultValue: activeMeterInfo?.type ?? "",
     });
 
   useEffect(() => {
-    setActiveSelectedMeterDeviceType(activeMeterInfo?.type ?? "");
+    setActiveSelectedMeterIdDeviceType(activeMeterInfo?.type ?? "");
   }, [activeMeterInfo?.type]);
 
   return (
@@ -79,12 +85,12 @@ export const MeterSelect: TReactFC = () => {
         const activeMeterId = opt.children?.props["aria-label"];
 
         const meterInfo = metersInfo?.find(
-          (meter) => meter.id === activeSelectedMeter
+          (meter) => meter.id === activeSelectedMeterId
         );
 
-        setActiveSelectedMeterDeviceType(meterInfo?.type ?? "");
+        setActiveSelectedMeterIdDeviceType(meterInfo?.type ?? "");
 
-        setActiveSelectedMeter(val);
+        setActiveSelectedMeterId(val);
         combobox.closeDropdown();
       }}
     >
@@ -117,7 +123,7 @@ export const MeterSelect: TReactFC = () => {
                 <Combobox.Group key={type} label={`Тип прибора - (${type})`}>
                   {meterInfoGroupBuTypeToArrayDynamic[type].map((meter) => (
                     <Combobox.Option
-                      selected={meter.id === activeSelectedMeter}
+                      selected={meter.id === activeSelectedMeterId}
                       value={meter.id}
                       key={meter.id}
                     >

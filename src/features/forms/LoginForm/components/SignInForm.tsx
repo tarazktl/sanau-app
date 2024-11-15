@@ -65,8 +65,6 @@ export const SignInForm: TReactFC = () => {
   });
 
   const handleSubmit = async ({ login, password }: ILoginFormValues) => {
-    console.log("login", login);
-
     showLoadingNotification({
       notificationProps: {
         id: "login",
@@ -81,8 +79,6 @@ export const SignInForm: TReactFC = () => {
 
       // localStorage.setItem("token", accessToken);
     } catch (errorResponse: any) {
-      console.log("errorResponse", errorResponse);
-
       showErrorNotification({
         updateId: "login",
         notificationProps: {

@@ -1,6 +1,10 @@
 "use client";
 
-import { AUTH_TOKEN_COOKIE, ImagePreview } from "@/shared";
+import {
+  AUTH_TOKEN_COOKIE,
+  DeprecatedImagePreview,
+  ImagePreview,
+} from "@/shared";
 
 import { TReactFC } from "@/shared/types";
 import { Divider, Group, Menu, Stack, Text } from "@mantine/core";
@@ -27,7 +31,6 @@ export const NavbarActions: TReactFC = () => {
     deleteCookie("refreshToken");
     push("/auth/sign-in");
     window.location.reload();
-    console.log("logout");
   };
 
   return (
@@ -41,7 +44,7 @@ export const NavbarActions: TReactFC = () => {
             userName={profile?.username || ""}
           /> */}
           <Group align="center">
-            <ImagePreview
+            <DeprecatedImagePreview
               radius={10}
               isEditable={false}
               url={""}

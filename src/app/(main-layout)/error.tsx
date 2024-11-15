@@ -12,7 +12,6 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  console.log("error", error.message);
   return (
     <Center h={"calc(100vh - 300px)"}>
       <Stack align="center">
@@ -22,7 +21,7 @@ export default function Error({
           mah={200}
           width={200}
           height={200}
-          src={errorImage}
+          src={errorImage ?? null}
           alt="Error"
           priority
         />

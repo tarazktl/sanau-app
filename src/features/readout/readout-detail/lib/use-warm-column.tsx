@@ -1,8 +1,11 @@
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
 import { IWarmReadout, WarmParamType } from "@/entities/readout/types";
+import { useQueryState } from "nuqs";
 
 export const useWarmColumns = (paramType: WarmParamType | string) => {
+  const [period] = useQueryState("period");
+
   const defaultColumn = {
     id: "meter",
     title: <Text ta="center">Счетчик</Text>,
@@ -17,7 +20,13 @@ export const useWarmColumns = (paramType: WarmParamType | string) => {
         title: "Дата",
         textAlignment: "center",
         render: (record: IWarmReadout) => {
-          return <> {dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")} </>;
+          return (
+            <>
+              {period === "HOURLY"
+                ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
+                : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+            </>
+          );
         },
       },
     ],

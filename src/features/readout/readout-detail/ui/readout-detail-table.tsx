@@ -53,7 +53,6 @@ export const ReadoutDetailTable: TReactFC<IReadoutDetailTableProps> = ({
   const isGroupColumns = meterType === "electric" || meterType === "warm";
 
   const onloadMore = () => {
-    console.log("onloadMore");
     if (!readoutData) {
       return;
     }

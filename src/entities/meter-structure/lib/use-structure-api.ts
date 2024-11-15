@@ -23,9 +23,6 @@ export const useRootStructureMeters = (
   // Используем useEffect для обновления состояния при успешном запросе
   useEffect(() => {
     if (query.isSuccess && query.data) {
-
-      console.log(query.data);
-
       setTreeData(query.data);
     }
   }, [query.isSuccess, query.data, setTreeData]);

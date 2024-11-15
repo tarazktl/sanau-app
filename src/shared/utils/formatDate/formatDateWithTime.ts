@@ -13,6 +13,12 @@ export const formatDateWithTime = (
 
   const isSameYear = date.getFullYear() === new Date().getFullYear();
 
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+
   if (options.useSlashFormat) {
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -23,17 +29,9 @@ export const formatDateWithTime = (
     return `${day}:${month}:${year} ${hours}:${minutes}`;
   }
 
-  const time = options.showTime
-    ? ` ${String(date.getHours()).padStart(2, "0")}:${String(
-        date.getMinutes()
-      ).padStart(2, "0")}`
-    : "";
+  if (options.showTime) {
+    return `${day}.${month}.${year} ${hours}:${minutes}`;
+  }
 
-  return date.toLocaleString("ru-KZ", {
-    day: "numeric",
-    month: options.longMonth ? "long" : "short",
-    year: !options.showYear && isSameYear ? undefined : "numeric",
-    hour: options.showTime ? "numeric" : undefined,
-    minute: options.showTime ? "numeric" : undefined,
-  });
+  return `${day}.${month}.${year}`;
 };

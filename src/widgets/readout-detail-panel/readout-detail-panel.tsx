@@ -5,6 +5,7 @@ import {
   getMeterInfo,
   getMeterInfoByMeterIds,
   getReadout,
+  getReadoutIntegration,
 } from "@/entities/readout/api";
 import {
   IElectricReadout,
@@ -26,9 +27,14 @@ import { ReadoutLeftSection } from "@/features/readout/readout-left-section/read
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
 import { ReadoutFilterList } from "@/features/readout/readout-right-section/ui/filter-list";
 import {
+  ACTIVE_SELECTED_METER_ID,
   HeaderTitle,
   ICON_SIZE,
-  MeterTypeTabs,
+  IS_SELECTED_ALL,
+  SELECTED_METERS,
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
   TElectricDeviceType,
   TMeterType,
   TReactFC,
@@ -37,12 +43,14 @@ import {
 import { HintPopover } from "@/shared/components/hint-popover";
 import { LineChart } from "@mantine/charts";
 import {
+  Box,
   Button,
   Center,
   Checkbox,
   Grid,
   Group,
   Loader,
+  LoadingOverlay,
   Paper,
   Stack,
   Title,
@@ -52,27 +60,40 @@ import {
   IconSettingsAutomation,
   IconZoomScan,
 } from "@tabler/icons-react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
 
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
 
-  const selectedMeters = useQueryParam("selectedMeters");
-  const activeSelectedMeter = useQueryParam("activeSelectedMeter");
+  const queryClient = useQueryClient();
+
+  const { mutateAsync, isPending, isError, isSuccess } = useMutation({
+    mutationKey: ["readout-integration"],
+    mutationFn: getReadoutIntegration,
+  });
+
+  const selectedMeters = useQueryParam(SELECTED_METERS);
+  const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
-  const period = useQueryParam("period") ?? "ALL";
+  const period = useQueryParam("period") ?? "DAILY";
 
   const [isSelectAll, setIsSelectAll] = useQueryState(
-    "isSelectAll",
+    IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
+  /* TODO: activeSelectedMeterId надо заменять на selectedMeters  */
   const { data: metersInfo } = useQuery({
-    queryKey: ["meters-info", activeSelectedMeter],
-    queryFn: () => getMeterInfoByMeterIds(activeSelectedMeter as string),
+    queryKey: ["meter-info", activeSelectedMeterId],
+    queryFn: () => getMeterInfoByMeterIds(activeSelectedMeterId as string),
     enabled: !!selectedMeters,
   });
 
@@ -80,12 +101,12 @@ export const ReadoutDetailPanel: TReactFC = () => {
     return getReadout({
       meterIds: isSelectAll
         ? (selectedMeters as string).split(",")
-        : (activeSelectedMeter as string).split(","),
+        : (activeSelectedMeterId as string).split(","),
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
       page: pageParam,
-      parameterValue: "ALL",
+      parameterValue: "ALL", //по дефолту бэкка осылай жибермеиз
       timeType: period,
       deviceTypes:
         metersInfo
@@ -113,7 +134,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
   } = useInfiniteQuery({
     queryKey: [
       "readout-data",
-      activeSelectedMeter,
+      activeSelectedMeterId,
       dateFrom,
       dateTo,
       period,
@@ -124,7 +145,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
       return allPages.length * 1;
     },
     queryFn: getInfiniteReadout,
-    enabled: !!activeSelectedMeter && metersInfo !== undefined,
+    enabled: !!activeSelectedMeterId && metersInfo !== undefined,
   });
 
   const infiniteReadoutData = readoutData?.pages.reduce<
@@ -139,21 +160,77 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
   const totalElements = readoutData?.pages[0]?.elementsSize ?? 0;
 
+  const handleReadoutIntegration = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "readout-integration",
+        title: "Считывание показаний",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+
+    {
+      /* TODO: Переделать на более универсальный вариант */
+      /* TODO: meterType надо переделывать */
+    }
+
+    try {
+      await mutateAsync({
+        page: 0,
+        dateFrom: dateFrom as string,
+        dateTo: dateTo as string,
+        timeType: period,
+        meterIds: isSelectAll
+          ? (selectedMeters as string).split(",")
+          : (activeSelectedMeterId as string).split(","),
+        meterType: "uspdMeter", //Надо убрать
+        parameterValue: "ALL",
+      });
+      showSuccessNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Считывание показаний",
+          message: "Показания успешно считаны",
+        },
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["readout-data", activeSelectedMeterId, dateFrom, dateTo],
+      });
+    } catch (error) {
+      showErrorNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Ошибка считывания показаний",
+          message: "Произошла ошибка при считывании показаний",
+        },
+      });
+    }
+  };
+
   return (
-    <>
+    <Box pos="relative">
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
           <HeaderTitle title="Считывание показаний" />
           <Group>
-            {/* <Button leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}>
-              Показать
-            </Button> */}
-            <Button leftSection={<IconSettingsAutomation size={ICON_SIZE} />}>
+            <Button
+              disabled={isPending}
+              onClick={handleReadoutIntegration}
+              leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
+            >
               Считать показания
             </Button>
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
+
+      <LoadingOverlay
+        // h="100vh"
+        visible={isPending}
+        zIndex={10}
+        overlayProps={{ radius: "sm", blur: 2 }}
+      />
 
       <ReadoutDetail
         infiniteReadoutData={infiniteReadoutData}
@@ -162,6 +239,6 @@ export const ReadoutDetailPanel: TReactFC = () => {
         isLoading={isLoading}
         isFetchingNextPage={isFetchingNextPage}
       />
-    </>
+    </Box>
   );
 };

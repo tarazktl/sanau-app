@@ -145,3 +145,25 @@ export const getReadout = async ({
     }
   );
 };
+
+export const getReadoutIntegration = async (credentials: {
+  page: number;
+  dateFrom: string;
+  dateTo: string;
+  timeType: string;
+  meterIds: string[];
+  meterType: TElectricDeviceType | string;
+  parameterValue: string;
+}): Promise<
+  BaseQueryResponse<
+    IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
+  >
+> => {
+  return oFetch("read-data/get-integration", {
+    method: "POST",
+    body: {
+      ...credentials,
+      size: PAGE_SIZE,
+    },
+  });
+};

@@ -1,6 +1,9 @@
 import {
+  ACTIVE_SELECTED_METER_ID,
   formatDateWithTime,
   IconDocument,
+  IS_SELECTED_ALL,
+  SELECTED_METERS,
   TElectricDeviceType,
   TReactFC,
 } from "@/shared";
@@ -15,6 +18,7 @@ import {
   TextInput,
   Text,
   Button,
+  Box,
 } from "@mantine/core";
 import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
 import { MeterSelect, ReadoutDetailTable } from "./ui";
@@ -24,6 +28,8 @@ import { parseAsBoolean, useQueryState } from "nuqs";
 import { useQuery } from "@tanstack/react-query";
 import { getMeterInfo, getMeterInfoByMeterIds } from "@/entities/readout/api";
 import { useMemo } from "react";
+import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
+import { useDrawerStore } from "./lib/drawer-store";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -41,14 +47,16 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   isFetchingNextPage,
 }) => {
   const [isSelectAll, setIsSelectAll] = useQueryState(
-    "isSelectAll",
+    IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
-  const [activeSelectedMeter] = useQueryState("activeSelectedMeter", {
+  const { open } = useDrawerStore();
+
+  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID, {
     defaultValue: "",
   });
-  const [selectedMeters] = useQueryState("selectedMeters", {
+  const [selectedMeters] = useQueryState(SELECTED_METERS, {
     defaultValue: "",
   });
 
@@ -59,27 +67,32 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   });
 
   const activeMeterInfo = useMemo(() => {
-    return metersInfo?.find((meter) => meter.id === activeSelectedMeter);
-  }, [activeSelectedMeter, metersInfo]);
+    return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
+  }, [activeSelectedMeterId, metersInfo]);
 
   const { data: detailMeterInfo } = useQuery({
-    queryKey: ["meters-info"],
+    queryKey: ["detail-meter-info", activeSelectedMeterId],
     queryFn: () =>
       getMeterInfo(
-        activeSelectedMeter as string,
+        activeSelectedMeterId as string,
         activeMeterInfo?.type as TElectricDeviceType
       ),
-    enabled:
-      !!selectedMeters || !activeSelectedMeter || activeMeterInfo === undefined,
+    enabled: !!activeMeterInfo && !isSelectAll,
   });
 
-  console.log("detailMeterInfo =", detailMeterInfo);
-
   return (
-    <>
-      <Paper p="sm" mb="md">
+    <Box>
+      <Paper
+        p="sm"
+        mb="md"
+        pos="sticky"
+        top={0}
+        bg="#fff"
+        style={{ zIndex: 100, boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.05)" }}
+      >
         <ReadoutFilterList />
       </Paper>
+
       <Paper p="sm" mb="md">
         <Group align="center" gap="xs" mb="md">
           <Checkbox
@@ -111,6 +124,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                   </Text>
                 }
               >
+                <MeterAttachmentDrawer />
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Text fz={13}>Название прибора учета:</Text>
@@ -159,7 +173,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                   </Group>
                 </Stack>
                 <Group justify="center">
-                  <Button variant="light" leftSection={<IconDocument />}>
+                  <Button
+                    variant="light"
+                    onClick={open}
+                    leftSection={<IconDocument />}
+                  >
                     Посмотреть приложенные документы
                   </Button>
                 </Group>
@@ -221,6 +239,6 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
           readoutData={infiniteReadoutData ?? []}
         />
       </Paper>
-    </>
+    </Box>
   );
 };
