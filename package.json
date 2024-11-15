@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NODE_OPTIONS='--inspect' next dev",
+    "dev": "cross-env NODE_OPTIONS=--inspect next dev",
     "build": "next build",
     "build-microservices": "cd micro-front/rc-tree && pnpm run build",
     "start": "next start",
@@ -59,6 +59,7 @@
     "eslint": "^9.14.0",
     "eslint-config-next": "^15.0.3",
     "postcss": "^8.4.49",
+    "cross-env": "^7.0.3",
     "postcss-preset-mantine": "^1.17.0",
     "postcss-simple-vars": "^7.0.1",
     "typescript": "^5.6.3",
