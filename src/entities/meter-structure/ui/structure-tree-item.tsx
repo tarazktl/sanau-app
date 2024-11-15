@@ -10,10 +10,12 @@ import {
   useMantineTheme,
 } from "@mantine/core";
 import { IconCaretRightFilled, IconPointFilled } from "@tabler/icons-react";
-import { useIntersection } from "@mantine/hooks";
-import { forwardRef, useRef } from "react";
+import { useIntersection } from "@mantine/hooks"; // Импортируем useIntersection
+import { useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { IStructure, TMeterStatus } from "../types/structureType";
+import { useTreeStore } from "../lib";
+
 interface StructureTreeItemProps {
   node: any;
   expanded: boolean;
@@ -21,7 +23,6 @@ interface StructureTreeItemProps {
   nodeProps: IStructure;
   onClick: (event: React.MouseEvent<HTMLDivElement>) => void;
   setMeterIdToParams: (value: string) => void;
-  entry: IntersectionObserverEntry | null;
   tree: RenderTreeNodePayload["tree"];
   level: number;
 }
@@ -29,7 +30,6 @@ interface StructureTreeItemProps {
 export const StructureTreeItem: TReactFC<StructureTreeItemProps> = ({
   node,
   expanded,
-  entry,
   nodeProps,
   tree,
   level,
@@ -43,18 +43,29 @@ export const StructureTreeItem: TReactFC<StructureTreeItemProps> = ({
 
   const searchParams = useSearchParams();
   const selectedMeterId = searchParams.get("selectedMeter");
-  const meterStatus = searchParams.get("meterStatus") as TMeterStatus;
+ 
+
+  const { setCheckedNodeIds, checkedNodeIds } = useTreeStore();
 
   const { hasChild, totalMeters } = nodeProps;
 
   return (
-    <Group {...rest} wrap="nowrap" pl={level * 15}>
+    <Group {...rest} wrap="nowrap" pl={level * 15} pr="xs">
       <Checkbox.Indicator
         checked={checked}
         indeterminate={indeterminate}
-        onClick={() =>
-          !checked ? tree.checkNode(node.value) : tree.uncheckNode(node.value)
-        }
+        onClick={() => {
+          if (checked) {
+            tree.uncheckNode(node.value);
+            const checkedNodeIdsCopy = checkedNodeIds.slice();
+            const index = checkedNodeIdsCopy.indexOf(node.value);
+            checkedNodeIdsCopy.splice(index, 1);
+            setCheckedNodeIds(checkedNodeIdsCopy);
+          } else {
+            tree.checkNode(node.value);
+            setCheckedNodeIds([...checkedNodeIds, node.value]);
+          }
+        }}
       />
       <Group
         wrap="nowrap"
@@ -64,7 +75,7 @@ export const StructureTreeItem: TReactFC<StructureTreeItemProps> = ({
         onClick={(event) => {
           onClick(event);
           if (!expanded && hasChild) {
-            setMeterIdToParams(node.value); // Передаем id родителя для загрузки детей
+            setMeterIdToParams(node.value);
           }
         }}
       >

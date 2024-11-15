@@ -12,27 +12,11 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
-import {
-  Tree,
-  Group,
-  Center,
-  Loader,
-  TreeNodeData,
-  useTree,
-  Box,
-} from "@mantine/core";
-import {
-  IconCaretRightFilled,
-  IconChevronDown,
-  IconChevronRight,
-  IconPointFilled,
-} from "@tabler/icons-react";
+import { Tree, useTree, Box } from "@mantine/core";
 import { IStructure, TMeterStatus } from "../types/structureType";
-import { useGetStructure } from "../lib/use-get-structure";
 import { useTreeStore } from "../lib/use-tree-store";
 import { useEffect, useRef } from "react";
 import classes from "../lib/tree.module.css";
-import { useIntersection } from "@mantine/hooks";
 import { StructureTreeItem } from "./structure-tree-item";
 
 const useRootQuery = (meterType: TMeterType, meterStatus: TMeterStatus) => {
@@ -94,11 +78,7 @@ export const MeterStructureTree: TReactFC = () => {
   const searchParams = useSearchParams();
   const selectedMeterId = searchParams.get("selectedMeter");
   const meterStatus = searchParams.get("meterStatus") ?? "ALL";
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { ref: intersectionRef, entry } = useIntersection({
-    root: containerRef.current,
-    threshold: 1,
-  });
+
   const { setQueryParam } = useCreateQueryParam();
 
   const { data: rootData, isSuccess: isRootSuccess } = useRootQuery(
@@ -117,36 +97,39 @@ export const MeterStructureTree: TReactFC = () => {
     setQueryParam("selectedMeter", id, ["page"]); // Обновляем URL через хук
   };
 
+  const tree = useTree();
+
   return (
-    <Tree
-      classNames={classes}
-      data={treeData}
-      levelOffset={23}
-      renderNode={({
-        node,
-        expanded,
-        tree,
-        elementProps,
-        level,
-        hasChildren,
-      }) => {
-        const { onClick, ...rest } = elementProps;
-        return (
-          <StructureTreeItem
-            entry={entry}
-            level={level}
-            ref={intersectionRef}
-            node={node}
-            tree={tree}
-            expanded={expanded}
-            isLoadingChildren={isLoadingChildren}
-            nodeProps={node.nodeProps as IStructure}
-            onClick={onClick}
-            setMeterIdToParams={setMeterIdToParams}
-            {...rest}
-          />
-        );
-      }}
-    />
+    <Box>
+      <Tree
+        tree={tree}
+        classNames={classes}
+        data={treeData}
+        levelOffset={23}
+        renderNode={({
+          node,
+          expanded,
+          tree,
+          elementProps,
+          level,
+          hasChildren,
+        }) => {
+          const { onClick, ...rest } = elementProps;
+          return (
+            <StructureTreeItem
+              level={level}
+              node={node}
+              tree={tree}
+              expanded={expanded}
+              isLoadingChildren={isLoadingChildren}
+              nodeProps={node.nodeProps as IStructure}
+              onClick={onClick}
+              setMeterIdToParams={setMeterIdToParams}
+              {...rest}
+            />
+          );
+        }}
+      />
+    </Box>
   );
 };
