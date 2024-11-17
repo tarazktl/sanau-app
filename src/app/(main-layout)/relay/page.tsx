@@ -3,7 +3,7 @@ import { getPageMetadataResolver } from "@/shared";
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Suspense } from "react";
 import { Box } from "@mantine/core";
-import { ReleyPanel } from "@/widgets/reley-panel";
+import { RelayPanel } from "../../../widgets/relay-panel";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   /**
@@ -14,14 +14,14 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   };
 });
 
-const ReleyMeter: NextPage = () => {
+const RelayMeter: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
       <Suspense fallback={<Box>Loading...</Box>}>
-        <ReleyPanel />
+        <RelayPanel />
       </Suspense>
     </AdminLayoutBodyContainer>
   );
 };
 
-export default ReleyMeter;
+export default RelayMeter;

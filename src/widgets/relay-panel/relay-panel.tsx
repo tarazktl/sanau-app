@@ -1,10 +1,10 @@
 "use client";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
-import { getReleyHistory } from "@/entities/reley-history/api/reley-history-api";
+import { getRelayHistory } from "@/entities/relay-history/api/relay-history-api";
 import { HeaderTitle, MeterTypeTabs, TReactFC } from "@/shared";
 
-export const ReleyPanel: TReactFC = () => {
-  const data = getReleyHistory();
+export const RelayPanel: TReactFC = () => {
+  const data = getRelayHistory();
   console.log(data);
 
   return (
