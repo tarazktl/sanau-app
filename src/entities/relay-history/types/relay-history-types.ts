@@ -22,3 +22,25 @@ export interface IRelayHistory {
     text: string;
   };
 }
+
+export type RelayHistoryRecord = {
+  deviceType: {
+    name: string | null;
+    text: string | null;
+  } | null;
+  createdAt: string | null;
+  createdBy: string | null;
+  successCount: number | null;
+  id: string | null;
+  totalCount: number | null;
+  failureCount: number | null;
+  updatedAt: string | null;
+  relayAction: {
+    action: string | null;
+    text: string | null;
+  } | null;
+  status: {
+    name: string | null;
+    text: string | null;
+  } | null;
+};

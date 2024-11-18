@@ -1,70 +1,61 @@
-import { Anchor, Box, Group, Text } from "@mantine/core";
 import { DataTableColumn } from "mantine-datatable";
-import { useMemo } from "react";
-
+import { Text } from "@mantine/core";
+import { RelayHistoryRecord } from "@/entities/relay-history/types/relay-history-types";
 export const useDefaultColumns = () => {
-  const columns: DataTableColumn[] = [
+  const columns: DataTableColumn<RelayHistoryRecord>[] = [
     {
       accessor: "deviceType",
       title: "Тип устройства",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ deviceType }) => <Text>{String(deviceType)}</Text>,
+      render: ({ deviceType }) => (
+        <Text>{deviceType?.text || "Не указано"}</Text>
+      ),
     },
     {
-      accessor: "date",
-      title: "Дата",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ date }) => <Text>{String(date)}</Text>,
+      accessor: "createdAt",
+      title: "Дата создания",
+      render: ({ createdAt }) => (
+        <Text>
+          {createdAt ? new Date(createdAt).toLocaleString() : "Не указано"}
+        </Text>
+      ),
     },
     {
-      accessor: "user",
+      accessor: "createdBy",
       title: "Пользователь",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ user }) => <Text>{String(user)}</Text>,
+      render: ({ createdBy }) => <Text>{createdBy || "Не указано"}</Text>,
     },
     {
-      accessor: "total",
+      accessor: "totalCount",
       title: "Всего",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ total }) => <Text>{String(total)}</Text>,
+      render: ({ totalCount }) => (
+        <Text>{totalCount !== null ? totalCount : "-"}</Text>
+      ),
     },
     {
-      accessor: "success",
+      accessor: "successCount",
       title: "Успешно",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ success }) => <Text>{String(success)}</Text>,
+      render: ({ successCount }) => (
+        <Text>{successCount !== null ? successCount : "-"}</Text>
+      ),
     },
     {
-      accessor: "error",
+      accessor: "failureCount",
       title: "Ошибка",
-      draggable: true,
-      toggleable: true,
-      sortable: true,
-      render: ({ error }) => <Text>{String(error)}</Text>,
+      render: ({ failureCount }) => (
+        <Text>{failureCount !== null ? failureCount : "-"}</Text>
+      ),
     },
     {
-      accessor: "action",
+      accessor: "relayAction",
       title: "Действие",
-      draggable: true,
-      toggleable: true,
-      render: ({ action }) => <Text>{String(action)}</Text>,
+      render: ({ relayAction }) => (
+        <Text>{relayAction?.text || "Не указано"}</Text>
+      ),
     },
     {
       accessor: "status",
       title: "Статус",
-      draggable: true,
-      toggleable: true,
-      render: ({ status }) => <Text>{String(status)}</Text>, // Исправлено
+      render: ({ status }) => <Text>{status?.text || "Не указано"}</Text>,
     },
   ];
 
