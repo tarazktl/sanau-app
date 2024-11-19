@@ -45,6 +45,7 @@ export const Report: TReactFC = () => {
   );
 
   const [reportType] = useQueryState(REPORT_TYPE);
+  console.log("report type", reportType);
 
   const disabledDates = {
     to: new Date(),
@@ -147,7 +148,7 @@ export const Report: TReactFC = () => {
         </Grid.Col>
         <Grid.Col span="content">
           <Button
-            disabled={checkedNodeIds.length === 0 && !!reportType}
+            disabled={checkedNodeIds.length === 0 || reportType === null}
             onClick={handleDownloadReport}
           >
             Сформировать
