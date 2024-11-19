@@ -11,7 +11,6 @@ export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => 
   /**
    * @todo: fetch seller info title by id here
    */
-
   return {
     title: "Мониторинг показаний",
   };
