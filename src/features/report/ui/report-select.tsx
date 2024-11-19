@@ -28,6 +28,11 @@ export const ReportSelect: TReactFC = () => {
     setReportType(value);
   };
 
+  if (isLoading) {
+    return <Loader size="xs" />;
+  }
+  
+
   return (
     <Select
       variant="filled"

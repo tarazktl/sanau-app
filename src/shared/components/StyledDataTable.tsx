@@ -69,7 +69,7 @@ export const StyledDataTable: TReactFC<TStyledDataTableProps> = ({
         }}
         noRecordsText="Нет данных"
         height={height}
-        borderRadius="md"
+        borderRadius="sm"
         // onPageChange={(page: number) => {
         //   const newPage = page;
 

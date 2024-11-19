@@ -1,5 +1,6 @@
 import { AUTH_TOKEN_COOKIE, BASE_API_URL, BASE_PATH } from "../constants";
 import { getCookie } from "cookies-next";
+import { ofetch } from "ofetch";
 
 function normalizeHeaders(
   headersInit: HeadersInit | undefined
@@ -52,8 +53,6 @@ export const oFetch = async (
 ) => {
   let authorization = "";
 
-  // Check if we are on the server
-
   if (isServer) {
     const { cookies } = await import("next/headers");
     const cookieStore = await cookies();
@@ -96,24 +95,28 @@ export const oFetch = async (
     throw new Error("Network response was not ok");
   }
 
-  // Проверяем, есть ли тело ответа
   const contentLength = res.headers.get("Content-Length");
   if (res.status === 204 || contentLength === "0") {
-    // Нет содержимого для парсинга
-    return null;
+    return null; // No content
   }
 
-  // Проверяем тип содержимого
   const contentType = res.headers.get("Content-Type");
 
   if (!contentType) {
-    const text = await res.text();
-    return text;
+    return await res.text();
   }
 
-  // if (contentType && contentType.includes("application/json")) {
-  //   console.log("json", res.json());
+  if (
+    contentType.includes("application/octet-stream") ||
+    contentType.includes("application/pdf") || // Поддержка PDF
+    contentType.includes("image/")
+  ) {
+    return await res.blob();
+  }
 
+  return await res.json();
+
+  // if (contentType.includes("application/json")) {
   //   try {
   //     return await res.json();
   //   } catch (error) {
@@ -124,13 +127,13 @@ export const oFetch = async (
   //     );
   //   }
   // } else {
-  //   // Обрабатываем случаи, когда ответ не в формате JSON
-
-  //   console.log("text", res.text());
-
-  //   const text = await res.text();
-  //   return text;
+  //   return await res.text(); // Обычный текстовый ответ
   // }
-
-  return res.json();
 };
+
+export const baseApi = ofetch.create({
+  baseURL: BASE_PATH,
+  headers: {
+    Authorization: `Bearer ${getCookie(AUTH_TOKEN_COOKIE)}`,
+  },
+});

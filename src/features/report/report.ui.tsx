@@ -1,7 +1,13 @@
 "use client";
 
 import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
-import { TReactFC, useQueryParam } from "@/shared";
+import {
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
+  TReactFC,
+  useQueryParam,
+} from "@/shared";
 import { ReportSelect } from "./ui/report-select";
 import { Box, Button, Grid, Paper, ScrollAreaAutosize } from "@mantine/core";
 import {
@@ -13,8 +19,26 @@ import {
 import { DateFilter } from "@/entities/readout/ui";
 import { useQueryState } from "nuqs";
 import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-store";
+import { match } from "ts-pattern";
+import { useMemo } from "react";
+import { downloadReport, getReports } from "@/entities/report/api/report-api";
+import { useParams } from "next/navigation";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  DownloadReportParam,
+  IReportType,
+} from "@/entities/report/types/report-type";
+import { ReportTable } from "./ui/report-table";
 
 export const Report: TReactFC = () => {
+  const { meterType } = useParams();
+
+  const { data: reports, isLoading } = useQuery({
+    queryKey: ["reports"],
+    queryFn: () => getReports(meterType as string),
+    enabled: !!meterType,
+  });
+
   const currentDate = new Date();
   const previousMonthDate = new Date(
     currentDate.setMonth(currentDate.getMonth() - 1)
@@ -22,16 +46,74 @@ export const Report: TReactFC = () => {
 
   const [reportType] = useQueryState(REPORT_TYPE);
 
-  const dateFrom = useQueryParam(REPORT_DATE_FROM);
-
   const disabledDates = {
     to: new Date(),
     from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
   };
 
+  const [dateFrom] = useQueryState(REPORT_DATE_FROM, {
+    defaultValue: previousMonthDate.toISOString(),
+  });
+  const [dateTo] = useQueryState(REPORT_DATE_TO, {
+    defaultValue: currentDate.toISOString(),
+  });
+
   const { checkedNodeIds } = useTreeStore();
 
-  console.log(checkedNodeIds);
+  const report = useMemo(() => {
+    if (!reportType) {
+      return null;
+    }
+
+    return reports?.find((item) => item.value === reportType);
+  }, [reportType, reports]) as IReportType;
+
+  const { mutate } = useMutation({
+    mutationKey: ["downloadReport"],
+    mutationFn: downloadReport,
+    onSuccess: (data) => {
+      const blob = new Blob([data]);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${report.description}.xlsx`;
+      a.click();
+      showSuccessNotification({
+        updateId: "download-report",
+        notificationProps: {
+          title: "Отчет сформирован",
+        },
+      });
+    },
+  });
+
+  const handleDownloadReport = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "download-report",
+        title: "Сформирование отчета",
+      },
+    });
+    try {
+      await mutate({
+        from: dateFrom ?? "",
+        to: dateTo ?? "",
+        meters: checkedNodeIds,
+        type: report.type,
+        meterType: report.meterType,
+        timeType: report.timeType,
+        parameter: report.parameter,
+        recordId: report.value,
+      });
+    } catch (error) {
+      showErrorNotification({
+        updateId: "download-report",
+        notificationProps: {
+          title: "Ошибка при формировании отчета",
+        },
+      });
+    }
+  };
 
   return (
     <Paper
@@ -64,14 +146,21 @@ export const Report: TReactFC = () => {
           />
         </Grid.Col>
         <Grid.Col span="content">
-          <Button disabled={checkedNodeIds.length === 0 && !!reportType}>
+          <Button
+            disabled={checkedNodeIds.length === 0 && !!reportType}
+            onClick={handleDownloadReport}
+          >
             Сформировать
           </Button>
         </Grid.Col>
       </Grid>
-      <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 50px)"}>
-        <MeterStructureTree />
-      </ScrollAreaAutosize>
+      {match(report?.meterType)
+        .with("GPRS", () => <ReportTable />)
+        .otherwise(() => (
+          <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 50px)"}>
+            <MeterStructureTree />
+          </ScrollAreaAutosize>
+        ))}
     </Paper>
   );
 };
