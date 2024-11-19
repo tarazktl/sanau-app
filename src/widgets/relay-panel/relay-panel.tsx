@@ -6,9 +6,6 @@ import { HeaderTitle, MeterTypeTabs, TReactFC } from "@/shared";
 import { Group } from "@mantine/core";
 
 export const RelayPanel: TReactFC = () => {
-  // const data = getRelayHistory();
-  // console.log(data);
-
   return (
     <>
       <AdminLayoutHeaderPortal>

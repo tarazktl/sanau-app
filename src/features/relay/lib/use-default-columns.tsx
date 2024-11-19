@@ -7,7 +7,7 @@ export const useDefaultColumns = () => {
       accessor: "deviceType",
       title: "Тип устройства",
       render: ({ deviceType }) => (
-        <Text>{deviceType?.text || "Не указано"}</Text>
+        <Text>{deviceType?.text ?? "Не указано"}</Text>
       ),
     },
     {
@@ -22,40 +22,34 @@ export const useDefaultColumns = () => {
     {
       accessor: "createdBy",
       title: "Пользователь",
-      render: ({ createdBy }) => <Text>{createdBy || "Не указано"}</Text>,
+      render: ({ createdBy }) => <Text>{createdBy ?? "Не указано"}</Text>,
     },
     {
       accessor: "totalCount",
       title: "Всего",
-      render: ({ totalCount }) => (
-        <Text>{totalCount !== null ? totalCount : "-"}</Text>
-      ),
+      render: ({ totalCount }) => <Text>{totalCount ?? "-"}</Text>,
     },
     {
       accessor: "successCount",
       title: "Успешно",
-      render: ({ successCount }) => (
-        <Text>{successCount !== null ? successCount : "-"}</Text>
-      ),
+      render: ({ successCount }) => <Text>{successCount ?? "-"}</Text>,
     },
     {
       accessor: "failureCount",
       title: "Ошибка",
-      render: ({ failureCount }) => (
-        <Text>{failureCount !== null ? failureCount : "-"}</Text>
-      ),
+      render: ({ failureCount }) => <Text>{failureCount ?? "-"}</Text>,
     },
     {
       accessor: "relayAction",
       title: "Действие",
       render: ({ relayAction }) => (
-        <Text>{relayAction?.text || "Не указано"}</Text>
+        <Text>{relayAction?.text ?? "Не указано"}</Text>
       ),
     },
     {
       accessor: "status",
       title: "Статус",
-      render: ({ status }) => <Text>{status?.text || "Не указано"}</Text>,
+      render: ({ status }) => <Text>{status?.text ?? "Не указано"}</Text>,
     },
   ];
 
