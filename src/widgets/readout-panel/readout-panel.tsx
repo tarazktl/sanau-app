@@ -143,7 +143,7 @@ export const ReadoutPanel: TReactFC = () => {
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
-      <MeterTypeTabs path="readout"/>
+      <MeterTypeTabs path="readout" />
       <Grid columns={13}>
         <Grid.Col span={4}>
           <ReadoutLeftSection />
@@ -155,7 +155,3 @@ export const ReadoutPanel: TReactFC = () => {
     </Box>
   );
 };
-
-// featura - > enti x
-
-// enti -> featura -> widget -> page(app)

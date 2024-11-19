@@ -62,7 +62,11 @@ export const AdminLayoutNavbar: TReactFC = () => {
           backgroundColor: "#fff",
         }}
       >
-        <ScrollAreaAutosize h={"calc(100vh - 200px)"} scrollHideDelay={0}>
+        <ScrollAreaAutosize
+          h={"calc(100vh - 200px)"}
+          scrollHideDelay={0}
+          type="never"
+        >
           <Stack align="center" pt={16} gap="xs">
             {ADMIN_NAV_LINKS.map((link, index) => (
               <NavLinkComponent

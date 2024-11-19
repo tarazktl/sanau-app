@@ -85,19 +85,19 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
   {
     href: "/chat-bot",
     icon: <IconRobot size={ICON_SIZE} stroke={1.5} />,
-    label: "Документы",
+    label: "Чат-бот",
     //requiredPermissions: [privilege.DOCUMENT_VIEW],
   },
   {
     href: "/analytics",
     icon: <IconChartArea size={ICON_SIZE} stroke={1.5} />,
-    label: "Проекты",
+    label: "Аналитика",
     //requiredPermissions: [privilege.PROJECT_VIEW],
   },
   {
     href: "/access-template",
     icon: <IconLock size={ICON_SIZE} stroke={1.5} />,
-    label: "Онбординг",
+    label: "Шаблоны прав доступа",
     //requiredPermissions: [privilege.ONBOARDING_VIEW],
   },
   {
@@ -116,27 +116,6 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
       {
         href: "/clients",
         label: "Клиенты",
-      },
-    ],
-  },
-
-  {
-    href: "/news",
-    icon: <IconNews size={ICON_SIZE} stroke={1.5} />,
-    label: "Роли",
-    // requiredPermissions: [
-    //   privilege.ROLE_CREATE,
-    //   privilege.ROLE_UPDATE,
-    //   privilege.ROLE_DELETE,
-    // ],
-    links: [
-      {
-        href: "/position",
-        label: "Должности",
-      },
-      {
-        href: "/role",
-        label: "Роли",
       },
     ],
   },
