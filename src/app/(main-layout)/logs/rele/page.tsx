@@ -13,7 +13,7 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   };
 });
 
-const Logs: NextPage = () => {
+const LogsRele: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
       <Suspense fallback={<Box>Loading...</Box>}>Реле нагрузки</Suspense>
@@ -21,4 +21,4 @@ const Logs: NextPage = () => {
   );
 };
 
-export default Logs;
+export default LogsRele;
