@@ -35,8 +35,6 @@ export const Chart: TReactFC = () => {
     enabled: !!meterType,
   });
 
-  console.log(analyticData);
-
   return (
     <Paper
       style={{
@@ -53,7 +51,14 @@ export const Chart: TReactFC = () => {
 
       <AreaChart
         h={300}
-        data={analyticData?.data ?? []}
+        data={
+          analyticData?.data
+            ? analyticData.data.map((item) => ({
+                ...item,
+                date: dayjs(item.date).format("DD.MM.YYYY"),
+              }))
+            : []
+        }
         dataKey="date"
         series={[
           {
