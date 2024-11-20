@@ -12,6 +12,7 @@ import {
   IconFileDescription,
   IconLayoutDashboard,
   IconLock,
+  IconLogs,
   IconNews,
   IconRobot,
   IconStack2,
@@ -93,6 +94,27 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     icon: <IconChartArea size={ICON_SIZE} stroke={1.5} />,
     label: "Аналитика",
     //requiredPermissions: [privilege.PROJECT_VIEW],
+  },
+
+  {
+    href: "/logs",
+    icon: <IconLogs size={ICON_SIZE} stroke={1.5} />,
+    label: "Логи",
+
+    links: [
+      {
+        href: "/logs/employee",
+        label: "Пользователи",
+      },
+      {
+        href: "/logs/devices",
+        label: "Система и устройства",
+      },
+      {
+        href: "/logs/rele",
+        label: "Реле нагрузки",
+      },
+    ],
   },
   {
     href: "/access-template",
