@@ -1,6 +1,7 @@
 export * from "./IconCalendar";
 export * from "./IconDocument";
 export * from "./IconDocumentCheckList";
+export * from "./IconDown";
 export * from "./IconEdit";
 export * from "./IconHome";
 export * from "./IconMain";
@@ -9,5 +10,6 @@ export * from "./IconProject";
 export * from "./IconStorage";
 export * from "./IconTeam";
 export * from "./IconTree";
+export * from "./IconUp";
 export * from "./IconUser";
 export * from "./IconUsers";

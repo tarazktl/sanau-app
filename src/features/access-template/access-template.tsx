@@ -36,6 +36,7 @@ export const AccessTemplate: TReactFC = () => {
         fetching={isLoading}
         columns={columns}
         withBorder
+        highlightOnHover
       />
     </Paper>
   );
