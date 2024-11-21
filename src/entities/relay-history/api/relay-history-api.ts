@@ -1,8 +1,8 @@
-import { oFetch } from "@/shared";
+import { baseApi } from "@/shared";
 import { IRelayHistory } from "../types/relay-history-types";
 
 export const getRelayHistory = async (): Promise<IRelayHistory[]> => {
-  return oFetch(`relay/history`, {
+  return baseApi(`relay/history`, {
     method: "GET",
   });
 };
