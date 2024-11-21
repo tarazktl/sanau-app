@@ -21,12 +21,10 @@ export const OperatorListTable: TReactFC = () => {
       getOperators({
         query: searchText,
         page: 0,
-        status: [],
-        createFrom: null,
-        createTo: null,
-        privileges: [],
       }),
   });
+
+  console.log(data);
 
   const columns = useGetOperatorColumns();
 

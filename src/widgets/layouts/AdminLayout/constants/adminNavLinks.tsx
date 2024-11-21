@@ -90,7 +90,7 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     //requiredPermissions: [privilege.DOCUMENT_VIEW],
   },
   {
-    href: "/analytics",
+    href: "/analytics/electric",
     icon: <IconChartArea size={ICON_SIZE} stroke={1.5} />,
     label: "Аналитика",
     //requiredPermissions: [privilege.PROJECT_VIEW],
