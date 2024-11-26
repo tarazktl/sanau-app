@@ -93,15 +93,19 @@ export const ReadoutDetailPanel: TReactFC = () => {
   /* TODO: activeSelectedMeterId надо заменять на selectedMeters  */
   const { data: metersInfo } = useQuery({
     queryKey: ["meter-info", activeSelectedMeterId],
-    queryFn: () => getMeterInfoByMeterIds(activeSelectedMeterId as string),
+    queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
     enabled: !!selectedMeters,
   });
 
   const getInfiniteReadout = ({ pageParam }: { pageParam: number }) => {
+    const meterIds = isSelectAll
+      ? metersInfo
+        ? metersInfo?.map((meter) => meter.id)
+        : [""]
+      : (activeSelectedMeterId as string).split(",");
+
     return getReadout({
-      meterIds: isSelectAll
-        ? (selectedMeters as string).split(",")
-        : (activeSelectedMeterId as string).split(","),
+      meterIds,
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
@@ -111,15 +115,6 @@ export const ReadoutDetailPanel: TReactFC = () => {
       deviceTypes:
         metersInfo
           ?.map((meter) => {
-            if (meter.type === "uspd") {
-              return "uspdMeter";
-            }
-            if (meter.type === "gprs") {
-              return "gprsMeter";
-            }
-            if (meter.type === "networkServer") {
-              return "networkServerMeter";
-            }
             return meter.type;
           })
           .join(",") ?? "",

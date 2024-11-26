@@ -1,5 +1,4 @@
-import { TReactFC } from "../types";
-
+import { TReactFC } from "@/shared/types/react";
 export const IconUp: TReactFC = () => {
   return (
     <svg
