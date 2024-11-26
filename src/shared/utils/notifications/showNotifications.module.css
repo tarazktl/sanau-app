@@ -1,0 +1,33 @@
+.notificationRoot {
+  align-items: center;
+  box-shadow: 0px 1px 7px 0px #7d8fb394;
+  width: 350px;
+  padding-right: var(--mantine-spacing-md);
+  padding-top: var(--mantine-spacing-md);
+
+  &::before {
+    content: '';
+    background-color: var(--mantine-color-white);
+  }
+}
+
+.successRoot {
+  border-left: 4px solid var(--mantine-color-green-7);
+}
+
+.errorRoot {
+  border-left: 4px solid var(--mantine-color-red-7);
+}
+
+.title {
+  font-weight: 500;
+  color: #000;
+  font-size: 15px;
+}
+
+.loader {
+  margin-top: -5px;
+  width: 20px;
+  margin-left: var(--mantine-spacing-sm);
+  margin-right: 20px;
+}

@@ -1,0 +1,31 @@
+.textInput {
+  border: none;
+  height: 70px;
+  font-size: 20px;
+  border-radius: 20px;
+  padding-left: 110px;
+}
+
+.textInputInner {
+  padding-left: 110px;
+}
+
+.textInputSection[data-position="left"] {
+  position: absolute;
+  left: 40px;
+}
+
+.textInput:focus {
+  border: none;
+}
+
+.button {
+  height: 70px;
+  font-size: 20px;
+  border-radius: 20px;
+  background-color: black;
+  color: white;
+}
+.button:hover {
+  background-color: #333;
+}

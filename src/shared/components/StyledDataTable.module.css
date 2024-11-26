@@ -1,0 +1,32 @@
+.wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-sm);
+  margin-bottom: 0px;
+}
+
+.header {
+  color: #667085;
+  height: 44px;
+}
+
+.header tr th {
+  font-size: 12px;
+  font-weight: 500;
+  background-color: var(--mantine-color-gray-0);
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.table tr td {
+  min-height: 44px;
+  height: 44px;
+  color: var(--mantine-color-myGray-9);
+}
+
+.pagination button[data-active="true"] {
+  color: var(--mantine-black);
+  border: transparent;
+  background: var(--mantine-color-gray-0);
+}

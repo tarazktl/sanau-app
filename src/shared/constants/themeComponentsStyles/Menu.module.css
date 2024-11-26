@@ -1,0 +1,13 @@
+.dropdown {
+  padding: rem(6);
+}
+
+.item {
+  height: rem(38);
+}
+
+.itemLabel {
+  font-size: rem(13);
+  font-weight: 400;
+  color: var(--color-text);
+}

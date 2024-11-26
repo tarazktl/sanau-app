@@ -1,0 +1,24 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 32px;
+  align-self: stretch;
+}
+
+.root label {
+  color: #344054;
+  min-width: 280px;
+}
+
+.inputBase {
+  display: flex;
+  width: 688px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.input {
+  width: 100%;
+}

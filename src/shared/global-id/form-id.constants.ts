@@ -1,0 +1,9 @@
+export const _FORM_ID_PRODUCT = 'form-id-product';
+export const _FORM_ID_PRODUCT_SEARCH_OPTIONS = 'form-id-product-search-options';
+export const _FORM_ID_PROFILE = 'form-id-profile';
+export const _FORM_ID_PAYMENT_ACCOUNT = 'form-id-payment-account';
+export const _FORM_ID_SHOP = 'form-id-shop';
+export const _FORM_ID_EDIT_SKU = 'form-id-edit-sku';
+export const _FORM_ID_SIGN_UP = 'form-id-sign-up';
+export const _FORM_ID_SIGN_IN = 'form-id-sign-in';
+export const _FORM_ID_RESET_PASSWORD = 'form-id-reset-password';

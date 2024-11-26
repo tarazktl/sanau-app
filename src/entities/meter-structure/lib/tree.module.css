@@ -1,0 +1,13 @@
+.root {
+  font-size: 13px;
+}
+
+.label {
+  padding-block: 8px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+}
+
+.label:hover {
+  background: var(--mantine-color-blue-0) !important;
+}

@@ -1,0 +1,9 @@
+.root {
+  border-radius: 10px;
+  &[data-variant="link"] {
+    background: none;
+    color: #667085;
+    cursor: pointer;
+    padding: 0;
+  }
+}

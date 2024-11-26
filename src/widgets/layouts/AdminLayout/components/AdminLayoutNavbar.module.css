@@ -1,0 +1,33 @@
+.root {
+  position: relative;
+  z-index: 100;
+}
+
+.root:hover {
+  cursor: pointer;
+}
+
+.navLinkRoot {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  padding-left: 0px !important;
+  cursor: pointer;
+}
+
+.link:hover {
+  cursor: pointer;
+}
+
+.activeLink {
+  background-color: #292e37;
+}
+
+.collapse {
+  width: 100%;
+}
+
+.children {
+  border-left: 1px solid var(--mantine-color-gray-5);
+  margin-left: 35px;
+  padding-left: 5px;
+}
