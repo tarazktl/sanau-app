@@ -44,3 +44,15 @@ export type RelayHistoryRecord = {
     text: string | null;
   } | null;
 };
+
+export interface IRelayHistoryById {
+  serial: string;
+  historyId: string;
+  ip: string;
+  id: string;
+  message: string;
+  status: {
+    name: string;
+    text: string;
+  };
+}

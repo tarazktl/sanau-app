@@ -25,12 +25,14 @@ function RelayHistoryModalComponent({
 
   const { relayId } = innerProps.formProps ?? {};
 
+  console.log(relayId);
+
   // const { data } = useQuery({
   //   queryKey: ["relay-history", relayId],
   //   queryFn: () => getRelayHistory(relayId),
   // });
 
-  return <> Table </>;
+  return <>Table</>;
 }
 
 export const RelayHistoryModal = {

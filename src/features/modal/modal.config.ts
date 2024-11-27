@@ -3,12 +3,11 @@ import { UploadAttachmentModal } from "@/widgets/modals/create-shop/upload-attac
 import { OpenContextModal } from "@/shared/types";
 
 import { styles } from "./modal-styles";
-import { RelayHistoryModal } from "@/widgets/modals/relay-hoistory-modal/relay-hoistory-modal";
+import { RelayHistoryModal } from "@/widgets/modals/relay-history-modal/relay-history-modal";
 
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
   [RelayHistoryModal.id]: RelayHistoryModal.Component,
-
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
