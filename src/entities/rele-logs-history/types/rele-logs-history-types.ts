@@ -4,4 +4,5 @@ export interface IReleLogsHistory {
   deviceName: string | number;
   fixedAt: Date | string;
   login: string;
+  status: string;
 }
