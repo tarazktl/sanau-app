@@ -1,5 +1,9 @@
 import { ContextModalProps } from "@mantine/modals";
+import { useQuery } from "@tanstack/react-query";
 
+import { getRelayHistoryById } from "@/entities/relay-history/api/relay-history-api";
+import { StyledDataTable } from "@/shared";
+import { useDefaultColumnsRelayModal } from "@/features/relay/lib/use-default-columns-modal";
 import { MODAL_ID_RELAY_HISTORY } from "@/shared/global-id/modal-id.constants";
 
 export interface RelayHistoryProps {
@@ -24,15 +28,32 @@ function RelayHistoryModalComponent({
   };
 
   const { relayId } = innerProps.formProps ?? {};
+  const key = "dynamic-relay-columns-modal";
 
-  console.log(relayId);
+  const { data: relayHistoryModal, isLoading } = useQuery({
+    queryKey: ["relay-history-modal", relayId],
+    queryFn: () => getRelayHistoryById(relayId as string),
+  });
 
-  // const { data } = useQuery({
-  //   queryKey: ["relay-history", relayId],
-  //   queryFn: () => getRelayHistory(relayId),
-  // });
+  const columns = useDefaultColumnsRelayModal();
 
-  return <>Table</>;
+  return (
+    <>
+      <StyledDataTable
+        columns={columns}
+        records={relayHistoryModal ?? []}
+        borderRadius="xs"
+        style={{
+          height: "calc(100vh - 290px)",
+        }}
+        withBorder
+        recordsPerPage={10}
+        fetching={isLoading}
+        highlightOnHover
+        storeColumnsKey={key}
+      />
+    </>
+  );
 }
 
 export const RelayHistoryModal = {

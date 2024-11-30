@@ -9,7 +9,7 @@ export const getRelayHistory = async (): Promise<IRelayHistory[]> => {
 
 export const getRelayHistoryById = async (
   id: string
-): Promise<IRelayHistoryById> => {
+): Promise<IRelayHistoryById[]> => {
   return baseApi(`relay/history/${id}`, {
     method: "GET",
   });
