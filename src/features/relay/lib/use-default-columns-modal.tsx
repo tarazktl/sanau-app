@@ -6,22 +6,24 @@ export const useDefaultColumnsRelayModal = () => {
     {
       accessor: "serial",
       title: "Серийный номер",
-      render: ({ serial }) => <Text>{serial ?? "Не указано"}</Text>,
+      render: ({ serial }) => <Text size="xs">{serial ?? "Не указано"}</Text>,
     },
     {
       accessor: "ip",
       title: "IP адрес",
-      render: ({ ip }) => <Text>{ip ?? "Не указано"}</Text>,
+      render: ({ ip }) => <Text size="xs">{ip ?? "Не указано"}</Text>,
     },
     {
       accessor: "message",
       title: "Сообщение",
-      render: ({ message }) => <Text>{message ?? "Не указано"}</Text>,
+      render: ({ message }) => <Text size="xs">{message ?? "Не указано"}</Text>,
     },
     {
       accessor: "status",
       title: "Статус",
-      render: ({ status }) => <Text>{status?.text ?? "Не указано"}</Text>,
+      render: ({ status }) => (
+        <Text size="xs">{status?.text ?? "Не указано"}</Text>
+      ),
     },
   ];
 
