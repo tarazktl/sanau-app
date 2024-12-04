@@ -12,7 +12,7 @@ export const ReleLogsHistoryTable: TReactFC = () => {
     queryFn: getReleLogsHistory,
   });
 
-  const key = "dynamic-relay-columns";
+  const key = "dynamic-relay-history-columns";
 
   return (
     <StyledDataTable
@@ -20,7 +20,7 @@ export const ReleLogsHistoryTable: TReactFC = () => {
       records={releLogsHistory ?? []}
       borderRadius="xs"
       style={{
-        height: "calc(100vh - 290px)",
+        height: "calc(100vh - 200px)",
       }}
       withBorder
       recordsPerPage={10}

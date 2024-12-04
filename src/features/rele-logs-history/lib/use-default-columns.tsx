@@ -1,7 +1,6 @@
 import { DataTableColumn } from "mantine-datatable";
 import { Text } from "@mantine/core";
 import { IReleLogsHistory } from "@/entities/rele-logs-history/types/rele-logs-history-types";
-import dayjs from "dayjs";
 import { formatDateWithTime } from "@/shared";
 
 export const useDefaultColumns = () => {
@@ -27,6 +26,11 @@ export const useDefaultColumns = () => {
       accessor: "deviceName",
       title: "Устройства",
       render: ({ deviceName }) => <Text>{deviceName ?? "-"}</Text>,
+    },
+    {
+      accessor: "status",
+      title: "Статус",
+      render: ({ status }) => <Text>{status ?? "-"}</Text>,
     },
   ];
 

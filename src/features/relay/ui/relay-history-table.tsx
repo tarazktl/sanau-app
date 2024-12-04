@@ -4,6 +4,7 @@ import { getRelayHistory } from "@/entities/relay-history/api/relay-history-api"
 import { StyledDataTable, TReactFC } from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useDefaultColumns } from "../lib/use-default-columns";
+import { openAppModal } from "@/features/modal/open-app-modal";
 
 export const RelayHistoryTable: TReactFC = () => {
   const columns = useDefaultColumns();
@@ -11,6 +12,13 @@ export const RelayHistoryTable: TReactFC = () => {
     queryKey: ["relay-history"],
     queryFn: getRelayHistory,
   });
+
+  const handleRowClick = (record: any) => {
+    openAppModal("modal-id-relay-history", {
+      title: "История реле",
+      innerProps: { formProps: { relayId: record?.record?.id } },
+    });
+  };
 
   const key = "dynamic-relay-columns";
 
@@ -27,6 +35,7 @@ export const RelayHistoryTable: TReactFC = () => {
       fetching={isLoading}
       highlightOnHover
       storeColumnsKey={key}
+      onRowClick={handleRowClick}
     />
   );
 };

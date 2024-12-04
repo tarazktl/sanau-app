@@ -1,9 +1,9 @@
 export const BASE_API_URL =
-  process.env.NEXT_PUBLIC_BASE_PATH ?? 'http://89.218.1.74';
+  process.env.NEXT_PUBLIC_BASE_PATH ?? "http://89.218.1.74";
 
-export const DEFAULT_PORT = '9085';
-export const NETWORK_SERVER_PORT = '8080';
-export const MOBILE_SERVER_PORT = '3002';
+export const DEFAULT_PORT = "9085";
+export const NETWORK_SERVER_PORT = "8080";
+export const MOBILE_SERVER_PORT = "3002";
 
 export const MOBILE_SERVER_URL = `${BASE_API_URL}:${MOBILE_SERVER_PORT}`;
 export const NETWORK_SERVER_URL = `${BASE_API_URL}:${NETWORK_SERVER_PORT}`;
