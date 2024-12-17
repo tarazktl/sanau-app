@@ -8,7 +8,7 @@ export const UsersLogsHistory: TReactFC = () => {
   return (
     <Paper
       p="md"
-      h={"calc(100vh - 160px)"}
+      h={"calc(100vh - 130px)"}
       style={{
         overflow: "hidden",
       }}
