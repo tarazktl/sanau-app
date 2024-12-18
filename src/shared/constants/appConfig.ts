@@ -1,5 +1,5 @@
 export const BASE_API_URL =
-  process.env.NEXT_PUBLIC_BASE_PATH ?? "http://89.218.1.74";
+  process.env.NEXT_PUBLIC_BASE_PATH ?? "http://10.0.10.27";
 
 export const DEFAULT_PORT = "9085";
 export const NETWORK_SERVER_PORT = "8080";

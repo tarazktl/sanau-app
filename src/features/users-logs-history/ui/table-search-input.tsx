@@ -4,7 +4,12 @@ import { TextInput } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-
+import {
+  parseAsArrayOf,
+  parseAsString,
+  useQueryStates,
+  UseQueryStatesKeysMap,
+} from "nuqs";
 interface FilterFields {
   from?: string;
   to?: string;
@@ -17,13 +22,13 @@ export const TableSearchInput: TReactFC = () => {
   const param = useSearchParams();
   const { setQueryParam } = useCreateQueryParam();
 
-  const [filters, setFilters] = useState<FilterFields>({
-    from: param.get("from") ?? "",
-    to: param.get("to") ?? "",
-    fullName: param.get("fullName") ?? "",
-    action: param.get("action") ?? "",
-    role: param.get("role") ?? "",
-  });
+  const [filters, setFilters] = useQueryStates({
+    from: parseAsString.withDefault(""),
+    to: parseAsString.withDefault(""),
+    fullName: parseAsString.withDefault(""),
+    action: parseAsString.withDefault(""),
+    role: parseAsString.withDefault(""),
+  } as UseQueryStatesKeysMap<FilterFields>);
 
   const debouncedSearch = useDebouncedCallback(
     (field: string, value: string) => {

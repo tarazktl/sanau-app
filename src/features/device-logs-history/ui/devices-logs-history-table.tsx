@@ -4,8 +4,8 @@ import { StyledDataTable, TReactFC, useQueryParam, PAGE_SIZE } from "@/shared";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 
-import { useEffect, useState } from "react";
-// import { TableSearchInput } from "./table-search-input";
+import { useState } from "react";
+
 import { Grid } from "@mantine/core";
 import { useDefaultColumns } from "../lib/use-default-columns";
 import { getSystemHistory } from "@/entities/device-logs-history/api/devices-logs-history-api";
@@ -20,7 +20,7 @@ export const DevicesLogsHistoryTable: TReactFC = () => {
   const pageFromQuery = params.get("page") || 1;
 
   const filters = {
-    fullName: params.get("serialNumber") || "",
+    serialNumber: params.get("serialNumber") || "",
     // action: params.get("action") || "",
     // role: params.get("role") || "",
     // from: params.get("from") || "",

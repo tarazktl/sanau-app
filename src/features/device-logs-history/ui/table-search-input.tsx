@@ -1,9 +1,16 @@
 "use client";
+
 import { TReactFC, useCreateQueryParam } from "@/shared";
 import { TextInput } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+
+import {
+  parseAsArrayOf,
+  parseAsString,
+  useQueryStates,
+  UseQueryStatesKeysMap,
+} from "nuqs";
 
 interface FilterFields {
   from?: string;
@@ -16,18 +23,18 @@ interface FilterFields {
 }
 
 export const TableSearchInput: TReactFC = () => {
-  const param = useSearchParams();
+  const params = useSearchParams();
   const { setQueryParam } = useCreateQueryParam();
 
-  const [filters, setFilters] = useState<FilterFields>({
-    from: param.get("from") ?? "",
-    to: param.get("to") ?? "",
-    serialNumber: param.get("serialNumber") ?? "",
-    meterCommonType: param.getAll("meterCommonType") ?? [],
-    meterSpecificType: param.getAll("meterSpecificType") ?? [],
-    serviceName: param.getAll("serviceName") ?? [],
-    action: param.getAll("action") ?? [],
-  });
+  const [filters, setFilters] = useQueryStates({
+    from: parseAsString.withDefault(""),
+    to: parseAsString.withDefault(""),
+    serialNumber: parseAsString.withDefault(""),
+    meterCommonType: parseAsArrayOf(parseAsString).withDefault([]),
+    meterSpecificType: parseAsArrayOf(parseAsString).withDefault([]),
+    serviceName: parseAsArrayOf(parseAsString).withDefault([]),
+    action: parseAsArrayOf(parseAsString).withDefault([]),
+  } as UseQueryStatesKeysMap<FilterFields>);
 
   const debouncedSearch = useDebouncedCallback(
     (field: string, value: string) => {
@@ -42,12 +49,10 @@ export const TableSearchInput: TReactFC = () => {
   };
 
   return (
-    <>
-      <TextInput
-        placeholder="Поиск"
-        value={filters.serialNumber}
-        onChange={(e) => handleChange("serialNumber", e.currentTarget.value)}
-      />
-    </>
+    <TextInput
+      placeholder="Поиск"
+      value={filters.serialNumber}
+      onChange={(e) => handleChange("serialNumber", e.currentTarget.value)}
+    />
   );
 };
