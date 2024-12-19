@@ -4,29 +4,35 @@ import { getUsersHistory } from "@/entities/users-logs-history/api/users-logs-hi
 import { StyledDataTable, TReactFC, useQueryParam, PAGE_SIZE } from "@/shared";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { parseAsInteger, useQueryState } from "nuqs";
 import { useDefaultColumns } from "../lib/use-default-columns";
 import { useEffect, useState } from "react";
 import { TableSearchInput } from "./table-search-input";
 import { Grid } from "@mantine/core";
+import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
 
 export const UsersLogsHistoryTable: TReactFC = () => {
   const columns = useDefaultColumns();
   const params = useSearchParams();
 
-  const searchText = params.get("search") || "";
-  const sortBy = params.get("sortBy") || "default";
-  const pageFromQuery = params.get("page") || 1;
+  const [sortBy, setSortBy] = useQueryState(
+    "sortBy",
+    parseAsString.withDefault("default")
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [fullName, setFullName] = useQueryState(
+    "fullName",
+    parseAsString.withDefault("")
+  );
 
   const filters = {
-    fullName: params.get("fullName") || "",
+    fullName,
     // action: params.get("action") || "",
     // role: params.get("role") || "",
     // from: params.get("from") || "",
     // to: params.get("to") || "",
   };
 
-  const [page, setPage] = useState(pageFromQuery ? Number(pageFromQuery) : 1);
+  // const [page, setPage] = useState(pageFromQuery ? Number(pageFromQuery) : 1);
 
   const { data: usersHistory, isLoading } = useQuery({
     queryKey: ["users-logs-history", { page, sortBy, ...filters }],
@@ -41,8 +47,6 @@ export const UsersLogsHistoryTable: TReactFC = () => {
 
   const totalRecords = usersHistory?.elementsSize || 0;
 
-  console.log();
-
   const key = "dynamic-users-history-columns";
 
   return (
@@ -50,7 +54,10 @@ export const UsersLogsHistoryTable: TReactFC = () => {
       <Grid mb="xs">
         <Grid.Col span="auto">
           {" "}
-          <TableSearchInput />
+          <TableSearchInput
+            fullName={fullName}
+            onFullNameChange={setFullName}
+          />
         </Grid.Col>
       </Grid>
       <StyledDataTable

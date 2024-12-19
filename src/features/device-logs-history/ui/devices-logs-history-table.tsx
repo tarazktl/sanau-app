@@ -10,24 +10,28 @@ import { Grid } from "@mantine/core";
 import { useDefaultColumns } from "../lib/use-default-columns";
 import { getSystemHistory } from "@/entities/device-logs-history/api/devices-logs-history-api";
 import { TableSearchInput } from "./table-search-input";
-
+import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
 export const DevicesLogsHistoryTable: TReactFC = () => {
   const columns = useDefaultColumns();
   const params = useSearchParams();
 
-  const searchText = params.get("search") || "";
-  const sortBy = params.get("sortBy") || "default";
-  const pageFromQuery = params.get("page") || 1;
+  const [sortBy, setSortBy] = useQueryState(
+    "sortBy",
+    parseAsString.withDefault("default")
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [serialNumber, setSerialNumber] = useQueryState(
+    "serialNumber",
+    parseAsString.withDefault("")
+  );
 
   const filters = {
-    serialNumber: params.get("serialNumber") || "",
+    serialNumber,
     // action: params.get("action") || "",
     // role: params.get("role") || "",
     // from: params.get("from") || "",
     // to: params.get("to") || "",
   };
-
-  const [page, setPage] = useState(pageFromQuery ? Number(pageFromQuery) : 1);
 
   const { data: devicesHistory, isLoading } = useQuery({
     queryKey: ["devices-logs-history", { page, sortBy, ...filters }],
@@ -49,7 +53,10 @@ export const DevicesLogsHistoryTable: TReactFC = () => {
       <Grid mb="xs">
         <Grid.Col span="auto">
           {" "}
-          <TableSearchInput />
+          <TableSearchInput
+            serialNumber={serialNumber}
+            onSerialNumberChange={setSerialNumber}
+          />
         </Grid.Col>
       </Grid>
       <StyledDataTable
