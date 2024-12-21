@@ -13,14 +13,12 @@ export const ServiceButtons: TReactFC = () => {
   });
 
   return (
-    <div>
-      <Grid columns={15}>
-        {data?.map((service) => (
-          <Grid.Col key={service.id + service.name} span={3}>
-            <ServiceButton service={service} />
-          </Grid.Col>
-        ))}
-      </Grid>
-    </div>
+    <Grid columns={15}>
+      {data?.map((service) => (
+        <Grid.Col key={service.id + service.name} span={3}>
+          <ServiceButton service={service} />
+        </Grid.Col>
+      ))}
+    </Grid>
   );
 };

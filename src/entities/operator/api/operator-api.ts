@@ -44,16 +44,26 @@ export const getOperatorById = async (id: string): Promise<IOperator> => {
 };
 
 export const createOperator = async (body: IOperator): Promise<void> => {
-  return baseApi("admin-system/register/operator", {
+  return baseApi("operators", {
     method: "POST",
     body,
   });
 };
 
 export const updateOperator = async (body: IOperator): Promise<void> => {
-  return baseApi("admin-system/operators/edit", {
+  const { id, ...rest } = body;
+  return baseApi(`operators/${id}`, {
     method: "POST",
-    body,
+    body: {
+      ...rest,
+    },
+  });
+};
+export const getPrivileges = async (): Promise<{
+  [key: string]: { id: string; code: string; name: string }[];
+}> => {
+  return baseApi("privileges", {
+    method: "GET",
   });
 };
 

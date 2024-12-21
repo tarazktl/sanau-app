@@ -29,7 +29,11 @@ export const ServiceButton: TReactFC<IServiceButtonProps> = ({ service }) => {
             color={service.active ? theme.colors.green[7] : theme.colors.red[7]}
             size={8}
           />
-          <Box>{service.nameRu}</Box>
+          <Box>
+            {service.nameRu === "Мобильный сервис"
+              ? "Моб.сервис"
+              : service.nameRu}
+          </Box>
         </Group>
         <Switch
           color="green"

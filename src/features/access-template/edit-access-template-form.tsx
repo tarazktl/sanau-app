@@ -26,10 +26,11 @@ import {
   updateAccessTemplate,
 } from "@/entities/access-template/api/access-template-api";
 import { useGetAccessTemplateColumns } from "./lib/use-get-access-template-columns";
-import { IAccessTemplate, IPrivileges } from "@/shared/types/access-template";
+import { IAccessTemplate } from "@/shared/types/access-template";
 import { useForm } from "@mantine/form";
-import { privilegeNames, privilegeOptions } from "./lib/privilege-options";
+import { privilegeNames } from "./lib/privilege-options";
 import { useRouter } from "next/navigation";
+import { getPrivileges } from "@/entities/operator/api/operator-api";
 
 interface IEditAccessTemplateFormProps {
   accessTemplate: IAccessTemplate | null;
@@ -40,6 +41,11 @@ export const EditAccessTemplateForm: TReactFC<IEditAccessTemplateFormProps> = ({
 }) => {
   const isEditMode = !!accessTemplate;
   const { push } = useRouter();
+
+  const { data: privilegeOptions } = useQuery({
+    queryKey: ["privileges"],
+    queryFn: getPrivileges,
+  });
 
   const { mutate: createAccessTemplateMutate } = useMutation({
     mutationKey: ["create-access-template"],
@@ -122,45 +128,48 @@ export const EditAccessTemplateForm: TReactFC<IEditAccessTemplateFormProps> = ({
       <TextInput mb="md" label="Название" {...form.getInputProps("name")} />
 
       <Grid columns={12}>
-        {Object.keys(privilegeOptions).map((categoryKey) => (
-          <Grid.Col span={4} key={categoryKey}>
-            <CheckboxGroup
-              value={form.values.privileges
-                .map((priv) => priv.id?.toString())
-                .filter((id): id is string => id !== undefined)}
-              onChange={(selectedValues: string[]) => {
-                const updatedPrivileges: IPrivileges[] = selectedValues
-                  .map((selectedValue) => {
-                    const privilege = Object.values(privilegeOptions)
-                      .flat()
-                      .find((item) => item.value === selectedValue);
+        {privilegeOptions &&
+          Object.keys(JSON.parse(JSON.stringify(privilegeOptions))).map(
+            (categoryKey) => (
+              <Grid.Col span={4} key={categoryKey}>
+                <CheckboxGroup
+                  value={form.values.privileges
+                    .map((priv) => priv.id?.toString())
+                    .filter((id): id is string => id !== undefined)}
+                  onChange={(selectedValues: string[]) => {
+                    const updatedPrivileges: any[] = selectedValues
+                      .map((selectedValue) => {
+                        const privilege = Object.values(privilegeOptions)
+                          .flat()
+                          .find((item) => item.id === selectedValue);
 
-                    return privilege
-                      ? { id: privilege.value, name: privilege.label }
-                      : null;
-                  })
-                  .filter(Boolean) as IPrivileges[];
+                        return privilege
+                          ? { id: privilege.id, name: privilege.name }
+                          : null;
+                      })
+                      .filter(Boolean) as any[];
 
-                form.setFieldValue("privileges", updatedPrivileges);
-              }}
-            >
-              <Text fw={500} mb="md">
-                {privilegeNames[categoryKey as keyof typeof privilegeNames]}
-              </Text>
-              <Stack gap="xs">
-                {privilegeOptions[
-                  categoryKey as keyof typeof privilegeOptions
-                ].map((item) => (
-                  <Checkbox
-                    key={item.value}
-                    value={item.value}
-                    label={item.label}
-                  />
-                ))}
-              </Stack>
-            </CheckboxGroup>
-          </Grid.Col>
-        ))}
+                    form.setFieldValue("privileges", updatedPrivileges);
+                  }}
+                >
+                  <Text fw={500} mb="md">
+                    {privilegeNames[categoryKey as keyof typeof privilegeNames]}
+                  </Text>
+                  <Stack gap="xs">
+                    {privilegeOptions[
+                      categoryKey as keyof typeof privilegeOptions
+                    ].map((item) => (
+                      <Checkbox
+                        key={item.id}
+                        value={item.id}
+                        label={item.name}
+                      />
+                    ))}
+                  </Stack>
+                </CheckboxGroup>
+              </Grid.Col>
+            )
+          )}
       </Grid>
     </Paper>
   );

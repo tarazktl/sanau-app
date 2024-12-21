@@ -1,6 +1,7 @@
 export interface IPrivileges {
   id?: number | string;
   name?: string;
+  code?: string;
 }
 export interface IAccessTemplate {
   id: string | number;
