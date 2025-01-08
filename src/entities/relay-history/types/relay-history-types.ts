@@ -56,3 +56,8 @@ export interface IRelayHistoryById {
     text: string;
   };
 }
+
+export interface IRelayDeviceTypes {
+  name: string;
+  deviceType: string;
+}
