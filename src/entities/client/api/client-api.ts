@@ -2,7 +2,7 @@ import { baseApi } from "@/shared";
 import { IPaginatedClient } from "../types/client-types";
 
 export const getClients = async ({
-  page = 1,
+  page = 0,
   sortBy = "",
   size = 10,
   ...filters
@@ -25,6 +25,15 @@ export const getClients = async ({
     },
     body: {
       ...filters,
+    },
+  });
+};
+
+export const deleteСlientById = async (id: string): Promise<void> => {
+  return baseApi("user-management/deactivate/user", {
+    method: "PUT",
+    body: {
+      id: id,
     },
   });
 };

@@ -11,7 +11,7 @@ export const ClientTable: TReactFC = () => {
     "sortBy",
     parseAsString.withDefault("def")
   );
-  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(0));
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [from, setFrom] = useQueryState("from", parseAsString.withDefault(""));
   const [to, setTo] = useQueryState("to", parseAsString.withDefault(""));
   const [query, setQuery] = useQueryState(
@@ -41,7 +41,7 @@ export const ClientTable: TReactFC = () => {
     queryKey: ["clients", { page, sortBy, ...filters }],
     queryFn: () =>
       getClients({
-        page,
+        page: 0,
         sortBy,
         size: 10,
 
