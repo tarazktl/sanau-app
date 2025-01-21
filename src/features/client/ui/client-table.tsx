@@ -4,6 +4,8 @@ import { getClients } from "@/entities/client/api/client-api";
 import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
 import { StyledDataTable, TReactFC, useQueryParam, PAGE_SIZE } from "@/shared";
 import { useDefaultColumns } from "../lib/use-default-columns";
+import { Grid } from "@mantine/core";
+import { TableSearchInput } from "./table-search-input";
 
 export const ClientTable: TReactFC = () => {
   const columns = useDefaultColumns();
@@ -53,6 +55,12 @@ export const ClientTable: TReactFC = () => {
   const totalRecords = client?.elementsSize || 0;
   return (
     <>
+      <Grid mb="xs">
+        <Grid.Col span="auto">
+          {" "}
+          <TableSearchInput query={query} onQueryChange={setQuery} />
+        </Grid.Col>
+      </Grid>
       <StyledDataTable
         columns={columns}
         records={client?.data || []}
