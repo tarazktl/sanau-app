@@ -134,7 +134,7 @@ export const ReadoutMeterTable: TReactFC = () => {
       storeColumnsKey={key}
       selectedRecords={
         querySelectedRecords
-          ? querySelectedRecords.split(",").map((id) => ({ id }))
+          ? querySelectedRecords.split(",").map((id: any) => ({ id }))
           : []
       }
       onSelectedRecordsChange={handleSelectedRecordsChange}
@@ -150,9 +150,7 @@ export const ReadoutMeterTable: TReactFC = () => {
         // if (querySelectedRecords.length === 0) {
         //   setQuerySelectedRecords(record.id);
         // }
-
         // const querySelectedRecordsIds = querySelectedRecords.split(",");
-
         // push(
         //   `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
         //     querySelectedRecordsIds[0]

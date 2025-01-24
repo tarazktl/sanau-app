@@ -95,3 +95,14 @@ export const periodSelectData: {
   warm: defaultPeriodOptions,
   gas: defaultPeriodOptions,
 };
+
+export const monitoringOptions = [
+  {
+    value: "DAILY",
+    label: "По суткам",
+  },
+  {
+    value: "HOURLY",
+    label: "По часам",
+  },
+];

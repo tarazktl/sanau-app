@@ -29,7 +29,7 @@ const useChildrenQuery = (
   const { refetch, isSuccess, data, isLoading } = useQuery({
     queryKey: ["children-structure", meterStructureId, meterStatus],
     staleTime: 8 * 60 * 60 * 1000,
-    enabled: !!meterStructureId, // Запрос активируется, если есть meterStructureId
+    enabled: !!meterStructureId,
     queryFn: () =>
       getStructureChildren({
         meterStructureId,
@@ -39,7 +39,7 @@ const useChildrenQuery = (
 
   useEffect(() => {
     if (isSuccess && data) {
-      addChildren(meterStructureId, data); // Добавляем детей к выбранному узлу
+      addChildren(meterStructureId, data);
     }
   }, [isSuccess, data, addChildren, meterStructureId]);
 
@@ -80,7 +80,6 @@ const CustomTreeNode = ({
           <IconCaretRightFilled
             size={16}
             style={{
-              // transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
               transition: "transform 0.2s",
             }}
           />
@@ -120,10 +119,11 @@ const CustomTreeNode = ({
   );
 };
 
-export const RCStructureTree = () => {
-  const { expandedKeys, setExpandedKeys, treeData } = useTreeStore();
+export const RCStructureTree = ({ isEditable }: { isEditable: boolean }) => {
+  const { expandedKeys, setExpandedKeys, treeData, setTreeData } =
+    useTreeStore();
   const { meterType } = useParams();
-  const { setQueryParam, deleteQueryParam } = useCreateQueryParam();
+  const { setQueryParam } = useCreateQueryParam();
   const searchParams = useSearchParams();
   const meterStatus = searchParams.get("meterStatus") ?? "ALL";
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
@@ -138,11 +138,9 @@ export const RCStructureTree = () => {
     meterStatus as TMeterStatus
   );
 
-  const setTreeData = useTreeStore((state) => state.setTreeData);
-
   useEffect(() => {
     if (rootData) {
-      setTreeData(rootData); // Устанавливаем данные в store
+      setTreeData(rootData);
     }
   }, [rootData, setTreeData]);
 
@@ -158,15 +156,81 @@ export const RCStructureTree = () => {
       "selectedMeters",
     ]);
     setActiveKey(info.node.key.toString());
-
     setExpandedKeys(keys);
+  };
+
+  const handleDrop = (info: any) => {
+    if (!isEditable) return;
+
+    const dropKey = info.node.key;
+    const dragKey = info.dragNode.key;
+    const dropPos = info.node.pos.split("-");
+    const dropPosition =
+      info.dropPosition - Number(dropPos[dropPos.length - 1]);
+
+    const loop = (
+      data: DataNode[],
+      key: string,
+      callback: (item: DataNode, index: number, arr: DataNode[]) => void
+    ) => {
+      if (!data) return;
+
+      for (let i = 0; i < data.length; i++) {
+        if (data[i].key === key) {
+          return callback(data[i], i, data);
+        }
+
+        // Используем optional chaining
+        if (data[i].children) {
+          loop((data[i].children as DataNode[]) ?? [], key, callback);
+        }
+      }
+    };
+
+    const data = [...treeData];
+    let dragObj: any;
+
+    loop(data, dragKey, (item: any, index: number, arr: any[]) => {
+      arr.splice(index, 1);
+      dragObj = item;
+    });
+
+    if (!info.dropToGap) {
+      loop(data, dropKey, (item: any) => {
+        item.children = item.children || [];
+        item.children.unshift(dragObj);
+      });
+    } else if (info.node.children && info.node.expanded && dropPosition === 1) {
+      loop(data, dropKey, (item: any) => {
+        item.children = item.children || [];
+        item.children.unshift(dragObj);
+      });
+    } else {
+      let array: any[] | undefined;
+      let i: number | undefined;
+
+      loop(data, dropKey, (item: any, index: number, arr: any[]) => {
+        array = arr;
+        i = index;
+      });
+
+      if (array && i !== undefined) {
+        if (dropPosition === -1) {
+          array.splice(i, 0, dragObj);
+        } else {
+          array.splice(i + 1, 0, dragObj);
+        }
+      }
+    }
+
+    setTreeData(data);
   };
 
   const convertToTreeNodes = (
     data: IStructure[],
     level: number = 0
   ): DataNode[] => {
-    const levelOffset = 23 * level; // Увеличиваем отступ для каждого уровня
+    const levelOffset = 23 * level;
 
     return data.map((item) => ({
       key: item.key,
@@ -195,10 +259,13 @@ export const RCStructureTree = () => {
 
   return (
     <Tree
+      aria-label="Structure Tree"
       expandedKeys={expandedKeys}
       onExpand={handleExpand}
       treeData={convertToTreeNodes(treeData)}
       selectable={false}
+      draggable={isEditable} // Перетаскивание включено только при isEditable
+      onDrop={handleDrop}
       expandAction="click"
     />
   );

@@ -66,6 +66,10 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     label: "Конфигурация системы",
     links: [
       {
+        href: "/configuration/electric",
+        label: "Управление группами",
+      },
+      {
         href: "/meter-management/electric",
         label: "Управление ПУ электроэнергии",
       },

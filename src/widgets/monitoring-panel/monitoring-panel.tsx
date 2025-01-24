@@ -1,18 +1,119 @@
 "use client";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
 import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
+import { postMonitoringToken } from "@/entities/monitoring/api/monitoring-api";
+import { paramSelectData } from "@/entities/readout/lib";
+import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
 import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
-import { HeaderTitle, MeterTypeTabs, TReactFC } from "@/shared";
-import { Grid, Title } from "@mantine/core";
+import {
+  HeaderTitle,
+  ICON_SIZE,
+  MeterTypeTabs,
+  SELECTED_METERS,
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
+  TMeterType,
+  TReactFC,
+} from "@/shared";
+import { Button, Grid, Group, Title } from "@mantine/core";
+import {
+  IconArrowMoveRightFilled,
+  IconSettingsAutomation,
+} from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useQueryState } from "nuqs";
 
 export const MonitoringPanel: TReactFC = () => {
+  const { push } = useRouter();
+
+  const currentDate = new Date();
+  const previousMonthDate = new Date(
+    currentDate.setMonth(currentDate.getMonth() - 1)
+  );
+
+  const params = useSearchParams();
+
+  const { mutate } = useMutation({
+    mutationFn: postMonitoringToken,
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "getMonitoringToken",
+        notificationProps: {
+          title: "Ошибка",
+          message: error.message,
+        },
+      });
+    },
+    onSuccess: ({ token }) => {
+      showSuccessNotification({
+        updateId: "getMonitoringToken",
+        notificationProps: {
+          title: "Успешно",
+          message: "Токен получен",
+        },
+      });
+
+      push(`/monitoring/${meterType}/${token}`);
+    },
+  });
+
+  const { meterType } = useParams();
+  const selectedMeterIdFromStructure = params.get("selectedMeter");
+
+  const [querySelectedRecords] = useQueryState(SELECTED_METERS, {
+    defaultValue: "",
+  });
+  const [dateFrom] = useQueryState("dateFrom", {
+    defaultValue: previousMonthDate.toISOString(),
+  });
+  const [dateTo] = useQueryState("dateTo", {
+    defaultValue: new Date().toISOString(),
+  });
+  const [param] = useQueryState("param", {
+    defaultValue: paramSelectData[meterType as TMeterType][0].value,
+  });
+  const [period] = useQueryState("period", {
+    defaultValue: periodSelectData[meterType as TMeterType][0].value,
+  });
+
+  const onGetToken = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "getMonitoringToken",
+        title: "Получение токена",
+      },
+    });
+
+    mutate({
+      type: meterType as "DAILY" | "HOURLY",
+      from: dateFrom as string,
+      to: dateTo as string,
+      meterIds: querySelectedRecords.split(","),
+      meterType: "networkServerMeter",
+    });
+  };
+
   return (
     <>
       <AdminLayoutHeaderPortal>
-        <HeaderTitle title="Мониторинг показаний" />
+        <Group justify="space-between">
+          <HeaderTitle title="Считывание показаний" />
+          <Group>
+            <Button
+              disabled={!querySelectedRecords}
+              leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
+            >
+              Показать
+            </Button>
+          </Group>
+        </Group>
       </AdminLayoutHeaderPortal>
+
       <MeterTypeTabs path="monitoring" />
       <Grid columns={13}>
         <Grid.Col span={4}>

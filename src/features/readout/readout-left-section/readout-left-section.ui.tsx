@@ -4,7 +4,14 @@ import { StructureTreeStatusFilterBar } from "@/entities/meter-structure/ui/stru
 import { TReactFC } from "@/shared";
 import { Box, Paper, ScrollAreaAutosize } from "@mantine/core";
 
-export const ReadoutLeftSection: TReactFC = () => {
+
+interface IReadoutLeftSectionProps {
+  isEditable?: boolean;
+}
+
+export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
+  isEditable = false,
+}) => {
   return (
     <Paper p="xs">
       <StructureTreeStatusFilterBar />
@@ -16,7 +23,7 @@ export const ReadoutLeftSection: TReactFC = () => {
         scrollbarSize={10}
         scrollHideDelay={0}
       >
-        <RCStructureTree />
+        <RCStructureTree isEditable={isEditable} />
       </ScrollAreaAutosize>
     </Paper>
   );

@@ -25,6 +25,11 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
   minDate,
   maxDate,
 }) => {
+
+  const [periodType] = useQueryState("period", {
+    defaultValue: "DAILY",
+  });
+
   const [queryParam, setQueryParam] = useQueryState(queryKey, {
     defaultValue: defaultValue,
   });
@@ -36,9 +41,11 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
     }
   };
 
+
+
   return (
     <>
-      {match(queryParam)
+      {match(periodType)
         .with("HOURLY", () => (
           <DateTimePicker
             clearable
