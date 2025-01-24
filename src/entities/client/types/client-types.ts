@@ -17,3 +17,7 @@ export interface IPaginatedClient {
   elementsSize: number;
   data: IClient[];
 }
+export enum EClientType {
+  YL = "yl",
+  FL = "fl",
+}

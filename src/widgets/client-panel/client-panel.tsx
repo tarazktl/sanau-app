@@ -1,5 +1,6 @@
 "use client";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
+import { EClientType } from "@/entities/client/types/client-types";
 import { Client } from "@/features/client/client.ui";
 import { HeaderTitle, ICON_SIZE, TReactFC } from "@/shared";
 import { Button, Group } from "@mantine/core";
@@ -12,14 +13,24 @@ export const ClientPanel: TReactFC = () => {
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
           <HeaderTitle title="Клиенты" />
-          <Button
-            component={Link}
-            passHref
-            href="/clients/create"
-            leftSection={<IconPlus size={ICON_SIZE} />}
-          >
-            Создать шаблон
-          </Button>
+          <div>
+            <Button
+              component={Link}
+              passHref
+              href={`/clients/create`}
+              leftSection={<IconPlus size={ICON_SIZE} />}
+            >
+              Создать юр.лицо
+            </Button>
+            <Button
+              component={Link}
+              passHref
+              href={`/clients/create`}
+              leftSection={<IconPlus size={ICON_SIZE} />}
+            >
+              Создать физ.лицо
+            </Button>
+          </div>
         </Group>
       </AdminLayoutHeaderPortal>
       <Client />

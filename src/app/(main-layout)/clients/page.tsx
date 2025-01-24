@@ -5,6 +5,7 @@ import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Box } from "@mantine/core";
 import { MainPanel } from "@/widgets/main-panel";
 import { ClientPanel } from "@/widgets/client-panel/client-panel";
+import { Suspense } from "react";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   /**
@@ -19,7 +20,9 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
 const ClientsListPage: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
-      <ClientPanel />
+      <Suspense fallback={<Box>Loading...</Box>}>
+        <ClientPanel />
+      </Suspense>
     </AdminLayoutBodyContainer>
   );
 };
