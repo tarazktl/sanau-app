@@ -19,7 +19,7 @@ interface MeterTableProps {
 }
 
 export const MeterTable: TReactFC<MeterTableProps> = ({
-  setSelectedRecordsParent
+  setSelectedRecordsParent,
 }) => {
   const { meterType } = useParams();
 
@@ -56,14 +56,15 @@ export const MeterTable: TReactFC<MeterTableProps> = ({
   });
 
   const selectedRecordsFromQuery: IMeterConfig[] = useMemo(() => {
-    return (
-      querySelectedRecords
-        .split(",")
-        .map((id: string) => {
-          return data?.find((record: IMeterConfig) => record.id === id);
-        })
-        .filter((record: IMeterConfig) => record) ?? []
-    );
+    const typedQuerySelectedRecords = querySelectedRecords as string;
+
+    const arrayOfIds = typedQuerySelectedRecords.split(",") as string[];
+
+    const arrayOfRecords = data?.filter((record: IMeterConfig) =>
+      arrayOfIds.includes(record.id)
+    ) as IMeterConfig[];
+
+    return arrayOfRecords;
   }, [querySelectedRecords, data]);
 
   console.log("selectedRecordsFromQuery", selectedRecordsFromQuery);
