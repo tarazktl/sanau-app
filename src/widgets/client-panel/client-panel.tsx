@@ -17,7 +17,7 @@ export const ClientPanel: TReactFC = () => {
             <Button
               component={Link}
               passHref
-              href={`/clients/create`}
+              href="/clients/create?type=yl"
               leftSection={<IconPlus size={ICON_SIZE} />}
             >
               Создать юр.лицо
@@ -25,7 +25,7 @@ export const ClientPanel: TReactFC = () => {
             <Button
               component={Link}
               passHref
-              href={`/clients/create`}
+              href="/clients/create?type=fl"
               leftSection={<IconPlus size={ICON_SIZE} />}
             >
               Создать физ.лицо

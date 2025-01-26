@@ -1,5 +1,9 @@
 import { baseApi } from "@/shared";
-import { IPaginatedClient } from "../types/client-types";
+import {
+  ICreateClientFl,
+  ICreateClientYl,
+  IPaginatedClient,
+} from "../types/client-types";
 
 export const getClients = async ({
   page = 0,
@@ -34,6 +38,45 @@ export const deleteСlientById = async (id: string): Promise<void> => {
     method: "PUT",
     body: {
       id: id,
+    },
+  });
+};
+
+export const createClientYl = async (
+  clientData: ICreateClientYl
+): Promise<ICreateClientYl> => {
+  return baseApi("user-management/register/ul", {
+    method: "POST",
+    body: JSON.stringify({
+      email: clientData.email,
+      fathersname: clientData.fathersname,
+      firstname: clientData.firstname,
+      lastname: clientData.lastname,
+      organization: clientData.organization,
+      personalAccountNumber: clientData.personalAccountNumber,
+      phoneNumber: clientData.phoneNumber,
+      position: clientData.position,
+    }),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+};
+
+export const createClientFl = async (
+  clientData: ICreateClientFl
+): Promise<ICreateClientFl> => {
+  return baseApi("user-management/register/fl", {
+    method: "POST",
+    body: JSON.stringify({
+      lastname: clientData.lastname,
+      firstname: clientData.firstname,
+      personalAccountNumber: clientData.personalAccountNumber,
+      phoneNumber: clientData.phoneNumber,
+      email: clientData.email,
+    }),
+    headers: {
+      "Content-Type": "application/json",
     },
   });
 };

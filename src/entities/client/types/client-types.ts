@@ -17,6 +17,26 @@ export interface IPaginatedClient {
   elementsSize: number;
   data: IClient[];
 }
+
+export interface ICreateClientYl {
+  email: string;
+  fathersname: string;
+  firstname: string;
+  lastname: string;
+  organization: string;
+  personalAccountNumber: string;
+  phoneNumber: string;
+  position: string;
+}
+
+export interface ICreateClientFl {
+  lastname: string;
+  firstname: string;
+  personalAccountNumber: string;
+  phoneNumber: string;
+  email: string;
+}
+
 export enum EClientType {
   YL = "yl",
   FL = "fl",
