@@ -5,6 +5,7 @@ import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Box } from "@mantine/core";
 import { MainPanel } from "@/widgets/main-panel";
 import { ClientPanel } from "@/widgets/client-panel/client-panel";
+import { ClientEditPanel } from "@/widgets/client-edit-panel/client-edit-panel";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   /**
@@ -19,7 +20,7 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
 const ClientsListPage: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
-      <ClientPanel />
+      <ClientEditPanel />
     </AdminLayoutBodyContainer>
   );
 };

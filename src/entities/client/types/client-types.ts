@@ -19,6 +19,7 @@ export interface IPaginatedClient {
 }
 
 export interface ICreateClientYl {
+  id?: string;
   email: string;
   fathersname: string;
   firstname: string;
@@ -30,11 +31,27 @@ export interface ICreateClientYl {
 }
 
 export interface ICreateClientFl {
+  id?: string;
   lastname: string;
   firstname: string;
   personalAccountNumber: string;
   phoneNumber: string;
   email: string;
+}
+
+export interface IClientById {
+  agreement: false;
+  email: string;
+  fathersname: string;
+  firstname: string;
+  id: string;
+  lastname: string;
+  location: string;
+  organization: string;
+  passwordChangedAt: string;
+  personalAccountNumber: string;
+  phoneNumber: string;
+  position: string;
 }
 
 export enum EClientType {

@@ -12,6 +12,7 @@ import { IconPencil, IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteСlientById } from "@/entities/client/api/client-api";
 import { openConfirmModal } from "@mantine/modals";
+import Link from "next/link";
 export const useDefaultColumns = () => {
   const queryClient = useQueryClient();
   const { mutate: deleteСlient } = useMutation({
@@ -108,9 +109,9 @@ export const useDefaultColumns = () => {
             <>
               <Menu.Item
                 leftSection={<IconPencil size={14} />}
-                // component={Link}
-                // passHref
-                // href={`access-template/${template.id}`}
+                component={Link}
+                passHref
+                href={`clients/${client.id}?role=${client.roleName}`}
               >
                 Редактировать
               </Menu.Item>

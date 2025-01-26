@@ -1,5 +1,6 @@
 import { baseApi } from "@/shared";
 import {
+  IClientById,
   ICreateClientFl,
   ICreateClientYl,
   IPaginatedClient,
@@ -63,6 +64,28 @@ export const createClientYl = async (
   });
 };
 
+export const updateClientYl = async (
+  clientData: ICreateClientYl
+): Promise<ICreateClientYl> => {
+  return baseApi("/user-management/edit/ul", {
+    method: "PUT",
+    body: JSON.stringify({
+      id: clientData.id,
+      email: clientData.email,
+      fathersname: clientData.fathersname,
+      firstname: clientData.firstname,
+      lastname: clientData.lastname,
+      organization: clientData.organization,
+      personalAccountNumber: clientData.personalAccountNumber,
+      phoneNumber: clientData.phoneNumber,
+      position: clientData.position,
+    }),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+};
+
 export const createClientFl = async (
   clientData: ICreateClientFl
 ): Promise<ICreateClientFl> => {
@@ -79,4 +102,27 @@ export const createClientFl = async (
       "Content-Type": "application/json",
     },
   });
+};
+
+export const updateClientFl = async (
+  clientData: ICreateClientFl
+): Promise<ICreateClientFl> => {
+  return baseApi("/user-management/edit/fl", {
+    method: "PUT",
+    body: JSON.stringify({
+      id: clientData.id,
+      lastname: clientData.lastname,
+      firstname: clientData.firstname,
+      personalAccountNumber: clientData.personalAccountNumber,
+      phoneNumber: clientData.phoneNumber,
+      email: clientData.email,
+    }),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+};
+
+export const getClientById = async (clientId: string): Promise<IClientById> => {
+  return baseApi(`user-management/ul/personal/area/${clientId}`);
 };
