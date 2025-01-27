@@ -17,12 +17,13 @@ export const getOperators = async ({
     method: "GET",
     params: {
       page,
-      sortBy: "asd",
+      sortBy: "asc",
       size: PAGE_SIZE,
       privileges: "",
-      createFrom: "",
-      createTo: "",
-      status: "",
+      //
+      createFrom: new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString(),
+      createTo: new Date().toISOString(),
+      status: null,
       ...params,
     },
   });

@@ -1,6 +1,9 @@
+"use client";
+
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
+import { MeterManagementLeftSection } from "@/features/meter-management/meter-management-left-section/meter-management-left-section";
 import { HeaderTitle } from "@/shared";
-import { Box, Title } from "@mantine/core";
+import { Box, Grid, Paper, Title } from "@mantine/core";
 
 export const MeterManagementPanel: React.FC = () => {
   return (
@@ -8,6 +11,18 @@ export const MeterManagementPanel: React.FC = () => {
       <AdminLayoutHeaderPortal>
         <HeaderTitle title="Конфигурация системы" />
       </AdminLayoutHeaderPortal>
+      <Grid columns={13}>
+        <Grid.Col span={4}>
+          <Paper p="xs" h="100vh - 200px">
+            <MeterManagementLeftSection />
+          </Paper>
+        </Grid.Col>
+        <Grid.Col span={9}>
+          <Paper p="xs" h="100vh - 200px">
+            <Title order={2}>Правая панель</Title>
+          </Paper>
+        </Grid.Col>
+      </Grid>
     </>
   );
 };

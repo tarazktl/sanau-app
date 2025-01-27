@@ -6,22 +6,25 @@ import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { MonitoringPanel } from "@/widgets/monitoring-panel";
 import { Box } from "@mantine/core";
 import { Suspense } from "react";
+import { MonitoringDetailPanel } from "@/widgets/monitoring-detail-panel";
 
-export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => {
-  /**
-   * @todo: fetch seller info title by id here
-   */
+export const generateMetadata = getPageMetadataResolver(
+  async ({ pageProps }) => {
+    /**
+     * @todo: fetch seller info title by id here
+     */
 
-  return {
-    title: "Мониторинг показаний",
-  };
-});
+    return {
+      title: "Мониторинг показаний",
+    };
+  }
+);
 
 const MonitoringMeterDetail: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
       <Suspense fallback={<Box>Loading...</Box>}>
-        <MonitoringPanel />
+        <MonitoringDetailPanel />
       </Suspense>
     </AdminLayoutBodyContainer>
   );

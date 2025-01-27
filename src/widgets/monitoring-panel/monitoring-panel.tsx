@@ -29,6 +29,8 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 
 export const MonitoringPanel: TReactFC = () => {
+  const { meterType } = useParams();
+
   const { push } = useRouter();
 
   const currentDate = new Date();
@@ -58,11 +60,12 @@ export const MonitoringPanel: TReactFC = () => {
         },
       });
 
-      push(`/monitoring/${meterType}/${token}`);
+      push(
+        `/monitoring/${meterType}/detail/${token}?dateFrom=${dateFrom}&dateTo=${dateTo}`
+      );
     },
   });
 
-  const { meterType } = useParams();
   const selectedMeterIdFromStructure = params.get("selectedMeter");
 
   const [querySelectedRecords] = useQueryState(SELECTED_METERS, {
@@ -90,11 +93,11 @@ export const MonitoringPanel: TReactFC = () => {
     });
 
     mutate({
-      type: meterType as "DAILY" | "HOURLY",
+      type: period as "DAILY" | "HOURLY",
       from: dateFrom as string,
       to: dateTo as string,
       meterIds: querySelectedRecords.split(","),
-      meterType: "networkServerMeter",
+      meterType: meterType as string,
     });
   };
 
@@ -105,6 +108,10 @@ export const MonitoringPanel: TReactFC = () => {
           <HeaderTitle title="Считывание показаний" />
           <Group>
             <Button
+              // component={Link}
+              // passHref
+              onClick={onGetToken}
+              //href={`/monitoring/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&selectedMeters=${querySelectedRecords.split(",")}`}
               disabled={!querySelectedRecords}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
             >

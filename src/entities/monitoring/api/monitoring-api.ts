@@ -1,5 +1,6 @@
 import { baseApi } from "@/shared";
 import { MonitoringPostBody } from "../types/monitoring-token-type";
+import { MonitoringList } from "../types/monitoring-type";
 
 export const postMonitoringToken = async (
   body: MonitoringPostBody
@@ -12,7 +13,9 @@ export const postMonitoringToken = async (
   });
 };
 
-export const getMonitoringList = (tokenId: string) => {
+export const getMonitoringList = (
+  tokenId: string
+): Promise<MonitoringList[]> => {
   return baseApi(`indications-monitoring/filter/${tokenId}`, {
     method: "GET",
   });

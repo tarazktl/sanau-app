@@ -72,10 +72,10 @@ const SignInPage = () => {
             }}
           >
             <Text lh={1} c="white" ta="center" fw={700} fz={64}>
-              Sanau X
+              Sanau Saas
             </Text>
             <Text c="white" ta="end" fw={700} size="lg">
-              платформа
+              light
             </Text>
           </Stack>
           <Overlay color="#000" backgroundOpacity={0.82} />

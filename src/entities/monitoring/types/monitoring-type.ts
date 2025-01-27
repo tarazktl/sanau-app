@@ -18,5 +18,5 @@ export type MonitoringList = {
         time: string;
       };
     }[];
-  };
+  }[];
 };
