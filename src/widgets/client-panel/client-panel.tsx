@@ -13,12 +13,13 @@ export const ClientPanel: TReactFC = () => {
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
           <HeaderTitle title="Клиенты" />
-          <div>
+          <div style={{ display: "flex", gap: "10px" }}>
             <Button
               component={Link}
               passHref
               href="/clients/create?type=yl"
               leftSection={<IconPlus size={ICON_SIZE} />}
+              size="sm"
             >
               Создать юр.лицо
             </Button>
@@ -27,6 +28,7 @@ export const ClientPanel: TReactFC = () => {
               passHref
               href="/clients/create?type=fl"
               leftSection={<IconPlus size={ICON_SIZE} />}
+              size="sm"
             >
               Создать физ.лицо
             </Button>
