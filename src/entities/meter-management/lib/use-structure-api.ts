@@ -17,7 +17,7 @@ export const useRootFolderStructureMeters = ({
         //searchText: searchText,
         deviceTypeCode,
       }),
-    enabled: searchText.length === 0 && deviceTypeCode.length > 0,
+    enabled: searchText.length === 0,
   });
 
   return query;

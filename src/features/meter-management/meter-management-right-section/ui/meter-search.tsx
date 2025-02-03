@@ -3,7 +3,7 @@
 import { ICON_SIZE, TReactFC } from "@/shared";
 import { TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { useQueryState } from "nuqs";
+import { parseAsInteger, useQueryState } from "nuqs";
 import { ChangeEvent } from "react";
 
 export const MeterSearch: TReactFC = () => {
@@ -11,12 +11,18 @@ export const MeterSearch: TReactFC = () => {
     defaultValue: "",
   });
 
+  const [pageNumber, setPageNumber] = useQueryState(
+    "pageNumber",
+    parseAsInteger.withDefault(1)
+  );
+
   const [deviceType, setDeviceType] = useQueryState("deviceType", {
     defaultValue: "",
   });
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target?.value);
+    setPageNumber(1);
   };
 
   return (

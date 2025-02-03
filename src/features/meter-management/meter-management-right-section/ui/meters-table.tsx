@@ -19,7 +19,7 @@ import {
 import { useDebouncedValue } from "@mantine/hooks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { parseAsInteger, useQueryState } from "nuqs";
-import { Menu, Text, ThemeIcon } from "@mantine/core";
+import { Checkbox, Menu, Switch, Text, ThemeIcon } from "@mantine/core";
 import { title } from "process";
 import { openAppModal } from "@/features/modal/open-app-modal";
 import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
@@ -31,6 +31,7 @@ import {
   IconX,
   IconXboxX,
 } from "@tabler/icons-react";
+import { MODAL_ID_COEF_TRANSFORM } from "@/shared/global-id/modal-id.constants";
 
 export const MetersTable: TReactFC = () => {
   const key = "meters-table-columns";
@@ -163,6 +164,30 @@ export const MetersTable: TReactFC = () => {
                   ) : (
                     <IconCircleX color="red" size={18} />
                   )}
+                </>
+              );
+            }
+
+            if (column.accessor === "phaseMain") {
+              return (
+                <>
+                  <Checkbox
+                    checked={record.phaseMain ?? false}
+                    //label="Активен"
+                    onChange={() => {
+                      openAppModal(MODAL_ID_COEF_TRANSFORM, {
+                        title: "Коэффициент трансформации",
+                        innerProps: {
+                          formProps: {
+                            id: record.id,
+                            phaseCoeff1: record.phaseCoeff1,
+                            phaseCoeff2: record.phaseCoeff2,
+                            isMain: record.phaseMain,
+                          },
+                        },
+                      });
+                    }}
+                  />
                 </>
               );
             }

@@ -3,8 +3,9 @@
 import { ContextModalProps } from "@mantine/modals";
 
 import { MODAL_ID_CREATE_METER, MODAL_ID_UPDATE_METER } from "@/shared/global-id/modal-id.constants";
-import { useQueryState } from "nuqs";
+import { parseAsInteger, useQueryState } from "nuqs";
 import {
+  SELECTED_METER,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
@@ -76,6 +77,22 @@ function UpdateMeterModalComponent({
   const prevStep = () =>
     setActive((current) => (current > 0 ? current - 1 : current));
 
+  const [pageNumber, setPageNumber] = useQueryState(
+    "pageNumber",
+    parseAsInteger.withDefault(1)
+  );
+
+  const [searchValue, setSearchValue] = useQueryState("searchValue", {
+    defaultValue: "",
+  });
+  const [searchType, setSearchType] = useQueryState("searchType", {
+    defaultValue: "title",
+  });
+
+  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+    defaultValue: "",
+  });
+
   const { mutate: update } = useMutation({
     mutationKey: ["update-meter"],
     mutationFn: updateMeterDetail,
@@ -83,7 +100,14 @@ function UpdateMeterModalComponent({
       // setCreatedMeterId(id);
       nextStep();
       queryClient.invalidateQueries({
-        queryKey: ["meters"],
+        queryKey: [
+          "meter-table-data",
+          deviceType,
+          selectedMeter,
+          searchValue,
+          searchType,
+          pageNumber,
+        ],
       });
       showSuccessNotification({
         updateId: "update-meter",
@@ -116,7 +140,14 @@ function UpdateMeterModalComponent({
         },
       });
       queryClient.invalidateQueries({
-        queryKey: ["meters"],
+        queryKey: [
+          "meter-table-data",
+          deviceType,
+          selectedMeter,
+          searchValue,
+          searchType,
+          pageNumber,
+        ],
       });
       closeModal();
     },

@@ -5,7 +5,18 @@ import { PersonalAccountType } from "../types/personal-account-type";
 export const createMeter = async (meter: {
   deviceTypeCode: string;
   folderId: string;
-}): Promise<any> => {
+}): Promise<{
+  alphaType: boolean;
+  connectionType: boolean;
+  deviceId: boolean;
+  deviceTypeCode: string;
+  folderId: string;
+  ip: boolean;
+  password: boolean;
+  port: boolean;
+  serial: boolean;
+  type: boolean;
+}> => {
   return baseApi("meter", {
     method: "POST",
     body: meter,
@@ -169,5 +180,46 @@ export const getPersonalAccount = async ({
 }): Promise<PersonalAccountType> => {
   return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
     method: "GET",
+  });
+};
+
+export const getAlphaMeterTypes = async (): Promise<{ types: string[] }> => {
+  return baseApi(`alpha-meter/type`, {
+    method: "GET",
+  });
+};
+
+export const getConnectionTypes = async ({
+  alphaType,
+}: {
+  alphaType: string;
+}): Promise<{ types: string[] }> => {
+  return baseApi(`connection-type`, {
+    method: "GET",
+    params: {
+      alphaType,
+    },
+  });
+};
+
+export const updateCoefTransform = async ({
+  meterId,
+  coef1,
+  coef2,
+  isMain,
+}: {
+  meterId: string;
+  coef1: number;
+  coef2: number;
+  isMain: boolean;
+}): Promise<any> => {
+  return baseApi(`admin-system/set-main`, {
+    method: "POST",
+    body: {
+      meterId,
+      coef1,
+      coef2,
+      isMain,
+    },
   });
 };

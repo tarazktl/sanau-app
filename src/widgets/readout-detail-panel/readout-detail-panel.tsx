@@ -112,12 +112,13 @@ export const ReadoutDetailPanel: TReactFC = () => {
       page: pageParam,
       parameterValue: "ALL", //по дефолту бэкка осылай жибермеиз
       timeType: period,
-      deviceTypes:
-        metersInfo
-          ?.map((meter) => {
-            return meter.type;
-          })
-          .join(",") ?? "",
+      deviceTypes: isSelectAll
+        ? metersInfo
+            ?.map((meter) => {
+              return meter.type;
+            })
+            .join(",") ?? ""
+        : metersInfo?.map((meter) => meter.type)[0] ?? "",
     });
   };
 

@@ -42,3 +42,16 @@ export type UpdateFolderType = {
   port?: string;
   title?: string;
 };
+
+export type CreateMeterType = {
+  alphaType: boolean;
+  connectionType: boolean;
+  deviceId: boolean;
+  deviceTypeCode: string;
+  folderId: string;
+  ip: boolean;
+  password: boolean;
+  port: boolean;
+  serial: boolean;
+  type: boolean;
+};

@@ -15,6 +15,7 @@ import { ActionIcon, Button, Menu, rem, Text } from "@mantine/core";
 import { openAppModal } from "@/features/modal/open-app-modal";
 import { forwardRef } from "react";
 import { useQueryState } from "nuqs";
+import { useParams } from "next/navigation";
 
 interface CreateFolderButtonProps {
   variant: "default" | "icon";
@@ -25,6 +26,7 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
   variant = "default",
   id,
 }) => {
+  const { meterType } = useParams();
   const isDefault = variant === "default";
   const openCreateTechnicalEquipmentModal = (
     type: "folder" | "concentrator"
@@ -49,7 +51,11 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
       <Menu shadow="md" width={200}>
         <Menu.Target>
           {variant === "default" ? (
-            <Button leftSection={<IconPlus size={ICON_SIZE} />} fullWidth>
+            <Button
+              disabled={!deviceType}
+              leftSection={<IconPlus size={ICON_SIZE} />}
+              fullWidth
+            >
               Добавить
             </Button>
           ) : (
@@ -80,17 +86,19 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
           >
             Папку
           </Menu.Item>
-          <Menu.Item
-            disabled={deviceType !== "uspd" && deviceType !== "dlms-uspd"}
-            leftSection={<IconRecharging size={18} />}
-            component="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openCreateTechnicalEquipmentModal("concentrator");
-            }}
-          >
-            Концентратора
-          </Menu.Item>
+          {meterType === "electric" && (
+            <Menu.Item
+              disabled={deviceType !== "uspd" && deviceType !== "dlms-uspd"}
+              leftSection={<IconRecharging size={18} />}
+              component="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openCreateTechnicalEquipmentModal("concentrator");
+              }}
+            >
+              Концентратора
+            </Menu.Item>
+          )}
         </Menu.Dropdown>
       </Menu>
     </>

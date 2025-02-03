@@ -9,6 +9,8 @@ import { ConfigSettingsModal } from "@/widgets/modals/settings-config-modal/sett
 import { EditConfigStructureModal } from "@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal";
 import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-folder-modal";
 import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
+import { CreateMeterModal } from "@/widgets/modals/create-meter-modal/create-meter-modal";
+import { CoefTransformModal } from "@/widgets/modals/coef-transform-modal/coef-transform-modal";
 
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
@@ -18,6 +20,8 @@ export const globalModalList = {
   [EditConfigStructureModal.id]: EditConfigStructureModal.Component,
   [CreateFolderModal.id]: CreateFolderModal.Component,
   [UpdateMeterModal.id]: UpdateMeterModal.Component,
+  [CreateMeterModal.id]: CreateMeterModal.Component,
+  [CoefTransformModal.id]: CoefTransformModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -43,6 +47,12 @@ type ModalDict = {
   >["innerProps"];
   [UpdateMeterModal.id]: React.ComponentProps<
     typeof UpdateMeterModal.Component
+  >["innerProps"];
+  [CreateMeterModal.id]: React.ComponentProps<
+    typeof CreateMeterModal.Component
+  >["innerProps"];
+  [CoefTransformModal.id]: React.ComponentProps<
+    typeof CoefTransformModal.Component
   >["innerProps"];
 };
 
@@ -86,6 +96,16 @@ export const APP_MODALS_DEFAULT_PROPS: {
     size: 850,
     styles,
   },
+  [CreateMeterModal.id]: {
+    modal: CreateMeterModal.id,
+    size: 550,
+    styles,
+  },
+  [CoefTransformModal.id]: {
+    modal: CoefTransformModal.id,
+    size: 400,
+    styles,
+  },
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
@@ -98,4 +118,6 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [EditConfigStructureModal.id]: {},
   [CreateFolderModal.id]: {},
   [UpdateMeterModal.id]: {},
+  [CreateMeterModal.id]: {},
+  [CoefTransformModal.id]: {},
 } as const;
