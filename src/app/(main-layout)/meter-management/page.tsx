@@ -1,10 +1,7 @@
 import { NextPage } from "next";
-
+import { Suspense } from "react";
 import { getPageMetadataResolver } from "@/shared";
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
-import { Box } from "@mantine/core";
-import { MainPanel } from "@/widgets/main-panel";
-import { ReadoutPanel } from "@/widgets/readout-panel";
 import { MeterManagementPanel } from "@/widgets/meter-management-panel/meter-management-panel";
 
 export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => {
@@ -20,7 +17,9 @@ export const generateMetadata = getPageMetadataResolver(async({ pageProps }) => 
 const MeterManagement: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
-      <MeterManagementPanel />
+      <Suspense fallback={<div>Loading...</div>}>
+        <MeterManagementPanel />
+      </Suspense>
     </AdminLayoutBodyContainer>
   );
 };

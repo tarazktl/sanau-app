@@ -3,6 +3,7 @@ import { NextPage } from "next";
 
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { ClientCreatePanel } from "@/widgets/client-create-panel/client-create-panel";
+import { Suspense } from "react";
 
 // export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
 //   /**
@@ -17,7 +18,9 @@ import { ClientCreatePanel } from "@/widgets/client-create-panel/client-create-p
 const ClientsListPage: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
-      <ClientCreatePanel />
+      <Suspense fallback={<div>Loading...</div>}>
+        <ClientCreatePanel />
+      </Suspense>
     </AdminLayoutBodyContainer>
   );
 };
