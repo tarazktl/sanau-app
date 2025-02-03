@@ -8,20 +8,25 @@ import { DataTableRowClickHandler } from "mantine-datatable";
 import { useGetOperatorColumns } from "./lib/use-get-opeator-columns";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useRouter } from "next/navigation";
+import { OperatorSearch } from "./ui/operator-search";
+import { Space } from "@mantine/core";
 
 export const OperatorListTable: TReactFC = () => {
   const { push } = useRouter();
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(0));
 
-  const searchText = useQueryParam("search") || "";
+  const [searchText, setSearchText] = useQueryState("searchText", {
+    defaultValue: "",
+  });
 
   const { data, isLoading } = useQuery({
-    queryKey: ["operators"],
+    queryKey: ["operators", searchText, page],
     queryFn: () =>
       getOperators({
         query: searchText,
-        page: 0,
+        page: page,
       }),
+    //enabled: searchText.length > 0,
   });
 
   console.log(data);
@@ -33,14 +38,19 @@ export const OperatorListTable: TReactFC = () => {
   };
 
   return (
-    <StyledDataTable
-      fetching={isLoading}
-      columns={columns}
-      recordsPerPage={PAGE_SIZE}
-      records={data?.data ?? []}
-      onRowClick={handleRowClick}
-      page={page}
-      onPageChange={(page) => setPage(page)}
-    />
+    <>
+      <OperatorSearch />
+      <Space h={10} />
+      <StyledDataTable
+        fetching={isLoading}
+        columns={columns}
+        totalRecords={data?.elementsSize ?? 0}
+        recordsPerPage={PAGE_SIZE}
+        records={data?.data ?? []}
+        onRowClick={handleRowClick}
+        page={page + 1}
+        onPageChange={(page) => setPage(page - 1)}
+      />
+    </>
   );
 };

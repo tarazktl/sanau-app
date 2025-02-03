@@ -1,0 +1,173 @@
+import { BaseQueryResponse } from "@/shared";
+import { baseApi } from "@/shared/api/fetch-instance";
+import { PersonalAccountType } from "../types/personal-account-type";
+
+export const createMeter = async (meter: {
+  deviceTypeCode: string;
+  folderId: string;
+}): Promise<any> => {
+  return baseApi("meter", {
+    method: "POST",
+    body: meter,
+  });
+};
+
+export const updateMeter = async (meter: any): Promise<any> => {
+  return baseApi(`meter/${meter.id}`, {
+    method: "PUT",
+    body: meter,
+  });
+};
+
+export const deleteMeter = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/${id}`, {
+    method: "DELETE",
+  });
+};
+
+export const getMeters = async ({
+  deviceTypeCode,
+}: {
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/meters`, {
+    method: "GET",
+  });
+};
+
+export const getMeter = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/meters/${id}`, {
+    method: "GET",
+  });
+};
+
+export const activateMeter = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/${id}/activate`, {
+    method: "POST",
+  });
+};
+
+export const deactivateMeter = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/${id}/deactivate`, {
+    method: "POST",
+  });
+};
+
+export const getMeterTableColumns = async ({
+  deviceTypeCode,
+}: {
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/table-columns`, {
+    method: "GET",
+    params: {
+      deviceTypeCode,
+    },
+  });
+};
+
+export const getMeterTableData = async ({
+  deviceTypeCode,
+  folderId,
+  page,
+  size,
+  searchText,
+  searchType,
+}: {
+  deviceTypeCode: string;
+  folderId: string;
+  page: number;
+  size: number;
+  searchText: string;
+  searchType: string;
+}): Promise<BaseQueryResponse<any, "content">> => {
+  return baseApi(`meter/table-data`, {
+    method: "GET",
+    params: {
+      folderId,
+      pageNumber: page,
+      pageSize: size,
+      searchText,
+      searchType,
+      deviceTypeCode,
+    },
+  });
+};
+
+export const getMeterDetailWithFolderMetedId = async ({
+  deviceTypeCode,
+  meterId,
+}: {
+  deviceTypeCode: string;
+  meterId: string;
+}): Promise<any> => {
+  return baseApi(`meter/detail/${deviceTypeCode}/${meterId}`, {
+    method: "GET",
+  });
+};
+
+export const updateMeterDetail = async ({
+  body,
+  id,
+  deviceTypeCode,
+}: {
+  body: any;
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/detail/${deviceTypeCode}/${id}`, {
+    method: "PUT",
+    body,
+  });
+};
+
+export const updatePersonalAccountInMeter = async ({
+  body,
+  id,
+  deviceTypeCode,
+}: {
+  body: PersonalAccountType;
+  id: string;
+  deviceTypeCode: string;
+}): Promise<any> => {
+  return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
+    method: "PUT",
+    body,
+  });
+};
+
+export const getPersonalAccount = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}): Promise<PersonalAccountType> => {
+  return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
+    method: "GET",
+  });
+};

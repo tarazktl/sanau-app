@@ -28,6 +28,7 @@ import {
 } from "@tabler/icons-react";
 import {
   OptionsMenuButton,
+  SELECTED_METER,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
@@ -36,84 +37,124 @@ import {
   useCreateQueryParam,
 } from "@/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useQueryState } from "nuqs";
-import { getStructureList, reorderConfig } from "../api/configuration-api";
+import { parseAsArrayOf, parseAsString, useQueryState } from "nuqs";
 
-import { useConfigTreeStore } from "../lib/config-structure-tree";
+import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
 import { ConfigType } from "dayjs";
-import { IConfigType } from "../types/configuration-type";
 import "../lib/style.css";
 import "../lib/mainStyle.scss";
 import { openAppModal } from "@/features/modal/open-app-modal";
 import { StructureItem } from "./folder-structure-item";
+import { getFolderStructure } from "../api/meter-management-api";
+import { CreateFolderType, FolderStructure, UpdateFolderType } from "../types/meter-management-type";
+import { useRootFolderStructureMeters } from "../lib/use-structure-api";
 
 interface IConfigStructureTreeProps {
   isEditable?: boolean;
   openCreateModal?: (
-    parentKey: string | null,
+    createNode: CreateFolderType,
     parentName: string | null
   ) => void;
-  openEditModal?: (structureName: string | null, key: string) => void;
+  openEditModal?: (updateNode: UpdateFolderType) => void;
 }
 
-const useGetStructure = (meterType: TMeterType) => {
-  const { setTreeData } = useConfigTreeStore();
+const useGetStructure = ({
+  searchText,
+  parentId,
+  deviceTypeCode,
+}: {
+  searchText: string;
+  parentId: string | null;
+  deviceTypeCode: string;
+}) => {
+  const { addChildren, setTreeData } = useFolderStructureTreeStore();
 
-  const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["configStructure-edit", meterType],
-    queryFn: () => getStructureList(meterType),
+  const { refetch, isSuccess, data, isLoading } = useQuery({
+    queryKey: ["folder-structure", parentId, deviceTypeCode],
+    enabled: !!parentId || !!searchText,
+    queryFn: () =>
+      getFolderStructure({
+        // searchText,
+        parentId,
+        deviceTypeCode,
+      }),
   });
+  // useEffect(() => {
+  //   if (searchText && data) {
+  //     setTreeData(data);
+  //   }
+  // }, [searchText, data]);
 
   useEffect(() => {
-    if (data) {
-      setTreeData(data);
+    if (isSuccess && data && !searchText && parentId) {
+      console.log("datas", data);
+      addChildren(parentId ?? "", data); // Добавляем детей к выбранному узлу
     }
-  }, [data]);
+  }, [isSuccess, data, parentId, searchText]);
 
-  return { isLoading, isFetching };
+  return { isSuccess, isLoading, data, refetch };
 };
 
-export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
+function collectIds(tree: FolderStructure[]) {
+  const ids: string[] = [];
+
+  tree.forEach((node) => {
+    ids.push(node.id); // Добавляем текущий ID
+    if (node.children) {
+      ids.push(...collectIds(node.children)); // Рекурсивно обрабатываем дочерние элементы
+    }
+  });
+
+  return ids;
+}
+
+export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
   isEditable = false,
   openCreateModal,
   openEditModal,
 }) => {
-  const { expandedKeys, setExpandedKeys, setTreeData, treeData } =
-    useConfigTreeStore();
+  const { expandedKeys, setExpandedKeys, setTreeData, treeData, addChildren } =
+    useFolderStructureTreeStore();
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
   const { setQueryParam } = useCreateQueryParam();
   const queryClient = useQueryClient();
-
-  const { mutate: reorderStructure } = useMutation({
-    mutationKey: ["reorderStructure"],
-    mutationFn: reorderConfig,
-    onError: (e) => {
-      showErrorNotification({
-        updateId: "reorderMeter",
-        notificationProps: {
-          title: "Ошибка",
-          message: e.message,
-        },
-      });
-    },
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "reorderMeter",
-        notificationProps: {
-          title: "Успешно",
-          message: "Структура успешно изменена",
-        },
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
-    },
+  const [searchQueryText] = useQueryState("searchText", {
+    defaultValue: "",
   });
-  const { meterType } = useParams();
+  const [deviceType, setDeviceType] = useQueryState("deviceType", {
+    defaultValue: "",
+  });
 
-  const { isLoading, isFetching } = useGetStructure(meterType as TMeterType);
+  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+    defaultValue: "",
+  });
 
-  const [parentAndDragKey, setParentAndDragKey] = useState<any>([]);
+  const { data: rootData, isLoading: rootLoading } =
+    useRootFolderStructureMeters({
+      searchText: "",
+      parentId: null,
+      deviceTypeCode: deviceType,
+    });
+
+  const { isLoading, refetch } = useGetStructure({
+    searchText: searchQueryText,
+    parentId: selectedMeter,
+    deviceTypeCode: deviceType,
+  });
+
+  useEffect(() => {
+    if (rootData && searchQueryText.length === 0) {
+      setTreeData(rootData); // Устанавливаем данные в store
+    }
+  }, [rootData, searchQueryText]);
+
+  useEffect(() => {
+    if (searchQueryText && treeData) {
+      const ids = collectIds(treeData);
+
+      setExpandedKeys(ids);
+    }
+  }, [searchQueryText, treeData]);
 
   const handleExpand = (
     keys: Key[],
@@ -123,87 +164,10 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
       nativeEvent: MouseEvent;
     }
   ) => {
-    setQueryParam("selectedMeter", info.node.key.toString(), [
-      "selectedMeters",
-    ]);
+    setSelectedMeter(info.node.key.toString());
+
     setActiveKey(info.node.key.toString());
     setExpandedKeys(keys);
-  };
-
-  const handleDrop = (info: any) => {
-    const dropKey = info.node.key;
-    const dragKey = info.dragNode.key;
-    const dropPos = info.node.pos.split("-");
-    const dropPosition =
-      info.dropPosition - Number(dropPos[dropPos.length - 1]);
-
-    const loop = (
-      data: DataNode[],
-      key: string,
-      callback: (item: DataNode, index: number, arr: DataNode[]) => void
-    ) => {
-      if (!data) return;
-
-      for (let i = 0; i < data.length; i++) {
-        if (data[i].key === key) {
-          return callback(data[i], i, data);
-        }
-
-        // Используем optional chaining
-        if (data[i].children) {
-          loop((data[i].children as DataNode[]) ?? [], key, callback);
-        }
-      }
-    };
-
-    const data = [...treeData];
-    let dragObj: any;
-
-    loop(data, dragKey, (item: any, index: number, arr: any[]) => {
-      arr.splice(index, 1);
-      dragObj = item;
-    });
-
-    if (!info.dropToGap) {
-      loop(data, dropKey, (item: any) => {
-        item.children = item.children || [];
-        item.children.unshift(dragObj);
-      });
-    } else if (info.node.children && info.node.expanded && dropPosition === 1) {
-      loop(data, dropKey, (item: any) => {
-        item.children = item.children || [];
-        item.children.unshift(dragObj);
-      });
-    } else {
-      let array: any[] | undefined;
-      let i: number | undefined;
-
-      loop(data, dropKey, (item: any, index: number, arr: any[]) => {
-        array = arr;
-        i = index;
-      });
-
-      if (array && i !== undefined) {
-        if (dropPosition === -1) {
-          array.splice(i, 0, dragObj);
-        } else {
-          array.splice(i + 1, 0, dragObj);
-        }
-      }
-    }
-
-    setParentAndDragKey((prev: any) => [
-      ...prev,
-      {
-        parentKey:
-          getParentKey(dragKey, data) === undefined
-            ? null
-            : getParentKey(dragKey, data),
-        childKey: dragKey,
-      },
-    ]);
-
-    setTreeData(data);
   };
 
   const getParentKey = (key: string, tree: any): any => {
@@ -221,55 +185,16 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
     return parentKey;
   };
 
-  const onReorderGroup = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "reorderMeter",
-      },
-    });
-
-    const uniqueElements: any = {};
-    // Проходим по исходному массиву и сохраняем последний элемент с каждым childKey
-    for (const item of parentAndDragKey) {
-      uniqueElements[item.childKey] = item;
-    }
-
-    // Преобразуем объект обратно в массив
-    const res = Object.values(uniqueElements) as unknown as {
-      parentKey: string | null;
-      childKey: string;
-    }[];
-    await reorderStructure(res);
-  };
-
-  function allowDrop({
-    dropNode,
-    dropPosition,
-  }: {
-    dropNode: any;
-    dropPosition: any;
-  }) {
-    if (!isEditable) {
-      return false;
-    }
-
-    if (!dropNode.isGroup) {
-      return false;
-    }
-
-    return true;
-  }
-
   const switcherIcon = (obj: any) => {
     if (!obj.data.isGroup) {
       return <IconPointFilled size={18} />;
     }
 
-    if (
-      obj.data.isGroup &&
-      obj.data.children &&
-      obj.data.children.length === 0
-    ) {
+    if (obj.loading) {
+      return <Loader size="xs" />;
+    }
+
+    if (obj.data.isGroup && !obj.data.hasChild) {
       return <IconCaretRight size={18} />;
     }
     if (obj.expanded) {
@@ -279,24 +204,42 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
   };
 
   const handleAddGroup = useCallback(
-    (parentId: string | null, parentName: string | null) => {
-      openCreateModal && openCreateModal(parentId, parentName);
+    (createNode: CreateFolderType) => {
+      openCreateModal && openCreateModal(createNode, null);
     },
     [openCreateModal]
   );
 
   const handleEditGroup = useCallback(
-    (structureName: string | null, key: string) => {
-      openEditModal && openEditModal(structureName, key);
+    (updateNode: UpdateFolderType) => {
+      openEditModal && openEditModal(updateNode);
     },
     [openEditModal]
   );
 
+  const onLoadData = (treeNode: any) => {
+    console.log("on load", treeData);
+
+    if (treeNode.hasChild === false) {
+      console.log("no children");
+      return Promise.resolve(false);
+    }
+
+    return refetch().then(({ data }) => {
+      console.log("data", data);
+      const children = data as FolderStructure[];
+      if (children.length > 0) {
+        addChildren(treeNode.key, children);
+      }
+    });
+  };
+
   const treeNodes = useMemo(() => {
-    const convertToTreeNodes = (data: IConfigType[]): DataNode[] =>
+    const convertToTreeNodes = (data: FolderStructure[]): DataNode[] =>
       data.map((item) => ({
-        isGroup: item.isGroup,
-        key: item.key,
+        isGroup: item.type === "folder",
+        key: item.id,
+        hasChild: item.hasChild ? true : false,
         title: (
           <StructureItem
             activeKey={activeKey}
@@ -312,13 +255,15 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
     return convertToTreeNodes(treeData);
   }, [treeData, isEditable, handleAddGroup, handleEditGroup, activeKey]);
 
-  if (isLoading) {
-    return (
-      <Center h={"calc(100vh - 220px)"}>
-        <Loader size="md" />
-      </Center>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <Center h={"calc(100vh - 220px)"}>
+  //       <Loader size="md" />
+  //     </Center>
+  //   );
+  // }
+
+  console.log("treeData", treeData);
 
   return (
     <div className="draggable-demo">
@@ -333,33 +278,30 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
           draggable={{
             icon: isEditable ? <IconGripVertical size={18} /> : undefined,
           }}
-          allowDrop={allowDrop}
           expandedKeys={expandedKeys}
           onExpand={handleExpand}
           treeData={treeNodes}
           selectable={false}
-          onDrop={handleDrop}
+          //onDrop={handleDrop}
           expandAction="click"
           virtual={true}
           itemHeight={35}
           switcherIcon={switcherIcon}
           checkable={false}
+          loadData={onLoadData}
         />
       </ScrollAreaAutosize>
       {isEditable && (
         <Group justify="flex-end" mt="md">
           <Button
             leftSection={<IconPlus size={18} />}
-            onClick={() => handleAddGroup(null, null)}
+            onClick={() => handleAddGroup({
+              parentId: null,
+              type: "folder",
+              deviceTypeCode: deviceType,
+            })}
           >
             Добавить группу
-          </Button>
-          <Button
-            onClick={onReorderGroup}
-            disabled={parentAndDragKey.length === 0}
-            leftSection={<IconGripVertical size={18} />}
-          >
-            Сохранить
           </Button>
         </Group>
       )}

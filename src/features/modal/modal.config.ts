@@ -7,6 +7,8 @@ import { RelayHistoryModal } from "@/widgets/modals/relay-history-modal/relay-hi
 import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
 import { ConfigSettingsModal } from "@/widgets/modals/settings-config-modal/settings-config-modal";
 import { EditConfigStructureModal } from "@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal";
+import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-folder-modal";
+import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
 
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
@@ -14,6 +16,8 @@ export const globalModalList = {
   [RelayHistoryUploadModal.id]: RelayHistoryUploadModal.Component,
   [ConfigSettingsModal.id]: ConfigSettingsModal.Component,
   [EditConfigStructureModal.id]: EditConfigStructureModal.Component,
+  [CreateFolderModal.id]: CreateFolderModal.Component,
+  [UpdateMeterModal.id]: UpdateMeterModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -33,6 +37,12 @@ type ModalDict = {
   >["innerProps"];
   [EditConfigStructureModal.id]: React.ComponentProps<
     typeof EditConfigStructureModal.Component
+  >["innerProps"];
+  [CreateFolderModal.id]: React.ComponentProps<
+    typeof CreateFolderModal.Component
+  >["innerProps"];
+  [UpdateMeterModal.id]: React.ComponentProps<
+    typeof UpdateMeterModal.Component
   >["innerProps"];
 };
 
@@ -66,6 +76,16 @@ export const APP_MODALS_DEFAULT_PROPS: {
     size: 480,
     styles,
   },
+  [CreateFolderModal.id]: {
+    modal: CreateFolderModal.id,
+    size: 480,
+    styles,
+  },
+  [UpdateMeterModal.id]: {
+    modal: UpdateMeterModal.id,
+    size: 850,
+    styles,
+  },
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
@@ -76,4 +96,6 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [RelayHistoryUploadModal.id]: {},
   [ConfigSettingsModal.id]: {},
   [EditConfigStructureModal.id]: {},
+  [CreateFolderModal.id]: {},
+  [UpdateMeterModal.id]: {},
 } as const;

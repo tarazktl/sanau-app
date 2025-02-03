@@ -1,5 +1,6 @@
 import {
   OptionsMenuButton,
+  SELECTED_METER,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
@@ -11,16 +12,30 @@ import {
   Menu,
   Text,
   ActionIcon,
+  ThemeIcon,
 } from "@mantine/core";
-import { IconPlus, IconPencil, IconTrash } from "@tabler/icons-react";
-import { IConfigType } from "../types/configuration-type";
+import {
+  IconPlus,
+  IconPencil,
+  IconTrash,
+  IconFolder,
+  IconDeviceFloppy,
+  IconRecharging,
+} from "@tabler/icons-react";
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteStructure } from "../api/configuration-api";
 import { useParams } from "next/navigation";
 import { openConfirmModal } from "@mantine/modals";
 import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-store";
-import { useConfigTreeStore } from "../lib/config-structure-tree";
+import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
+import { useQueryState } from "nuqs";
+import {
+  CreateFolderType,
+  FolderStructure,
+  UpdateFolderType,
+} from "../types/meter-management-type";
+import { deleteFolder } from "../api/meter-management-api";
+import { CreateFolderButton } from "@/features/meter-management/meter-management-left-section/ui/create-folder-button";
 
 const RenderStructureItem = ({
   node,
@@ -29,68 +44,73 @@ const RenderStructureItem = ({
   openCreateModal,
   openEditModal,
 }: {
-  node: IConfigType;
+  node: FolderStructure;
   isEditable: boolean;
   activeKey: string | null;
-  openCreateModal?: (parentKey: string, parentName: string) => void;
-  openEditModal?: (structureName: string | null, key: string) => void;
+  openCreateModal?: (createNode: CreateFolderType) => void;
+  openEditModal?: (updateNode: UpdateFolderType) => void;
 }) => {
+  const { removeNode } = useFolderStructureTreeStore();
   const theme = useMantineTheme();
   const queryClient = useQueryClient();
   const { meterType } = useParams();
 
-  const { mutate: deleteStructureMutation } = useMutation({
-    mutationKey: ["deleteStructure"],
-    mutationFn: deleteStructure,
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "deleteStructure",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message,
-        },
-      });
-    },
+  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+    defaultValue: "",
+  });
+
+  const { children, type } = node;
+
+  const { mutate: deleteFolderMutation } = useMutation({
+    mutationKey: ["deleteFolder"],
+    mutationFn: deleteFolder,
     onSuccess: () => {
       showSuccessNotification({
-        updateId: "deleteStructure",
+        updateId: "delete-folder",
         notificationProps: {
           title: "Успешно",
-          message: "Структура удалена",
+          message: "Папка удалена",
         },
       });
-
-      useConfigTreeStore.getState().removeNode(node.key);
-
+      removeNode(node.id);
       queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
+        queryKey: ["meter-management-tree", meterType],
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "delete-folder",
+        notificationProps: {
+          title: "Ошибка",
+          message: error.message ?? "Ошибка при удалении папки",
+        },
       });
     },
   });
 
-  const { children, isGroup, activeMeters } = node;
-
-  const handleDelete = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "deleteStructure",
-        title: "Удаление",
-        message: "Удаляем структуру",
-      },
-    });
-
-    await deleteStructureMutation(node.key);
-  };
-
   const openConfirmDeleteModal = () => {
     openConfirmModal({
-      title: "Удалить структуру?",
-      children: "Вы уверены, что хотите удалить структуру?",
-      onConfirm: handleDelete,
+      title: "Удалить папку",
+      children: "Вы уверены, что хотите удалить папку?",
       labels: {
         confirm: "Удалить",
-        cancel: "Отмена",
+        cancel: "Отменить",
       },
+      onConfirm: handleDeleteFolder,
+    });
+  };
+
+  const handleDeleteFolder = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "delete-folder",
+        title: "Удаление папки",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+    await deleteFolderMutation({
+      id: node.id,
+      deviceTypeCode: node.deviceTypeCode,
     });
   };
 
@@ -108,75 +128,70 @@ const RenderStructureItem = ({
         cursor: "pointer",
         borderRadius: "var(--mantine-radius-xs)",
         backgroundColor:
-          activeKey === node.key.toString()
+          activeKey === node.id.toString()
             ? theme.colors.blue[1]
             : "transparent",
       }}
     >
       <Group gap={5} justify="space-between" align="center">
-        <Tooltip label={node.title} position="top" withArrow>
+        <ThemeIcon variant="light" color="gray" size="md">
+          {node.type === "folder" ? (
+            <IconFolder size={18} />
+          ) : (
+            <IconRecharging size={18} />
+          )}
+        </ThemeIcon>
+        <Tooltip
+          label={
+            node.type === "folder"
+              ? node.detail.title
+              : `${node.detail.ip}:${node.detail.port}`
+          }
+          position="top"
+          withArrow
+        >
           <Text maw={200} truncate size="sm">
-            {node.title}
+            {node.type === "folder"
+              ? node.detail.title
+              : `${node.detail.ip}:${node.detail.port}`}
           </Text>
         </Tooltip>
       </Group>
 
-      {!isGroup ? (
-        <>
-          <ActionIcon onClick={openConfirmDeleteModal}>
-            <IconTrash size={14} />
-          </ActionIcon>
-        </>
-      ) : (
-        <Group>
-          <Group
-            justify="center"
-            miw={78}
-            maw={78}
-            p="xs"
-            py={4}
-            style={{
-              backgroundColor: "var(--mantine-color-pastelBlack-0)",
-              borderRadius: "var(--mantine-radius-sm)",
-            }}
-          >
-            <Group wrap="nowrap" gap={3} justify="center" align="center">
-              <Text size="xs">{activeMeters}</Text>
-            </Group>
-          </Group>
-
-          {isEditable && (
-            <OptionsMenuButton
-              menuItems={
-                <>
-                  <Menu.Item
-                    onClick={() =>
-                      openCreateModal && openCreateModal(node.key, node.title)
-                    }
-                    leftSection={<IconPlus size={14} />}
-                  >
-                    Добавить подгруппу
-                  </Menu.Item>
-                  <Menu.Item
-                    onClick={() =>
-                      openEditModal && openEditModal(node.title, node.key)
-                    }
-                    leftSection={<IconPencil size={14} />}
-                  >
-                    Редактировать
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<IconTrash size={14} />}
-                    onClick={openConfirmDeleteModal}
-                  >
-                    Удалить
-                  </Menu.Item>
-                </>
-              }
-            />
-          )}
-        </Group>
-      )}
+      <Group gap={0}>
+        {node.type === "folder" && (
+          <CreateFolderButton variant="icon" id={node.id} />
+        )}
+        <OptionsMenuButton
+          menuItems={
+            <>
+              <Menu.Item
+                onClick={() =>
+                  openEditModal &&
+                  openEditModal({
+                    id: node.id,
+                    title: node.detail.title ?? "",
+                    type: node.type,
+                    ip: node.detail.ip ?? "",
+                    port: node.detail.port ?? "",
+                    parentId: node.parentId,
+                    deviceTypeCode: node.deviceTypeCode,
+                  })
+                }
+                leftSection={<IconPencil size={14} />}
+              >
+                Редактировать
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconTrash size={14} />}
+                onClick={openConfirmDeleteModal}
+              >
+                Удалить
+              </Menu.Item>
+            </>
+          }
+        />
+      </Group>
     </Group>
   );
 };

@@ -1,6 +1,6 @@
 // Parent.tsx
 import React from "react";
-import { ConfigStructureTreeEdit } from "./ui/folder-structure-edit";
+import { FolderStructureTree } from "./ui/folder-structure-edit";
 import { useOpenConfigModals } from "./lib/use-open-config-modals";
 import { TReactFC } from "@/shared";
 
@@ -8,13 +8,13 @@ interface IConfigStructureTreeProps {
   isEditable?: boolean;
 }
 
-export const RenderTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
+export const RenderFolderTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
   isEditable = false,
 }) => {
   const { openCreateModal, openEditModal } = useOpenConfigModals();
 
   return (
-    <ConfigStructureTreeEdit
+    <FolderStructureTree
       isEditable={isEditable}
       openCreateModal={openCreateModal}
       openEditModal={openEditModal}

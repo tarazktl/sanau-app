@@ -6,27 +6,31 @@ import { Text } from "@mantine/core";
 export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
   const columns = [
     {
-      accessor: "createdAt",
-      title: "Дата рег-ции",
-      render: ({ createdAt }) => {
-        return (
-          <>
-            {createdAt &&
-              formatDateWithTime(createdAt, {
-                useSlashFormat: true,
-              })}
-          </>
-        );
-      },
+      accessor: "fullName",
+      title: "ФИО",
     },
+
     {
       accessor: "login",
       title: "Логин",
     },
+
     {
-      accessor: "fullName",
-      title: "ФИО",
+      accessor: "status",
+      title: "Статус",
+      width: 150,
+      render: ({ status }) => {
+        const isActive = status === "active";
+        return (
+          <CustomBadge
+            boxColor={isActive ? "#58A337" : "#FF4243"}
+            label={isActive ? "Активен" : "Не активен"}
+            color={isActive ? "#CCF4B8" : "#FFE8E4"}
+          />
+        );
+      },
     },
+
     {
       accessor: "position",
       title: "Должность",
@@ -39,21 +43,27 @@ export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
       accessor: "email",
       title: "Email",
       render: (record: IOperator) => {
-        return <Text truncate> {record.email}</Text>;
+        return (
+          <Text size="xs" truncate>
+            {" "}
+            {record.email}
+          </Text>
+        );
       },
       width: 150,
     },
+
     {
-      accessor: "status",
-      title: "Статус",
-      render: ({ status }) => {
-        const isActive = status === "active";
+      accessor: "createdAt",
+      title: "Дата рег-ции",
+      render: ({ createdAt }) => {
         return (
-          <CustomBadge
-            boxColor={isActive ? "#58A337" : "#FF4243"}
-            label={isActive ? "Активен" : "Не активен"}
-            color={isActive ? "#CCF4B8" : "#FFE8E4"}
-          />
+          <>
+            {createdAt &&
+              formatDateWithTime(createdAt, {
+                useSlashFormat: true,
+              })}
+          </>
         );
       },
     },

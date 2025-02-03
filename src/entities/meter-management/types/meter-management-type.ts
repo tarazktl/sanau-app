@@ -19,6 +19,26 @@ export type FolderStructure = {
   id: string;
   parentId: string | null;
   type: "folder" | "concentrator";
-  hasChildren: boolean;
+  hasChild: boolean;
   detail: any;
+  children: FolderStructure[];
+};
+
+export type CreateFolderType = {
+  type: "folder" | "concentrator";
+  parentId: string | null;
+  deviceTypeCode: string;
+  ip?: string;
+  port?: string;
+  title?: string;
+};
+
+export type UpdateFolderType = {
+  id: string;
+  type: "folder" | "concentrator";
+  parentId: string | null;
+  deviceTypeCode: string;
+  ip?: string;
+  port?: string;
+  title?: string;
 };

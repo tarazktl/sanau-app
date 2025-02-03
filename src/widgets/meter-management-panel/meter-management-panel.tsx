@@ -2,6 +2,7 @@
 
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
 import { MeterManagementLeftSection } from "@/features/meter-management/meter-management-left-section/meter-management-left-section";
+import { MeterManagementRightSection } from "@/features/meter-management/meter-management-right-section/meter-management-right-section";
 import { HeaderTitle } from "@/shared";
 import { Box, Grid, Paper, Title } from "@mantine/core";
 
@@ -19,7 +20,7 @@ export const MeterManagementPanel: React.FC = () => {
         </Grid.Col>
         <Grid.Col span={9}>
           <Paper p="xs" h="100vh - 200px">
-            <Title order={2}>Правая панель</Title>
+            <MeterManagementRightSection />
           </Paper>
         </Grid.Col>
       </Grid>

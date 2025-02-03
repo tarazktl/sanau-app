@@ -21,9 +21,9 @@ export const getOperators = async ({
       size: PAGE_SIZE,
       privileges: "",
       //
-      createFrom: new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString(),
-      createTo: new Date().toISOString(),
-      status: null,
+      // createFrom: new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString(),
+      // createTo: new Date().toISOString(),
+      // status: null,
       ...params,
     },
   });

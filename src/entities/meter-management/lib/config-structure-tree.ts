@@ -1,29 +1,36 @@
 import { create } from "zustand";
 import { Key } from "rc-tree/lib/interface";
 import { IStructure } from "@/shared";
-import { IConfigType } from "../types/configuration-type";
+import { FolderStructure } from "../types/meter-management-type";
 
 interface TreeState {
   expandedKeys: Key[];
   setExpandedKeys: (keys: Key[]) => void;
-  treeData: IConfigType[];
-  setTreeData: (data: IConfigType[]) => void;
-  addChildren: (parentKey: string, children: IConfigType[]) => void;
+  treeData: FolderStructure[];
+  setTreeData: (data: FolderStructure[]) => void;
+  addChildren: (parentKey: string, children: FolderStructure[]) => void;
   removeNode: (key: string) => void;
-  updateNodeInTree: (key: string, title: string) => void;
-  addNode: (newNode: {
-    key: string;
+  updateNodeInTree: (updateNode: {
+    id: string;
     title: string;
-    parentKey: string | null;
+    type: "folder" | "concentrator";
+    port?: string;
+  }) => void;
+  addNode: (newNode: {
+    id: string;
+    title: string;
+    parentId: string | null;
+    type: "folder" | "concentrator";
+    port?: string;
   }) => void;
 }
 
 const removeNodeFromTree = (
-  treeData: IConfigType[],
+  treeData: FolderStructure[],
   key: string
-): IConfigType[] => {
+): FolderStructure[] => {
   return treeData
-    .filter((node) => node.key !== key) // Удаляем узел, если его id совпадает
+    .filter((node) => node.id !== key) // Удаляем узел, если его id совпадает
     .map((node) => ({
       ...node,
       children: node.children
@@ -33,24 +40,43 @@ const removeNodeFromTree = (
 };
 
 const updateNodeInTree = (
-  treeData: IConfigType[],
-  key: string,
-  title: string
-): IConfigType[] => {
+  treeData: FolderStructure[],
+  updateNode: {
+    id: string;
+    title: string;
+    type: "folder" | "concentrator";
+    port?: string;
+  }
+): FolderStructure[] => {
   return treeData.map((node) => {
-    if (node.key === key) {
-      // Обновляем только имя узла
-      return {
-        ...node,
-        title: title,
-      };
+    if (node.id === updateNode.id) {
+      if (updateNode.type === "folder") {
+        // Обновляем только имя узла
+        return {
+          ...node,
+          detail: {
+            ...node.detail,
+            title: updateNode.title,
+          },
+        };
+      }
+
+      if (updateNode.type === "concentrator") {
+        return {
+          ...node,
+          detail: {
+            ip: updateNode.title,
+            port: updateNode.port,
+          },
+        };
+      }
     }
 
     // Рекурсивно обрабатываем дочерние узлы
     if (node.children) {
       return {
         ...node,
-        children: updateNodeInTree(node.children, key, title),
+        children: updateNodeInTree(node.children, updateNode),
       };
     }
 
@@ -59,54 +85,95 @@ const updateNodeInTree = (
 };
 
 const addNodeToTree = (
-  treeData: IConfigType[],
+  treeData: FolderStructure[],
   newNode: {
-    key: string;
+    id: string;
     title: string;
-    parentKey: string | null;
+    parentId: string | null;
+    type: "folder" | "concentrator";
+    port?: string;
   }
-): IConfigType[] => {
-  if (newNode.parentKey === null) {
+): FolderStructure[] => {
+  if (newNode.parentId === null && newNode.type === "folder") {
     return [
       ...treeData,
       {
-        haveParent: false,
-        icon: "map",
-        inactiveMeters: 0,
-        key: newNode.key,
-        title: newNode.title,
-        meterName: null,
-        type: "Structure",
-        unitedMeter: null,
-        activeMeters: 0,
+        id: newNode.id,
+        parentId: null,
+        type: "folder",
+        hasChild: false,
+        deviceTypeCode: "folder",
+        detail: {
+          title: newNode.title,
+        },
         children: [],
-        isGroup: true,
       },
     ];
   }
+
+  if (newNode.parentId === null && newNode.type === "concentrator") {
+    return [
+      ...treeData,
+      {
+        id: newNode.id,
+        parentId: null,
+        type: "concentrator",
+        hasChild: false,
+        deviceTypeCode: "concentrator",
+        detail: {
+          ip: newNode.title,
+          port: newNode.port,
+        },
+        children: [],
+      },
+    ];
+  }
+
   return treeData.map((node) => {
-    if (node.key === newNode.parentKey) {
+    if (node.id === newNode.parentId) {
       // Если нашли родителя, добавляем новый узел
-      return {
-        ...node,
-        hasChild: true, // Родитель теперь имеет детей
-        children: [
-          ...(node.children || []),
-          {
-            haveParent: true,
-            icon: "map",
-            inactiveMeters: 0,
-            key: newNode.key,
-            title: newNode.title,
-            meterName: null,
-            type: "Structure",
-            unitedMeter: null,
-            activeMeters: 0,
-            children: [],
-            isGroup: true,
-          },
-        ],
-      };
+      if (newNode.type === "folder") {
+        return {
+          ...node,
+          hasChild: true, // Родитель теперь имеет детей
+          children: [
+            ...(node.children || []),
+            {
+              id: newNode.id,
+              parentId: newNode.parentId,
+              type: "folder",
+              hasChild: false,
+              deviceTypeCode: "folder",
+              detail: {
+                title: newNode.title,
+              },
+              children: [],
+            },
+          ],
+        };
+      }
+
+      if (newNode.type === "concentrator") {
+        return {
+          ...node,
+          hasChild: true,
+          children: [
+            ...(node.children || []),
+            {
+              id: newNode.id,
+              parentId: newNode.parentId,
+              type: "concentrator",
+              hasChild: false,
+              deviceTypeCode: "concentrator",
+              detail: {
+                ip: newNode.title,
+                port: newNode.port,
+              },
+              children: [],
+            },
+          ],
+        };
+      }
     }
 
     // Рекурсивно обрабатываем дочерние узлы
@@ -122,12 +189,12 @@ const addNodeToTree = (
 };
 
 const updateTreeData = (
-  treeData: IConfigType[],
+  treeData: FolderStructure[],
   key: string,
-  children: IConfigType[]
-): IConfigType[] => {
+  children: FolderStructure[]
+): FolderStructure[] => {
   return treeData.map((node) => {
-    if (node.key === key) {
+    if (node.id === key) {
       return {
         ...node,
         children: children.map((child) => ({
@@ -146,7 +213,7 @@ const updateTreeData = (
   });
 };
 
-export const useConfigTreeStore = create<TreeState>((set) => ({
+export const useFolderStructureTreeStore = create<TreeState>((set) => ({
   expandedKeys: [],
   setExpandedKeys: (keys) => set({ expandedKeys: keys }),
   treeData: [],
@@ -159,9 +226,9 @@ export const useConfigTreeStore = create<TreeState>((set) => ({
     set((state) => ({
       treeData: removeNodeFromTree(state.treeData, key),
     })),
-  updateNodeInTree: (key, label) =>
+  updateNodeInTree: (updateNode) =>
     set((state) => ({
-      treeData: updateNodeInTree(state.treeData, key, label),
+      treeData: updateNodeInTree(state.treeData, updateNode),
     })),
   addNode: (newNode) =>
     set((state) => ({
