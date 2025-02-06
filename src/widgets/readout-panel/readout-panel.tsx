@@ -1,10 +1,14 @@
 "use client";
 
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
-import { getReadoutIntegration } from "@/entities/readout/api";
+import {
+  getMeterIdsToken,
+  getReadoutIntegration,
+} from "@/entities/readout/api";
 import { paramSelectData } from "@/entities/readout/lib";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
+import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
 import {
@@ -34,6 +38,14 @@ export const ReadoutPanel: TReactFC = () => {
   const previousMonthDate = new Date(
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
+
+  const {
+    setSelectedMeters,
+    setSelectedMeterIds,
+    selectedMeters,
+    selectedMeterIds,
+  } = useSelectedMetersStore((state) => state);
+
   const params = useSearchParams();
   const { push } = useRouter();
 
@@ -52,10 +64,6 @@ export const ReadoutPanel: TReactFC = () => {
   });
   const [period] = useQueryState("period", {
     defaultValue: periodSelectData[meterType as TMeterType][0].value,
-  });
-
-  const [querySelectedRecords] = useQueryState(SELECTED_METERS, {
-    defaultValue: "",
   });
 
   const { mutateAsync, isPending, isError, isSuccess } = useMutation({
@@ -83,9 +91,9 @@ export const ReadoutPanel: TReactFC = () => {
         dateFrom: dateFrom as string,
         dateTo: dateTo as string,
         timeType: period,
-        meterIds: querySelectedRecords.split(","),
+        meterIds: selectedMeterIds,
         meterType: "uspdMeter", //Надо убрать
-        parameterValue: "ALL",
+        parameterValue: param ?? "ALL",
       });
       showSuccessNotification({
         updateId: "readout-integration",
@@ -97,18 +105,65 @@ export const ReadoutPanel: TReactFC = () => {
 
       push(
         `/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-          querySelectedRecords.split(",")[0]
-        }&selectedMeters=${querySelectedRecords.split(",")}`
+          selectedMeterIds[0]
+        }`
       );
     } catch (error) {
       showErrorNotification({
         updateId: "readout-integration",
         notificationProps: {
           title: "Ошибка считывания показаний",
-          message: "Произошла ошибка при считывании показаний",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Произошла ошибка при считывании показаний",
         },
       });
     }
+  };
+
+  const {
+    mutate: getMeterIdsTokenMutate,
+    isPending: isGetMeterIdsTokenPending,
+  } = useMutation({
+    mutationKey: ["get-meter-ids-token"],
+    mutationFn: getMeterIdsToken,
+    onSuccess: ({ token }) => {
+      showSuccessNotification({
+        updateId: "get-meter-ids-token",
+        notificationProps: {
+          title: "Считывание показаний",
+        },
+      });
+
+      push(
+        `/readout/${meterType}/detail?token=${token}&selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
+      );
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "get-meter-ids-token",
+        notificationProps: {
+          title: "Ошибка считывания показаний",
+          message: error.message,
+        },
+      });
+    },
+  });
+
+  console.log(selectedMeterIds);
+
+  const handleGetMeterIdsToken = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "get-meter-ids-token",
+        title: "Считывание показаний",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+    await getMeterIdsTokenMutate({
+      meterIds: selectedMeterIds,
+    });
   };
 
   return (
@@ -124,18 +179,19 @@ export const ReadoutPanel: TReactFC = () => {
           <HeaderTitle title="Считывание показаний" />
           <Group>
             <Button
-              component={Link}
-              passHref
-              href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-                querySelectedRecords.split(",")[0]
-              }&selectedMeters=${querySelectedRecords.split(",")}`}
-              disabled={!querySelectedRecords || isPending}
+              // component={Link}
+              // passHref
+              // href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
+              //   querySelectedRecords.split(",")[0]
+              // }&selectedMeters=${querySelectedRecords.split(",")}`}
+              disabled={!selectedMeterIds || isGetMeterIdsTokenPending}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
+              onClick={handleGetMeterIdsToken}
             >
               Показать
             </Button>
             <Button
-              disabled={!querySelectedRecords || isPending}
+              disabled={!selectedMeterIds || isPending}
               leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
               onClick={handleReadoutIntegration}
             >

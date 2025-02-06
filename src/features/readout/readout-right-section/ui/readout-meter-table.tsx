@@ -22,6 +22,7 @@ import { useQueryState } from "nuqs";
 import { paramSelectData } from "@/entities/readout/lib";
 import { useColumns } from "../lib/use-columns.ui";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
+import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
 
 export const ReadoutMeterTable: TReactFC = () => {
   const { showContextMenu } = useContextMenu();
@@ -34,21 +35,11 @@ export const ReadoutMeterTable: TReactFC = () => {
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
 
+  const { setSelectedMeters, setSelectedMeterIds, selectedMeters } =
+    useSelectedMetersStore((state) => state);
+
   const selectedMeterIdFromStructure = params.get("selectedMeter");
   const meterStatus = params.get("meterStatus") || "ALL";
-
-  const [dateFrom] = useQueryState("dateFrom", {
-    defaultValue: previousMonthDate.toISOString(),
-  });
-  const [dateTo] = useQueryState("dateTo", {
-    defaultValue: new Date().toISOString(),
-  });
-  const [param] = useQueryState("param", {
-    defaultValue: paramSelectData[meterType as TMeterType][0].value,
-  });
-  const [period] = useQueryState("period", {
-    defaultValue: periodSelectData[meterType as TMeterType][0].value,
-  });
 
   const searchText = params.get("searchText") || "";
   const searchField = params.get("searchField") || "serialNumber";
@@ -57,13 +48,6 @@ export const ReadoutMeterTable: TReactFC = () => {
   const { columns, resetColumnsOrder, resetColumnsToggle } = useColumns(key);
 
   const [allRecordsSelected, setAllRecordsSelected] = useState(false);
-
-  const [querySelectedRecords, setQuerySelectedRecords] = useQueryState(
-    SELECTED_METERS,
-    {
-      defaultValue: "",
-    }
-  );
 
   const [unselectedRecords, setUnselectedRecords] = useState<IReadoutMeter[]>(
     []
@@ -95,20 +79,31 @@ export const ReadoutMeterTable: TReactFC = () => {
   });
 
   const handleSelectedRecordsChange = (newSelectedRecords: IReadoutMeter[]) => {
-    setQuerySelectedRecords(
-      newSelectedRecords.map((record) => record.id).join(",")
-    );
+    setSelectedMeters(newSelectedRecords);
+    setSelectedMeterIds(newSelectedRecords.map((record) => record.id));
   };
 
   const handleAllRecordsSelectionCheckboxChange = () => {
     if (allRecordsSelected) {
       setAllRecordsSelected(false);
-      setQuerySelectedRecords("");
+      setSelectedMeters([]);
+      setSelectedMeterIds([]);
     } else {
       setAllRecordsSelected(true);
-      setQuerySelectedRecords(allMeterIds?.join(",") || "");
+      setSelectedMeters(data?.data || []);
+      setSelectedMeterIds(allMeterIds || []);
     }
   };
+
+  useEffect(() => {
+    if (allRecordsSelected) {
+      setSelectedMeters(data?.data || []);
+      setSelectedMeterIds(allMeterIds || []);
+    } else {
+      setSelectedMeters([]);
+      setSelectedMeterIds([]);
+    }
+  }, [data?.data, allRecordsSelected, allMeterIds]);
 
   return (
     <StyledDataTable
@@ -125,18 +120,12 @@ export const ReadoutMeterTable: TReactFC = () => {
       onPageChange={(p) => setPage(p)}
       recordsPerPage={PAGE_SIZE}
       paginationText={() =>
-        `Всего: ${data?.elementsSize} - Выбрано: ${
-          querySelectedRecords.split(",").length
-        }`
+        `Всего: ${data?.elementsSize} - Выбрано: ${selectedMeters?.length}`
       }
       fetching={isLoading}
       highlightOnHover
       storeColumnsKey={key}
-      selectedRecords={
-        querySelectedRecords
-          ? querySelectedRecords.split(",").map((id: any) => ({ id }))
-          : []
-      }
+      selectedRecords={selectedMeters}
       onSelectedRecordsChange={handleSelectedRecordsChange}
       allRecordsSelectionCheckboxProps={{
         indeterminate: allRecordsSelected && !!unselectedRecords.length,

@@ -1,4 +1,5 @@
 import {
+  baseApi,
   BaseQueryResponse,
   IPagination,
   oFetch,
@@ -13,6 +14,7 @@ import {
   IWarmReadout,
   IWaterReadout,
   IGasReadout,
+  IReadoutFilterToken,
 } from "../types";
 
 export const getReadoutMeters = async ({
@@ -105,45 +107,45 @@ export const getMeterInfoByMeterIds = async (
 };
 
 export const getReadout = async ({
-  meterIds,
   meterType,
   page,
   parameterValue,
   timeType,
   dateFrom,
-  deviceTypes,
   dateTo,
+  token,
+  deviceType,
+  meterId
 }: {
-  meterIds: string[];
   meterType: TElectricDeviceType | string;
   page: number;
   parameterValue: string;
   timeType: string;
   dateFrom: string;
   dateTo: string;
-  deviceTypes: string;
+  token: string;
+  deviceType: string;
+  meterId: string | null;
 }): Promise<
   BaseQueryResponse<
     IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
   >
 > => {
-  return oFetch(
-    "readout",
-    {
-      method: "GET",
-    },
-    {
-      meterIds: [...meterIds],
+  return baseApi("readout", {
+    method: "GET",
+    params: {
+      token,
       meterType,
       page,
       parameterValue,
       timeType,
       dateFrom,
       dateTo,
+      deviceType,
       size: PAGE_SIZE,
-      deviceTypes,
-    }
-  );
+      meterId,
+    },
+  });
 };
 
 export const getReadoutIntegration = async (credentials: {
@@ -159,11 +161,37 @@ export const getReadoutIntegration = async (credentials: {
     IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
   >
 > => {
-  return oFetch("read-data/get-integration", {
+  return baseApi("read-data/get-integration", {
     method: "POST",
     body: {
       ...credentials,
       size: PAGE_SIZE,
+    },
+  });
+};
+
+export const getMeterIdsToken = async ({
+  meterIds,
+}: {
+  meterIds: string[];
+}): Promise<{ token: string }> => {
+  return baseApi("readout/token", {
+    method: "POST",
+    body: {
+      meterIds,
+    },
+  });
+};
+
+export const getReadoutFilterToken = async ({
+  meterIdsToken,
+}: {
+  meterIdsToken: string;
+}): Promise<{ data: IReadoutFilterToken[] }> => {
+  return baseApi("readout/token", {
+    method: "GET",
+    params: {
+      token: meterIdsToken,
     },
   });
 };

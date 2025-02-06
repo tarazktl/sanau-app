@@ -1,5 +1,6 @@
 import {
   ACTIVE_SELECTED_METER_ID,
+  DEVICE_TYPE,
   formatDateWithTime,
   IconDocument,
   IS_SELECTED_ALL,
@@ -19,6 +20,7 @@ import {
   Text,
   Button,
   Box,
+  Select,
 } from "@mantine/core";
 import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
 import { MeterSelect, ReadoutDetailTable } from "./ui";
@@ -30,6 +32,8 @@ import { getMeterInfo, getMeterInfoByMeterIds } from "@/entities/readout/api";
 import { useMemo } from "react";
 import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
 import { useDrawerStore } from "./lib/drawer-store";
+import { IReadoutFilterToken } from "@/entities/readout/types";
+import { match } from "ts-pattern";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -37,6 +41,7 @@ interface ReadoutDetailProps {
   totalElements: number;
   isLoading: boolean;
   isFetchingNextPage: boolean;
+  deviceTypesInfo: IReadoutFilterToken[];
 }
 
 export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
@@ -45,6 +50,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   totalElements,
   isLoading,
   isFetchingNextPage,
+  deviceTypesInfo,
 }) => {
   const [isSelectAll, setIsSelectAll] = useQueryState(
     IS_SELECTED_ALL,
@@ -53,32 +59,53 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 
   const { open } = useDrawerStore();
 
-  const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID, {
-    defaultValue: "",
-  });
-  const [selectedMeters] = useQueryState(SELECTED_METERS, {
-    defaultValue: "",
+  const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
+    ACTIVE_SELECTED_METER_ID,
+    {
+      defaultValue: "",
+    }
+  );
+  // const [selectedMeters] = useQueryState(SELECTED_METERS, {
+  //   defaultValue: "",
+  // });
+
+  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
+    defaultValue: deviceTypesInfo[0].deviceType,
   });
 
-  const { data: metersInfo } = useQuery({
-    queryKey: ["meters-info", selectedMeters],
-    queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
-    enabled: !!selectedMeters,
-  });
+  // const { data: metersInfo } = useQuery({
+  //   queryKey: ["meters-info", selectedMeters],
+  //   queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
+  //   enabled: !!selectedMeters,
+  // });
 
-  const activeMeterInfo = useMemo(() => {
-    return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
-  }, [activeSelectedMeterId, metersInfo]);
+  // const activeMeterInfo = useMemo(() => {
+  //   return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
+  // }, [activeSelectedMeterId, metersInfo]);
 
+  //TODO: Переделать на более универсальный вариант
   const { data: detailMeterInfo } = useQuery({
     queryKey: ["detail-meter-info", activeSelectedMeterId],
     queryFn: () =>
       getMeterInfo(
         activeSelectedMeterId as string,
-        activeMeterInfo?.type as TElectricDeviceType
+        match(deviceType)
+          .with("network", () => "network")
+          .with("gprs", () => "gprsMeter")
+          .with("uspd", () => "uspdMeter")
+          .with("otan", () => "otan")
+          .with("dinrail", () => "dinrail")
+          .with("lorawan", () => "lorawan")
+          .with("bluetooth", () => "bluetooth")
+          .with("alpha-meter", () => "alpha-meter")
+          .with("dlms-otan", () => "dlms-otan")
+          .with("dlms-uspd", () => "dlms-uspd")
+          .otherwise(() => "network") as TElectricDeviceType
       ),
-    enabled: !!activeMeterInfo && !isSelectAll,
+    enabled: !!deviceType && !isSelectAll,
   });
+
+  console.log("detailMeterInfo = ", detailMeterInfo);
 
   return (
     <Box>
@@ -97,8 +124,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
         <Group align="center" gap="xs" mb="md">
           <Checkbox
             checked={isSelectAll}
-            onChange={(event) => setIsSelectAll(event.currentTarget.checked)}
-            label="Считать показания со всех счетчиков"
+            onChange={(event) => {
+              setIsSelectAll(event.currentTarget.checked);
+              setActiveSelectedMeterId(null);
+            }}
+            label="Считать показания со всех счетчиков (для выбранного типа прибора учета)"
           />
           <HintPopover
             text="При выборе этой опции будут показаны показания со всех выбранных счетчиков и вы не можете управлять реле "
@@ -108,7 +138,44 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
         <Grid>
           <Grid.Col span="auto">
             <Stack>
-              <MeterSelect />
+              <Select
+                value={deviceType}
+                onChange={(val) => {
+                  setDeviceType(val);
+                  setActiveSelectedMeterId(null);
+                }}
+                data={deviceTypesInfo.map((deviceTypeInfo) => ({
+                  value: deviceTypeInfo.deviceType,
+                  label: deviceTypeInfo.deviceTypeName,
+                }))}
+                //disabled={isSelectAll}
+                label="Тип прибора учета"
+                placeholder="Выберите тип прибора учета"
+              />
+            </Stack>
+          </Grid.Col>
+          <Grid.Col span="auto">
+            <Stack>
+              <MeterSelect
+                disabled={isSelectAll || deviceType.length === 0}
+                defaultValue={
+                  isSelectAll
+                    ? ""
+                    : deviceTypesInfo
+                        .find(
+                          (deviceTypeInfo) =>
+                            deviceTypeInfo.deviceType === deviceType
+                        )
+                        ?.meterIds.find(
+                          (meter) => meter.meterId === activeSelectedMeterId
+                        )?.meterId ?? ""
+                }
+                meterIds={
+                  deviceTypesInfo.find(
+                    (deviceTypeInfo) => deviceTypeInfo.deviceType === deviceType
+                  )?.meterIds ?? []
+                }
+              />
             </Stack>
           </Grid.Col>
         </Grid>
@@ -129,7 +196,16 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                   <Group justify="space-between">
                     <Text fz={13}>Название прибора учета:</Text>
                     <Text c="dimmed" fz={13}>
-                      {activeMeterInfo?.title ?? activeMeterInfo?.serialNumber}
+                      {
+                        deviceTypesInfo
+                          .find(
+                            (deviceTypeInfo) =>
+                              deviceTypeInfo.deviceType === deviceType
+                          )
+                          ?.meterIds.find(
+                            (meter) => meter.meterId === activeSelectedMeterId
+                          )?.title
+                      }
                     </Text>
                   </Group>
                   <ReleSwitch />

@@ -5,6 +5,7 @@ import {
   getMeterInfo,
   getMeterInfoByMeterIds,
   getReadout,
+  getReadoutFilterToken,
   getReadoutIntegration,
 } from "@/entities/readout/api";
 import {
@@ -14,6 +15,7 @@ import {
   IWaterReadout,
 } from "@/entities/readout/types";
 import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
+import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutDetail } from "@/features/readout/readout-detail/readout-detail";
 import { MeterSelect } from "@/features/readout/readout-detail/ui";
 import { BarChart } from "@/features/readout/readout-detail/ui/bar-chart";
@@ -28,6 +30,7 @@ import { ReadoutRightSection } from "@/features/readout/readout-right-section/re
 import { ReadoutFilterList } from "@/features/readout/readout-right-section/ui/filter-list";
 import {
   ACTIVE_SELECTED_METER_ID,
+  DEVICE_TYPE,
   HeaderTitle,
   ICON_SIZE,
   IS_SELECTED_ALL,
@@ -79,46 +82,58 @@ export const ReadoutDetailPanel: TReactFC = () => {
     mutationFn: getReadoutIntegration,
   });
 
-  const selectedMeters = useQueryParam(SELECTED_METERS);
+  const {
+    setSelectedMeters,
+    setSelectedMeterIds,
+    selectedMeters,
+    selectedMeterIds,
+  } = useSelectedMetersStore((state) => state);
+
   const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
+  const token = useQueryParam("token");
   const period = useQueryParam("period") ?? "DAILY";
+  const param = useQueryParam("param") ?? "ALL";
 
   const [isSelectAll, setIsSelectAll] = useQueryState(
     IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
+  const { data: tokenData } = useQuery({
+    queryKey: ["token", token],
+    queryFn: () => getReadoutFilterToken({ meterIdsToken: token as string }),
+    enabled: !!token,
+  });
+
+  console.log("tokenData = ", tokenData?.data);
+
   /* TODO: activeSelectedMeterId надо заменять на selectedMeters  */
-  const { data: metersInfo } = useQuery({
-    queryKey: ["meter-info", activeSelectedMeterId],
-    queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
-    enabled: !!selectedMeters,
+  // const { data: metersInfo } = useQuery({
+  //   queryKey: ["meter-info", activeSelectedMeterId],
+  //   queryFn: () => getMeterInfoByMeterIds(selectedMeterIds),
+  //   enabled: !!selectedMeters,
+  // });
+
+  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
+    defaultValue: tokenData?.data[0].deviceType ?? "",
   });
 
   const getInfiniteReadout = ({ pageParam }: { pageParam: number }) => {
-    const meterIds = isSelectAll
-      ? metersInfo
-        ? metersInfo?.map((meter) => meter.id)
-        : [""]
-      : (activeSelectedMeterId as string).split(",");
-
     return getReadout({
-      meterIds,
+      token: isSelectAll
+        ? (tokenData?.data.find((item) => item.deviceType === deviceType)
+            ?.token as string)
+        : "",
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
       page: pageParam,
-      parameterValue: "ALL", //по дефолту бэкка осылай жибермеиз
+      parameterValue: param, //по дефолту бэкка осылай жибермеиз
       timeType: period,
-      deviceTypes: isSelectAll
-        ? metersInfo
-            ?.map((meter) => {
-              return meter.type;
-            })
-            .join(",") ?? ""
-        : metersInfo?.map((meter) => meter.type)[0] ?? "",
+      deviceType: deviceType,
+      meterId: isSelectAll ? null : activeSelectedMeterId,
     });
   };
 
@@ -141,7 +156,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
       return allPages.length * 1;
     },
     queryFn: getInfiniteReadout,
-    enabled: !!activeSelectedMeterId && metersInfo !== undefined,
+    enabled: !!tokenData?.data,
   });
 
   const infiniteReadoutData = readoutData?.pages.reduce<
@@ -177,7 +192,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
         dateTo: dateTo as string,
         timeType: period,
         meterIds: isSelectAll
-          ? (selectedMeters as string).split(",")
+          ? selectedMeterIds
           : (activeSelectedMeterId as string).split(","),
         meterType: "uspdMeter", //Надо убрать
         parameterValue: "ALL",
@@ -228,13 +243,16 @@ export const ReadoutDetailPanel: TReactFC = () => {
         overlayProps={{ radius: "sm", blur: 2 }}
       />
 
-      <ReadoutDetail
-        infiniteReadoutData={infiniteReadoutData}
-        fetchNextPage={fetchNextPage}
-        totalElements={totalElements}
-        isLoading={isLoading}
-        isFetchingNextPage={isFetchingNextPage}
-      />
+      {tokenData?.data && (
+        <ReadoutDetail
+          infiniteReadoutData={infiniteReadoutData}
+          fetchNextPage={fetchNextPage}
+          totalElements={totalElements}
+          isLoading={isLoading}
+          isFetchingNextPage={isFetchingNextPage}
+          deviceTypesInfo={tokenData?.data}
+        />
+      )}
     </Box>
   );
 };

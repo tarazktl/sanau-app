@@ -37,3 +37,13 @@ export type SelectOption<T> = {
   value: T;
   label: string;
 };
+
+export type IReadoutFilterToken = {
+  token: string;
+  meterIds: {
+    meterId: string;
+    title: string;
+  }[];
+  deviceType: string;
+  deviceTypeName: string;
+};
