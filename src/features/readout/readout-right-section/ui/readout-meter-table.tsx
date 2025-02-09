@@ -23,6 +23,7 @@ import { paramSelectData } from "@/entities/readout/lib";
 import { useColumns } from "../lib/use-columns.ui";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
+import { MeterDetailDrawer } from "@/entities/readout/ui/meter-detail-drawer";
 
 export const ReadoutMeterTable: TReactFC = () => {
   const { showContextMenu } = useContextMenu();
@@ -105,70 +106,92 @@ export const ReadoutMeterTable: TReactFC = () => {
     }
   }, [data?.data, allRecordsSelected, allMeterIds]);
 
+  const [openedMeterDetailDrawer, setOpenedMeterDetailDrawer] = useState(false);
+
+  const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
+
+  const openMeterDetailDrawer = () => {
+    setOpenedMeterDetailDrawer(true);
+  };
+
+  const closeMeterDetailDrawer = () => {
+    setOpenedMeterDetailDrawer(false);
+  };
+
   return (
-    <StyledDataTable
-      columns={columns}
-      records={data?.data || []}
-      borderRadius="xs"
-      style={{
-        height: "calc(100vh - 290px)",
-      }}
-      totalRecords={data?.elementsSize || 0}
-      withBorder
-      page={page}
-      setPage={setPage}
-      onPageChange={(p) => setPage(p)}
-      recordsPerPage={PAGE_SIZE}
-      paginationText={() =>
-        `Всего: ${data?.elementsSize} - Выбрано: ${selectedMeters?.length}`
-      }
-      fetching={isLoading}
-      highlightOnHover
-      storeColumnsKey={key}
-      selectedRecords={selectedMeters}
-      onSelectedRecordsChange={handleSelectedRecordsChange}
-      allRecordsSelectionCheckboxProps={{
-        indeterminate: allRecordsSelected && !!unselectedRecords.length,
-        checked: allRecordsSelected,
-        onChange: handleAllRecordsSelectionCheckboxChange,
-        title: allRecordsSelected
-          ? `Снять выделение (${unselectedRecords.length})`
-          : `Выбрать все (${unselectedRecords.length})`,
-      }}
-      onRowClick={({ record }) => {
-        // if (querySelectedRecords.length === 0) {
-        //   setQuerySelectedRecords(record.id);
-        // }
-        // const querySelectedRecordsIds = querySelectedRecords.split(",");
-        // push(
-        //   `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-        //     querySelectedRecordsIds[0]
-        //   }&selectedMeters=${querySelectedRecordsIds}`
-        // );
-      }}
-      onRowContextMenu={({ event }) =>
-        showContextMenu([
-          {
-            key: "reset-toggled-columns",
-            title: "Сбросить отображаемые колонки",
-            style: {
-              padding: "8px 12px",
-              borderBottom: "1px solid var(--mantine-color-pastelBlack-0)",
+    <>
+      <StyledDataTable
+        columns={columns}
+        records={data?.data || []}
+        borderRadius="xs"
+        style={{
+          height: "calc(100vh - 290px)",
+        }}
+        totalRecords={data?.elementsSize || 0}
+        withBorder
+        page={page}
+        setPage={setPage}
+        onPageChange={(p) => setPage(p)}
+        recordsPerPage={PAGE_SIZE}
+        paginationText={() =>
+          `Всего: ${data?.elementsSize} - Выбрано: ${selectedMeters?.length}`
+        }
+        fetching={isLoading}
+        highlightOnHover
+        storeColumnsKey={key}
+        selectedRecords={selectedMeters}
+        onSelectedRecordsChange={handleSelectedRecordsChange}
+        allRecordsSelectionCheckboxProps={{
+          indeterminate: allRecordsSelected && !!unselectedRecords.length,
+          checked: allRecordsSelected,
+          onChange: handleAllRecordsSelectionCheckboxChange,
+          title: allRecordsSelected
+            ? `Снять выделение (${unselectedRecords.length})`
+            : `Выбрать все (${unselectedRecords.length})`,
+        }}
+        onRowClick={({ record }) => {
+          // if (querySelectedRecords.length === 0) {
+          //   setQuerySelectedRecords(record.id);
+          // }
+          // const querySelectedRecordsIds = querySelectedRecords.split(",");
+          // push(
+          //   `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
+          //     querySelectedRecordsIds[0]
+          //   }&selectedMeters=${querySelectedRecordsIds}`
+          // );
+          setSelectedMeterId(record.id);
+          openMeterDetailDrawer();
+        }}
+        onRowContextMenu={({ event }) =>
+          showContextMenu([
+            {
+              key: "reset-toggled-columns",
+              title: "Сбросить отображаемые колонки",
+              style: {
+                padding: "8px 12px",
+                borderBottom: "1px solid var(--mantine-color-pastelBlack-0)",
+              },
+              icon: <IconColumnRemove size={16} />,
+              onClick: resetColumnsToggle,
             },
-            icon: <IconColumnRemove size={16} />,
-            onClick: resetColumnsToggle,
-          },
-          {
-            style: {
-              padding: "8px 12px",
+            {
+              style: {
+                padding: "8px 12px",
+              },
+              key: "reset-columns-order",
+              title: "Сбросить порядок колонок",
+              icon: <IconColumns3 size={16} />,
+              onClick: resetColumnsOrder,
             },
-            key: "reset-columns-order",
-            title: "Сбросить порядок колонок",
-            icon: <IconColumns3 size={16} />,
-            onClick: resetColumnsOrder,
-          },
-        ])(event)
-      }
-    />
+          ])(event)
+        }
+      />
+      <MeterDetailDrawer
+        key={selectedMeterId}
+        meterId={selectedMeterId || ""}
+        opened={openedMeterDetailDrawer}
+        onClose={closeMeterDetailDrawer}
+      />
+    </>
   );
 };

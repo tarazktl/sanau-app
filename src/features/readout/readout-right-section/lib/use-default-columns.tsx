@@ -54,19 +54,19 @@ export const useDefaultColumns = () => {
         draggable: true,
         toggleable: true,
         render: ({ serialNumber, title, id }) => {
-          if (querySelectedRecords.length === 0) {
-            return (
-              <Anchor
-                c="blue.9"
-                underline="always"
-                component={Link}
-                passHref
-                href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedMeters=${id}`}
-              >
-                <Text fz={13}>{serialNumber ?? title}</Text>
-              </Anchor>
-            );
-          }
+          // if (querySelectedRecords.length === 0) {
+          //   return (
+          //     <Anchor
+          //       c="blue.9"
+          //       underline="always"
+          //       component={Link}
+          //       passHref
+          //       href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedMeters=${id}`}
+          //     >
+          //       <Text fz={13}>{serialNumber ?? title}</Text>
+          //     </Anchor>
+          //   );
+          // }
           return <Text fz={13}>{serialNumber ?? title}</Text>;
         },
       },
