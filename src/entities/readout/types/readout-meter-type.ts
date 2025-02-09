@@ -8,7 +8,7 @@ export type IReadoutMeter = {
   commonType: null | string;
   createdAt: null | string;
   devEUI: null | string;
-  electricityBattery: number;
+  electricityBattery: number | null;
   email: null | string;
   flowSensorFailureOrAtcAlarm: null | boolean;
   fport: number;
@@ -47,6 +47,7 @@ export type IReadoutMeter = {
   waterIndication: null | string;
   waterPipeInstallationPositionReverseAlarm: null | string;
   waterPipeLeakageFaultAlarm: null | boolean;
+  relay: boolean | null;
 };
 
 export type DetailMeterInfo = {

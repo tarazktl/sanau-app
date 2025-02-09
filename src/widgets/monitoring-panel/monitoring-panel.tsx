@@ -5,6 +5,7 @@ import { postMonitoringToken } from "@/entities/monitoring/api/monitoring-api";
 import { paramSelectData } from "@/entities/readout/lib";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
+import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
 import {
@@ -38,6 +39,13 @@ export const MonitoringPanel: TReactFC = () => {
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
 
+  const {
+    setSelectedMeters,
+    setSelectedMeterIds,
+    selectedMeters,
+    selectedMeterIds,
+  } = useSelectedMetersStore((state) => state);
+
   const params = useSearchParams();
 
   const { mutate } = useMutation({
@@ -68,9 +76,7 @@ export const MonitoringPanel: TReactFC = () => {
 
   const selectedMeterIdFromStructure = params.get("selectedMeter");
 
-  const [querySelectedRecords] = useQueryState(SELECTED_METERS, {
-    defaultValue: "",
-  });
+ 
   const [dateFrom] = useQueryState("dateFrom", {
     defaultValue: previousMonthDate.toISOString(),
   });
@@ -96,7 +102,7 @@ export const MonitoringPanel: TReactFC = () => {
       type: period as "DAILY" | "HOURLY",
       from: dateFrom as string,
       to: dateTo as string,
-      meterIds: querySelectedRecords.split(","),
+      meterIds: selectedMeterIds,
       meterType: meterType as string,
     });
   };
@@ -105,14 +111,14 @@ export const MonitoringPanel: TReactFC = () => {
     <>
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
-          <HeaderTitle title="Считывание показаний" />
+          <HeaderTitle title="Мониторинг показаний" />
           <Group>
             <Button
               // component={Link}
               // passHref
               onClick={onGetToken}
               //href={`/monitoring/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&selectedMeters=${querySelectedRecords.split(",")}`}
-              disabled={!querySelectedRecords}
+              disabled={selectedMeterIds.length === 0}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
             >
               Показать

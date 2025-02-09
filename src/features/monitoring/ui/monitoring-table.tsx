@@ -37,6 +37,7 @@ export const MonitoringTable: TReactFC = () => {
       records={data || []}
       fetching={isLoading}
       columns={columns}
+      pinFirstColumn
       withBorder
       withColumnBorders
       highlightOnHover

@@ -76,6 +76,22 @@ export const useDefaultColumns = () => {
         draggable: true,
         toggleable: true,
       },
+      {
+        accessor: "relayStatus",
+        title: "Состояние реле",
+        draggable: true,
+        toggleable: true,
+        width: 150,
+        render: ({ relay }) => {
+          return (
+            <CustomBadge
+              label={relay ? "Включено" : "Отключено"}
+              color={relay ? "#CCF4B8" : "#FFE8E4"}
+              boxColor={relay ? "#58A337" : "#FF4243"}
+            />
+          );
+        },
+      },
       ...baseColumns,
     ] as DataTableColumn<IReadoutMeter>[];
   }, [querySelectedRecords]);

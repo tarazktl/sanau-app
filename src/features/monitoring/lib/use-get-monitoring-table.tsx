@@ -46,12 +46,12 @@ export const useGetMonitoringColumns = (
   // Базовые столбцы
   const baseColumns: DataTableColumn<MonitoringList>[] = [
     {
-      accessor: "name",
-      title: "Наименование ПУ",
-    },
-    {
       accessor: "serialNumber",
       title: "Серийный №",
+    },
+    {
+      accessor: "name",
+      title: "Наименование ПУ",
     },
   ];
 
