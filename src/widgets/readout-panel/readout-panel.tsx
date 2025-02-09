@@ -179,11 +179,6 @@ export const ReadoutPanel: TReactFC = () => {
           <HeaderTitle title="Считывание показаний" />
           <Group>
             <Button
-              // component={Link}
-              // passHref
-              // href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-              //   querySelectedRecords.split(",")[0]
-              // }&selectedMeters=${querySelectedRecords.split(",")}`}
               disabled={
                 !selectedMeterIds ||
                 isGetMeterIdsTokenPending ||
