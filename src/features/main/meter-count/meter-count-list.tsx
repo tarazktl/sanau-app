@@ -21,8 +21,6 @@ export const MeterCountList: TReactFC = () => {
     queryFn: getServiceStatus,
   });
 
-  const viewedServices = serviceData?.filter((item) => item.active === true);
-
   return (
     <>
       <Grid columns={12} gutter="md">
@@ -30,14 +28,19 @@ export const MeterCountList: TReactFC = () => {
           <Grid columns={4}>
             {meterData?.totalCount
               .filter((item) =>
-                viewedServices?.some(
-                  (service) => service.type === item.commonType
-                )
+                serviceData?.some((service) => service.type === item.commonType)
               )
               .map((item, index) => {
                 return (
                   <Grid.Col span={2} key={`${item.commonType}-${index}`}>
-                    <MeterCountCard {...item} />
+                    <MeterCountCard
+                      {...item}
+                      isActive={
+                        serviceData?.find(
+                          (service) => service.type === item.commonType
+                        )?.active ?? false
+                      }
+                    />
                   </Grid.Col>
                 );
               })}

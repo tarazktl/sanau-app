@@ -1,5 +1,6 @@
 "use client";
 
+import { getCurrentUser } from "@/entities/current-user/api/current-user-api";
 import {
   AUTH_TOKEN_COOKIE,
   DeprecatedImagePreview,
@@ -8,7 +9,8 @@ import {
 
 import { TReactFC } from "@/shared/types";
 import { Divider, Group, Menu, Stack, Text } from "@mantine/core";
-import { IconLogout } from "@tabler/icons-react";
+import { IconLogout, IconUser } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import { deleteCookie } from "cookies-next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,13 +20,10 @@ export const NavbarActions: TReactFC = () => {
 
   const pathname = usePathname();
 
-  // const { profile } = useGetProfileQuery(undefined, {
-  //   selectFromResult: ({ data, ...rest }) => ({
-  //     profile: data,
-  //     ...rest,
-  //   }),
-  //   //refetchOnMountOrArgChange: true,
-  // });
+  const { data: profile } = useQuery({
+    queryKey: ["current-user"],
+    queryFn: getCurrentUser,
+  });
 
   const onLogout = () => {
     deleteCookie(AUTH_TOKEN_COOKIE);
@@ -53,15 +52,22 @@ export const NavbarActions: TReactFC = () => {
             />
             <Stack gap={0}>
               <Text size="sm" fw={600}>
-                {" "}
+                {profile?.firstname}
               </Text>
               <Text size="sm" c="dimmed">
-                {" "}
+                {profile?.lastname}
               </Text>
             </Stack>
           </Group>
         </Menu.Target>
         <Menu.Dropdown>
+          <Menu.Item
+            component={Link}
+            href="/profile"
+            leftSection={<IconUser size={14} />}
+          >
+            Профиль
+          </Menu.Item>
           <Menu.Item onClick={onLogout} leftSection={<IconLogout size={14} />}>
             Выход
           </Menu.Item>

@@ -3,10 +3,12 @@ import { GasMeterIcon } from "@/shared/components/icons/GasMeterIcon";
 import { PowerMeterIcon } from "@/shared/components/icons/PowerMeterIcon";
 import { WarmMeterIcon } from "@/shared/components/icons/WarmMeterIcon";
 import { WaterMeterIcon } from "@/shared/components/icons/WaterMeterIcon";
-import { Group } from "@mantine/core";
+import { Group, ThemeIcon } from "@mantine/core";
 import { Divider } from "@mantine/core";
 import { Card, Text } from "@mantine/core";
 import { Stack } from "@mantine/core";
+import { IconCircleX } from "@tabler/icons-react";
+import { IconCircleCheck } from "@tabler/icons-react";
 import { JSX } from "react";
 
 type IPowerCardItemProps = {
@@ -15,6 +17,7 @@ type IPowerCardItemProps = {
   deleted: number;
   commonType: string;
   total: number;
+  isActive: boolean;
 };
 
 const name = {
@@ -37,6 +40,7 @@ export const MeterCountCard: TReactFC<IPowerCardItemProps> = ({
   deleted,
   commonType,
   total,
+  isActive,
 }) => {
   return (
     <Card
@@ -46,7 +50,15 @@ export const MeterCountCard: TReactFC<IPowerCardItemProps> = ({
     >
       <Stack align="center">
         {icon[commonType]}
-        <Text>{name[commonType]}</Text>
+        <Group gap="xs">
+          <Text>{name[commonType]}</Text>
+          {isActive ? (
+            <IconCircleCheck color="green" />
+          ) : (
+            <IconCircleCheck color="gray" />
+          )}
+        </Group>
+
         <Text fw={500}>{total}</Text>
       </Stack>
       <Divider mb={10} mt={10} />
