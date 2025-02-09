@@ -18,7 +18,6 @@ import {
 } from "@/shared/constants/url-query/report-query";
 import { DateFilter } from "@/entities/readout/ui";
 import { useQueryState } from "nuqs";
-import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-store";
 import { match } from "ts-pattern";
 import { useMemo } from "react";
 import { downloadReport, getReports } from "@/entities/report/api/report-api";
@@ -29,6 +28,8 @@ import {
   IReportType,
 } from "@/entities/report/types/report-type";
 import { ReportTable } from "./ui/report-table";
+import { RCStructureTree } from "@/entities/meter-structure/ui/rc-tree";
+import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-rc-store";
 
 export const Report: TReactFC = () => {
   const { meterType } = useParams();
@@ -59,7 +60,7 @@ export const Report: TReactFC = () => {
     defaultValue: currentDate.toISOString(),
   });
 
-  const { checkedNodeIds } = useTreeStore();
+  const { checkedKeys, setCheckedKeys } = useTreeStore();
 
   const report = useMemo(() => {
     if (!reportType) {
@@ -99,7 +100,7 @@ export const Report: TReactFC = () => {
       await mutate({
         from: dateFrom ?? "",
         to: dateTo ?? "",
-        meters: checkedNodeIds,
+        meters: checkedKeys.map((key) => key.toString()),
         type: report.type,
         meterType: report.meterType,
         timeType: report.timeType,
@@ -148,7 +149,7 @@ export const Report: TReactFC = () => {
         </Grid.Col>
         <Grid.Col span="content">
           <Button
-            disabled={checkedNodeIds.length === 0 || reportType === null}
+            disabled={checkedKeys.length === 0 || reportType === null}
             onClick={handleDownloadReport}
           >
             Сформировать
@@ -159,7 +160,10 @@ export const Report: TReactFC = () => {
         .with("GPRS", () => <ReportTable />)
         .otherwise(() => (
           <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 50px)"}>
-            <MeterStructureTree />
+            <RCStructureTree
+              isEditable={false}
+              checkable={reportType !== null}
+            />
           </ScrollAreaAutosize>
         ))}
     </Paper>

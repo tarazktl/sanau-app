@@ -79,6 +79,7 @@
         line-height: 16px;
         vertical-align: -0.125em;
         background-color: transparent;
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABhCAYAAABRe6o8AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAK0dJREFUeNrsfQl8VNX1/5l9ksm+ELJB2ANECGtYVEAQaZBSFdAW0dpaKbi0WhX9Va1/S/+K2k+1iCztT4sFW6lKkUV2RLZAQHaSQBJCMllJJtvsM2/…");
         background-repeat: no-repeat;
         background-attachment: scroll;
         border: 0 none;
@@ -90,6 +91,32 @@
         }
       }
     }
+    // span.rc-tree-checkbox {
+    //   display: inline-block;
+    //   width: 13px;
+    //   height: 13px;
+    //   border: 1px solid #ccc;
+    //   border-radius: 3px;
+    //   position: relative;
+    //   cursor: pointer;
+    // }
+
+    // span.rc-tree-checkbox.rc-tree-checkbox-checked {
+    //   background-color: #fff;
+    //   border-color: #007aff;
+    // }
+
+    // span.rc-tree-checkbox.rc-tree-checkbox-checked::after {
+    //   content: "";
+    //   position: absolute;
+    //   left: 4px;
+    //   top: 0px;
+    //   width: 4px;
+    //   height: 8px;
+    //   border: solid #333;
+    //   border-width: 0 2px 2px 0;
+    //   transform: rotate(45deg);
+    // }
     span {
       &.rc-tree-iconEle {
         display: none;

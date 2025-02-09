@@ -8,6 +8,8 @@ interface TreeState {
   treeData: IStructure[];
   setTreeData: (data: IStructure[]) => void;
   addChildren: (parentKey: string, children: IStructure[]) => void;
+  checkedKeys: Key[];
+  setCheckedKeys: (keys: Key[]) => void;
 }
 
 const updateTreeData = (
@@ -50,4 +52,6 @@ export const useTreeStore = create<TreeState>((set) => ({
     set((state) => ({
       treeData: updateTreeData(state.treeData, parentKey, children),
     })),
+  checkedKeys: [],
+  setCheckedKeys: (keys) => set({ checkedKeys: keys }),
 }));

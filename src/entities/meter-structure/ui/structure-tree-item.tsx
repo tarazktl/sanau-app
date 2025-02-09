@@ -80,7 +80,7 @@ export const StructureTreeItem: TReactFC<StructureTreeItemProps> = ({
         }}
       >
         <Group gap={5} justify="space-between" align="center">
-          {hasChild ? (
+          {/* {hasChild ? (
             <IconCaretRightFilled
               size={16}
               style={{
@@ -90,7 +90,7 @@ export const StructureTreeItem: TReactFC<StructureTreeItemProps> = ({
             />
           ) : (
             <IconPointFilled size={16} />
-          )}
+          )} */}
           <Tooltip label={node.label} position="top" withArrow>
             <Text maw={200} truncate>
               {node.label}

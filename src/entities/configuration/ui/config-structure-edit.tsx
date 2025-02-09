@@ -312,6 +312,13 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
     return convertToTreeNodes(treeData);
   }, [treeData, isEditable, handleAddGroup, handleEditGroup, activeKey]);
 
+  const [checkedKeys, setCheckedKeys] = useState<any>([]);
+
+  const onCheck = (checkedKeys: any, info: any) => {
+    console.log("onCheck", checkedKeys, info);
+    setCheckedKeys(checkedKeys);
+  };
+
   if (isLoading) {
     return (
       <Center h={"calc(100vh - 220px)"}>
@@ -337,13 +344,14 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
           expandedKeys={expandedKeys}
           onExpand={handleExpand}
           treeData={treeNodes}
-          selectable={false}
           onDrop={handleDrop}
           expandAction="click"
           virtual={true}
           itemHeight={35}
           switcherIcon={switcherIcon}
           checkable={false}
+          // onCheck={onCheck}
+          // checkedKeys={checkedKeys}
         />
       </ScrollAreaAutosize>
       {isEditable && (

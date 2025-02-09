@@ -15,11 +15,17 @@ import { useTreeStore } from "../lib/use-tree-rc-store";
 import { useRootStructureMeters } from "../lib/use-structure-api";
 import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
 import { useParams, useSearchParams } from "next/navigation";
-import { IconCaretRightFilled, IconPointFilled } from "@tabler/icons-react";
+import {
+  IconCaretDownFilled,
+  IconCaretRight,
+  IconCaretRightFilled,
+  IconPointFilled,
+} from "@tabler/icons-react";
 import { TMeterType, useCreateQueryParam } from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import { getStructureChildren } from "../api/structure-api";
 import { useQueryState } from "nuqs";
+import "../lib/mainStyle.scss";
 
 const useChildrenQuery = (
   meterStructureId: string,
@@ -76,7 +82,7 @@ const CustomTreeNode = ({
       }}
     >
       <Group gap={5} justify="space-between" align="center">
-        {hasChild ? (
+        {/* {hasChild ? (
           <IconCaretRightFilled
             size={16}
             style={{
@@ -85,7 +91,7 @@ const CustomTreeNode = ({
           />
         ) : (
           <IconPointFilled size={16} />
-        )}
+        )} */}
 
         <Tooltip label={node.title} position="top" withArrow>
           <Text maw={200} truncate>
@@ -119,9 +125,21 @@ const CustomTreeNode = ({
   );
 };
 
-export const RCStructureTree = ({ isEditable }: { isEditable: boolean }) => {
-  const { expandedKeys, setExpandedKeys, treeData, setTreeData } =
-    useTreeStore();
+export const RCStructureTree = ({
+  isEditable,
+  checkable = false,
+}: {
+  isEditable: boolean;
+  checkable?: boolean;
+}) => {
+  const {
+    expandedKeys,
+    setExpandedKeys,
+    checkedKeys,
+    setCheckedKeys,
+    treeData,
+    setTreeData,
+  } = useTreeStore();
   const { meterType } = useParams();
   const { setQueryParam } = useCreateQueryParam();
   const searchParams = useSearchParams();
@@ -225,6 +243,23 @@ export const RCStructureTree = ({ isEditable }: { isEditable: boolean }) => {
 
     setTreeData(data);
   };
+  const switcherIcon = (obj: any) => {
+    if (!obj.data.isGroup) {
+      return <IconPointFilled size={18} />;
+    }
+
+    if (
+      obj.data.isGroup &&
+      obj.data.children &&
+      obj.data.children.length === 0
+    ) {
+      return <IconCaretRight size={18} />;
+    }
+    if (obj.expanded) {
+      return <IconCaretDownFilled size={18} />;
+    }
+    return <IconCaretRightFilled size={18} />;
+  };
 
   const convertToTreeNodes = (
     data: IStructure[],
@@ -234,6 +269,7 @@ export const RCStructureTree = ({ isEditable }: { isEditable: boolean }) => {
 
     return data.map((item) => ({
       key: item.key,
+      isGroup: item.icon === "map",
       title: (
         <div style={{ paddingLeft: `${levelOffset}px` }}>
           <CustomTreeNode
@@ -267,6 +303,18 @@ export const RCStructureTree = ({ isEditable }: { isEditable: boolean }) => {
       draggable={isEditable} // Перетаскивание включено только при isEditable
       onDrop={handleDrop}
       expandAction="click"
+      virtual={true}
+      itemHeight={35}
+      switcherIcon={switcherIcon}
+      checkable={checkable}
+      checkedKeys={checkedKeys}
+      onCheck={(checked, info) => {
+        if (Array.isArray(checked)) {
+          setCheckedKeys(checked);
+        } else {
+          setCheckedKeys(checked.checked);
+        }
+      }}
     />
   );
 };
