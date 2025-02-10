@@ -98,6 +98,22 @@ function UploadAttachmentModalComponent({
       queryClient.invalidateQueries({
         queryKey: ["document-table", activeSelectedMeterId],
       });
+      showSuccessNotification({
+        updateId: "upload-document",
+        notificationProps: {
+          title: "Документ успешно загружен",
+          message: "Документ успешно загружен",
+        },
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "upload-document",
+        notificationProps: {
+          title: "Ошибка загрузки документа",
+          message: error.message ?? "Не удалось загрузить документ",
+        },
+      });
     },
   });
 
@@ -129,47 +145,29 @@ function UploadAttachmentModalComponent({
       },
     });
 
-    try {
-      const { name, dateTime, meterValue, file } = values;
+    const { name, dateTime, meterValue, file } = values;
 
-      const totalFLoatNumber = meterValue.replace(",", ".").replace(/\s/g, "");
+    const totalFLoatNumber = meterValue.replace(",", ".").replace(/\s/g, "");
 
-      let res = null;
+    let res = null;
 
-      if (attachmentType === "image") {
-        await uploadPhotoMutation({
-          file,
-          id: activeSelectedMeterId,
-          dateTime: dateTime?.toISOString() ?? null,
-          total: parseFloat(totalFLoatNumber) ?? null,
-        });
-      } else {
-        await uploadDocumentMutation({
-          file,
-          id: activeSelectedMeterId,
-          dateTime: dateTime?.toISOString() ?? null,
-          name: name,
-        });
-      }
-
-      showSuccessNotification({
-        updateId: "upload-photo",
-        notificationProps: {
-          title: "Фото загружено",
-          message: "Фото успешно загружено",
-        },
+    if (attachmentType === "image") {
+      await uploadPhotoMutation({
+        file,
+        id: activeSelectedMeterId,
+        dateTime: dateTime?.toISOString() ?? null,
+        total: parseFloat(totalFLoatNumber) ?? null,
       });
-
-      onClose();
-    } catch (error) {
-      showErrorNotification({
-        updateId: "upload-photo",
-        notificationProps: {
-          title: "Ошибка загрузки фото",
-          message: "Произошла ошибка при загрузке фото",
-        },
+    } else {
+      await uploadDocumentMutation({
+        file,
+        id: activeSelectedMeterId,
+        dateTime: dateTime?.toISOString() ?? null,
+        name: name,
       });
     }
+
+    onClose();
   });
 
   return (

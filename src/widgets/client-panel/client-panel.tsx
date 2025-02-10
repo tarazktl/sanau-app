@@ -1,6 +1,5 @@
 "use client";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
-import { EClientType } from "@/entities/client/types/client-types";
 import { Client } from "@/features/client/client.ui";
 import { HeaderTitle, ICON_SIZE, TReactFC } from "@/shared";
 import { Button, Group } from "@mantine/core";
@@ -18,7 +17,7 @@ export const ClientPanel: TReactFC = () => {
               component={Link}
               passHref
               href="/clients/create?type=yl"
-              leftSection={<IconPlus size={ICON_SIZE} />}
+              leftSection={<IconPlus size={18} />}
               size="sm"
             >
               Создать юр.лицо
@@ -27,7 +26,7 @@ export const ClientPanel: TReactFC = () => {
               component={Link}
               passHref
               href="/clients/create?type=fl"
-              leftSection={<IconPlus size={ICON_SIZE} />}
+              leftSection={<IconPlus size={18} />}
               size="sm"
             >
               Создать физ.лицо

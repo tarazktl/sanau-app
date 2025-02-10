@@ -8,7 +8,14 @@ import {
   showSuccessNotification,
   TReactFC,
 } from "@/shared";
-import { Button, Grid, Group, Paper, TextInput } from "@mantine/core";
+import {
+  Button,
+  Grid,
+  Group,
+  InputBase,
+  Paper,
+  TextInput,
+} from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 
 import { useRouter } from "next/navigation";
@@ -22,6 +29,10 @@ import {
   ICreateClientFl,
   ICreateClientYl,
 } from "@/entities/client/types/client-types";
+import { useForm } from "@mantine/form";
+import { IMaskInput } from "react-imask";
+import { ClientForm } from "@/features/client/client-form";
+import { convertToBackNumberType } from "@/shared/utils/convertPhoneNumber";
 
 export const ClientCreatePanel: TReactFC = () => {
   const searchParams = useSearchParams();
@@ -30,103 +41,76 @@ export const ClientCreatePanel: TReactFC = () => {
 
   const queryClient = useQueryClient();
   const { mutate: createClient_Yl } = useMutation({
-    mutationKey: ["create-client-YL"],
+    mutationKey: ["create-client"],
     mutationFn: createClientYl,
-    onSuccess: () => {
+    onSuccess: (data) => {
       showSuccessNotification({
-        updateId: "create-client-YL",
+        updateId: "create-client",
         notificationProps: {
-          title: "Клиент успешно Создан",
+          title: "Клиент успешно создан",
+          message: data.message ?? "Клиент успешно создан",
         },
       });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       router.push("/clients");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
-        updateId: "create-client-YL",
+        updateId: "create-client",
         notificationProps: {
-          title: "Ошибка при удалении клиента",
+          title: "Ошибка при создании клиента",
+          message: error.message ?? "Не удалось создать клиента",
         },
       });
     },
   });
 
   const { mutate: createClient_Fl } = useMutation({
-    mutationKey: ["create-client-FL"],
+    mutationKey: ["create-client"],
     mutationFn: createClientFl,
-    onSuccess: () => {
+    onSuccess: (data) => {
       showSuccessNotification({
-        updateId: "create-client-FL",
+        updateId: "create-client",
         notificationProps: {
           title: "Клиент успешно создан",
+          message: data.message ?? "Клиент успешно создан",
         },
       });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       router.push("/clients");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
-        updateId: "create-client-FL",
+        updateId: "create-client",
         notificationProps: {
           title: "Ошибка при создании клиента",
+          message: error.message ?? "Не удалось создать клиента",
         },
       });
     },
   });
 
-  const handleCreateClient = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
+  const handleSubmit = async (values: any) => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "create-client",
+        title: "Создание клиента",
+        message: "Пожалуйста, подождите...",
+      },
+    });
 
     if (clientType === "yl") {
-      const clientData: ICreateClientYl = {
-        email: formData.get("email") as string,
-        fathersname: formData.get("fathersname") as string,
-        firstname: formData.get("firstname") as string,
-        lastname: formData.get("lastname") as string,
-        organization: formData.get("organization") as string,
-        personalAccountNumber: formData.get("personalAccountNumber") as string,
-        phoneNumber: formData.get("phoneNumber") as string,
-        position: formData.get("position") as string,
-      };
-
-      showLoadingNotification({
-        notificationProps: {
-          id: "create-client-YL",
-          title: "Создание клиента Юр.лицо...",
-        },
+      await createClient_Yl({
+        ...values,
+        phoneNumber: convertToBackNumberType(values.phoneNumber),
       });
-
-      createClient_Yl(clientData);
-    } else if (clientType === "fl") {
-      const clientData: ICreateClientFl = {
-        lastname: formData.get("lastname") as string,
-        firstname: formData.get("firstname") as string,
-        personalAccountNumber: formData.get("personalAccountNumber") as string,
-        phoneNumber: formData.get("phoneNumber") as string,
-        email: formData.get("email") as string,
-      };
-
-      showLoadingNotification({
-        notificationProps: {
-          id: "create-client-FL",
-          title: "Создание клиента Физ.лицо...",
-        },
-      });
-
-      createClient_Fl(clientData);
     } else {
-      showErrorNotification({
-        notificationProps: {
-          title: "Ошибка",
-          message: "Неизвестный тип клиента",
-        },
+      await createClient_Fl({
+        ...values,
+        phoneNumber: convertToBackNumberType(values.phoneNumber),
       });
     }
   };
-
   return (
     <>
       <AdminLayoutHeaderPortal>
@@ -140,7 +124,7 @@ export const ClientCreatePanel: TReactFC = () => {
           />
           <Button
             type="submit"
-            form="client-create-form"
+            form="client-form"
             leftSection={<IconPlus size={ICON_SIZE} />}
           >
             Создать
@@ -148,87 +132,10 @@ export const ClientCreatePanel: TReactFC = () => {
         </Group>
       </AdminLayoutHeaderPortal>
 
-      <Paper
-        p="md"
-        component="form"
-        id="client-create-form"
-        style={{ height: "calc(100vh - 105px)" }}
-        onSubmit={handleCreateClient}
-      >
-        <Grid columns={12}>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="lastname"
-              required
-              label="Фамилия"
-              placeholder="Введите фамилию"
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="firstname"
-              required
-              label="Имя"
-              placeholder="Введите имя"
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="fathersname"
-              label="Отчество"
-              placeholder="Введите отчество"
-            />
-          </Grid.Col>
-
-          {clientType === "yl" && (
-            <>
-              <Grid.Col span={{ md: 6, sm: 12 }}>
-                <TextInput
-                  name="organization"
-                  required
-                  label="Наименование организации"
-                  placeholder="Введите наименование организации"
-                />
-              </Grid.Col>
-              <Grid.Col span={{ md: 6, sm: 12 }}>
-                <TextInput
-                  name="position"
-                  label="Должность"
-                  placeholder="Введите должность"
-                />
-              </Grid.Col>
-            </>
-          )}
-        </Grid>
-
-        <Grid>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="personalAccountNumber"
-              required
-              label="Номер лицевого счета"
-              placeholder="Введите номер лицевого счета"
-            />
-          </Grid.Col>
-        </Grid>
-        <Grid>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="phoneNumber"
-              required
-              label="Номер телефона"
-              placeholder="Введите номер телефона"
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="email"
-              label="Электронная почта"
-              placeholder="Введите электронную почту"
-            />
-          </Grid.Col>
-        </Grid>
-      </Paper>
+      <ClientForm
+        clientType={clientType as "yl" | "fl"}
+        onSubmit={handleSubmit}
+      />
     </>
   );
 };

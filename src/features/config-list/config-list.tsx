@@ -53,7 +53,7 @@ export const ConfigList: TReactFC = () => {
         updateId: "add-meters",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось добавить счетчики",
         },
       });
     },

@@ -6,10 +6,11 @@ import {
   updateClientYl,
 } from "@/entities/client/api/client-api";
 import {
-  EClientType,
+  ClientType,
   ICreateClientFl,
   ICreateClientYl,
 } from "@/entities/client/types/client-types";
+import { ClientForm } from "@/features/client/client-form";
 import {
   HeaderTitle,
   ICON_SIZE,
@@ -18,7 +19,8 @@ import {
   showSuccessNotification,
   TReactFC,
 } from "@/shared";
-import { Button, Grid, Group, Paper, TextInput } from "@mantine/core";
+import { convertToBackNumberType } from "@/shared/utils/convertPhoneNumber";
+import { Button, Grid, Group, Paper, Skeleton, TextInput } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "next/navigation";
@@ -35,118 +37,88 @@ export const ClientEditPanel: TReactFC = () => {
     queryFn: () => getClientById(clientId as string),
   });
 
+  console.log(clientData);
+
   const roleName =
-    rawRoleName === "ФЛ"
-      ? EClientType.FL
-      : rawRoleName === "ЮЛ(админ)"
-      ? EClientType.YL
-      : null;
+    rawRoleName === "ФЛ" ? "fl" : rawRoleName === "ЮЛ(админ)" ? "yl" : null;
 
   const queryClient = useQueryClient();
 
   const { mutate: updateClient_Yl } = useMutation({
-    mutationKey: ["edit-client-YL"],
+    mutationKey: ["edit-client"],
     mutationFn: updateClientYl,
-    onSuccess: () => {
+    onSuccess: (data) => {
       showSuccessNotification({
-        updateId: "edit-client-YL",
+        updateId: "edit-client",
         notificationProps: {
           title: "Клиент успешно обновлен",
+          message: data.message ?? "Клиент успешно обновлен",
         },
       });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
+      queryClient.invalidateQueries({ queryKey: ["get-client-id", clientId] });
       router.push("/clients");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
-        updateId: "edit-client-YL",
+        updateId: "edit-client",
         notificationProps: {
           title: "Ошибка при обновлении клиента",
+          message: error.message ?? "Не удалось обновить клиента",
         },
       });
     },
   });
 
   const { mutate: updateClient_Fl } = useMutation({
-    mutationKey: ["edit-client-FL"],
+    mutationKey: ["edit-client"],
     mutationFn: updateClientFl,
-    onSuccess: () => {
+    onSuccess: (data) => {
       showSuccessNotification({
-        updateId: "edit-client-FL",
+        updateId: "edit-client",
         notificationProps: {
           title: "Клиент успешно обновлен",
+          message: data.message ?? "Клиент успешно обновлен",
         },
       });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
+      queryClient.invalidateQueries({ queryKey: ["get-client-id", clientId] });
       router.push("/clients");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
-        updateId: "edit-client-FL",
+        updateId: "edit-client",
         notificationProps: {
           title: "Ошибка при обновлении клиента",
+          message: error.message ?? "Не удалось обновить клиента",
         },
       });
     },
   });
 
-  const handleEditClient = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
+  const handleEditClient = async (values: any) => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "edit-client",
+        title: "Редактирование клиента",
+        message: "Пожалуйста, подождите...",
+      },
+    });
 
     if (roleName === "yl") {
-      const clientData: ICreateClientYl = {
-        id: clientId as string,
-        email: formData.get("email") as string,
-        fathersname: formData.get("fathersname") as string,
-        firstname: formData.get("firstname") as string,
-        lastname: formData.get("lastname") as string,
-        organization: formData.get("organization") as string,
-        personalAccountNumber: formData.get("personalAccountNumber") as string,
-        phoneNumber: formData.get("phoneNumber") as string,
-        position: formData.get("position") as string,
-      };
-
-      showLoadingNotification({
-        notificationProps: {
-          id: "edit-client-YL",
-          title: "Обновление клиента Юр.лицо...",
-        },
+      await updateClient_Yl({
+        ...values,
+        id: clientId,
+        phoneNumber: convertToBackNumberType(values.phoneNumber),
       });
-
-      updateClient_Yl(clientData);
-    } else if (roleName === "fl") {
-      const clientData: ICreateClientFl = {
-        id: clientId as string,
-        lastname: formData.get("lastname") as string,
-        firstname: formData.get("firstname") as string,
-        personalAccountNumber: formData.get("personalAccountNumber") as string,
-        phoneNumber: formData.get("phoneNumber") as string,
-        email: formData.get("email") as string,
-      };
-
-      showLoadingNotification({
-        notificationProps: {
-          id: "edit-client-FL",
-          title: "Обновление клиента Физ.лицо...",
-        },
-      });
-
-      updateClient_Fl(clientData);
     } else {
-      showErrorNotification({
-        notificationProps: {
-          title: "Ошибка",
-          message: "Неизвестный тип клиента",
-        },
+      await updateClient_Fl({
+        ...values,
+        id: clientId,
+        phoneNumber: convertToBackNumberType(values.phoneNumber),
       });
     }
   };
-
-  if (!clientData) {
-    return <div>Клиент не найден</div>;
-  }
 
   return (
     <>
@@ -161,102 +133,23 @@ export const ClientEditPanel: TReactFC = () => {
           />
           <Button
             type="submit"
-            form="client-edit-form"
+            form="client-form"
             leftSection={<IconPlus size={ICON_SIZE} />}
           >
-            Изменить
+            Сохранить
           </Button>
         </Group>
       </AdminLayoutHeaderPortal>
-      <Paper
-        p="md"
-        component="form"
-        id="client-edit-form"
-        style={{ height: "calc(100vh - 105px)" }}
-        onSubmit={handleEditClient}
-      >
-        <Grid columns={12}>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="lastname"
-              required
-              label="Фамилия"
-              placeholder="Введите фамилию"
-              defaultValue={clientData.lastname}
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="firstname"
-              required
-              label="Имя"
-              placeholder="Введите имя"
-              defaultValue={clientData.firstname}
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="fathersname"
-              label="Отчество"
-              placeholder="Введите отчество"
-              defaultValue={clientData.fathersname}
-            />
-          </Grid.Col>
 
-          {roleName === "yl" && (
-            <>
-              <Grid.Col span={{ md: 6, sm: 12 }}>
-                <TextInput
-                  name="organization"
-                  required
-                  label="Наименование организации"
-                  placeholder="Введите наименование организации"
-                  defaultValue={clientData.organization}
-                />
-              </Grid.Col>
-              <Grid.Col span={{ md: 6, sm: 12 }}>
-                <TextInput
-                  name="position"
-                  label="Должность"
-                  placeholder="Введите должность"
-                  defaultValue={clientData.position}
-                />
-              </Grid.Col>
-            </>
-          )}
-        </Grid>
-
-        <Grid>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="personalAccountNumber"
-              required
-              label="Номер лицевого счета"
-              placeholder="Введите номер лицевого счета"
-              defaultValue={clientData.personalAccountNumber}
-            />
-          </Grid.Col>
-        </Grid>
-        <Grid>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="phoneNumber"
-              required
-              label="Номер телефона"
-              placeholder="Введите номер телефона"
-              defaultValue={clientData.phoneNumber}
-            />
-          </Grid.Col>
-          <Grid.Col span={{ md: 4, sm: 12 }}>
-            <TextInput
-              name="email"
-              label="Электронная почта"
-              placeholder="Введите электронную почту"
-              defaultValue={clientData.email}
-            />
-          </Grid.Col>
-        </Grid>
-      </Paper>
+      {isLoading ? (
+        <Skeleton height={500} />
+      ) : (
+        <ClientForm
+          clientType={roleName as "yl" | "fl"}
+          onSubmit={handleEditClient}
+          client={clientData}
+        />
+      )}
     </>
   );
 };

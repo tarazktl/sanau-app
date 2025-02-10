@@ -87,6 +87,15 @@ export const Report: TReactFC = () => {
         },
       });
     },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "download-report",
+        notificationProps: {
+          title: "Ошибка при формировании отчета",
+          message: error.message ?? "Не удалось сформировать отчет",
+        },
+      });
+    },
   });
 
   const handleDownloadReport = async () => {
@@ -96,25 +105,17 @@ export const Report: TReactFC = () => {
         title: "Сформирование отчета",
       },
     });
-    try {
-      await mutate({
-        from: dateFrom ?? "",
-        to: dateTo ?? "",
-        meters: checkedKeys.map((key) => key.toString()),
-        type: report.type,
-        meterType: report.meterType,
-        timeType: report.timeType,
-        parameter: report.parameter,
-        recordId: report.value,
-      });
-    } catch (error) {
-      showErrorNotification({
-        updateId: "download-report",
-        notificationProps: {
-          title: "Ошибка при формировании отчета",
-        },
-      });
-    }
+
+    await mutate({
+      from: dateFrom ?? "",
+      to: dateTo ?? "",
+      meters: checkedKeys.map((key) => key.toString()),
+      type: report.type,
+      meterType: report.meterType,
+      timeType: report.timeType,
+      parameter: report.parameter,
+      recordId: report.value,
+    });
   };
 
   return (

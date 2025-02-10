@@ -76,7 +76,7 @@ function EditConfigStructureModalComponent({
         updateId: "add-meter-group",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось добавить группу",
         },
       });
     },
@@ -109,7 +109,7 @@ function EditConfigStructureModalComponent({
         updateId: "add-meter-group",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось обновить группу",
         },
       });
     },

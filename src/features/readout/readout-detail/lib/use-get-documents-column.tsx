@@ -25,8 +25,24 @@ export const useGetDocumentsColumns = () => {
     mutationKey: ["document-table", activeSelectedMeterId],
     mutationFn: deleteAttachment,
     onSuccess: () => {
+      showSuccessNotification({
+        updateId: "delete-photo",
+        notificationProps: {
+          title: "Документ удален",
+          message: "Документ успешно удален",
+        },
+      });
       queryClient.invalidateQueries({
         queryKey: ["document-table", activeSelectedMeterId],
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "delete-photo",
+        notificationProps: {
+          title: "Ошибка удаления документа",
+          message: error.message ?? "Не удалось удалить документ",
+        },
       });
     },
   });
@@ -40,26 +56,9 @@ export const useGetDocumentsColumns = () => {
       },
     });
 
-    try {
-      await mutate({
-        id: documentId,
-      });
-      showSuccessNotification({
-        updateId: "delete-photo",
-        notificationProps: {
-          title: "Документ удален",
-          message: "Документ успешно удален",
-        },
-      });
-    } catch (error) {
-      showErrorNotification({
-        updateId: "delete-photo",
-        notificationProps: {
-          title: "Ошибка удаления документа",
-          message: "Произошла ошибка при удалении документа",
-        },
-      });
-    }
+    await mutate({
+      id: documentId,
+    });
   };
 
   const onConfirmDelete = (structureId: string) => {

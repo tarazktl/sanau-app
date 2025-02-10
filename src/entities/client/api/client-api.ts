@@ -1,6 +1,6 @@
 import { baseApi } from "@/shared";
 import {
-  IClientById,
+  Client,
   ICreateClientFl,
   ICreateClientYl,
   IPaginatedClient,
@@ -45,84 +45,40 @@ export const deleteСlientById = async (id: string): Promise<void> => {
 
 export const createClientYl = async (
   clientData: ICreateClientYl
-): Promise<ICreateClientYl> => {
+): Promise<{ message: string }> => {
   return baseApi("user-management/register/ul", {
     method: "POST",
-    body: JSON.stringify({
-      email: clientData.email,
-      fathersname: clientData.fathersname,
-      firstname: clientData.firstname,
-      lastname: clientData.lastname,
-      organization: clientData.organization,
-      personalAccountNumber: clientData.personalAccountNumber,
-      phoneNumber: clientData.phoneNumber,
-      position: clientData.position,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body: clientData,
   });
 };
 
 export const updateClientYl = async (
   clientData: ICreateClientYl
-): Promise<ICreateClientYl> => {
+): Promise<{ message: string }> => {
   return baseApi("/user-management/edit/ul", {
     method: "PUT",
-    body: JSON.stringify({
-      id: clientData.id,
-      email: clientData.email,
-      fathersname: clientData.fathersname,
-      firstname: clientData.firstname,
-      lastname: clientData.lastname,
-      organization: clientData.organization,
-      personalAccountNumber: clientData.personalAccountNumber,
-      phoneNumber: clientData.phoneNumber,
-      position: clientData.position,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body: clientData,
   });
 };
 
 export const createClientFl = async (
   clientData: ICreateClientFl
-): Promise<ICreateClientFl> => {
+): Promise<{ message: string }> => {
   return baseApi("user-management/register/fl", {
     method: "POST",
-    body: JSON.stringify({
-      lastname: clientData.lastname,
-      firstname: clientData.firstname,
-      personalAccountNumber: clientData.personalAccountNumber,
-      phoneNumber: clientData.phoneNumber,
-      email: clientData.email,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body: clientData,
   });
 };
 
 export const updateClientFl = async (
   clientData: ICreateClientFl
-): Promise<ICreateClientFl> => {
+): Promise<{ message: string }> => {
   return baseApi("/user-management/edit/fl", {
     method: "PUT",
-    body: JSON.stringify({
-      id: clientData.id,
-      lastname: clientData.lastname,
-      firstname: clientData.firstname,
-      personalAccountNumber: clientData.personalAccountNumber,
-      phoneNumber: clientData.phoneNumber,
-      email: clientData.email,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    body: clientData,
   });
 };
 
-export const getClientById = async (clientId: string): Promise<IClientById> => {
+export const getClientById = async (clientId: string): Promise<Client> => {
   return baseApi(`user-management/ul/personal/area/${clientId}`);
 };

@@ -5,6 +5,7 @@ import {
   oFetch,
   PAGE_SIZE,
   TElectricDeviceType,
+  TMeterType,
 } from "@/shared";
 import { DetailMeterInfo, IReadoutMeter } from "../types/readout-meter-type";
 import { TMeterStatus } from "@/entities/meter-structure/types/structureType";
@@ -115,7 +116,7 @@ export const getReadout = async ({
   dateTo,
   token,
   deviceType,
-  meterId
+  meterId,
 }: {
   meterType: TElectricDeviceType | string;
   page: number;
@@ -149,23 +150,24 @@ export const getReadout = async ({
 };
 
 export const getReadoutIntegration = async (credentials: {
-  page: number;
   dateFrom: string;
   dateTo: string;
   timeType: string;
   meterIds: string[];
-  meterType: TElectricDeviceType | string;
+  meterType: TMeterType | string;
   parameterValue: string;
-}): Promise<
-  BaseQueryResponse<
-    IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
-  >
-> => {
-  return baseApi("read-data/get-integration", {
+}): Promise<{ token: string }> => {
+  return baseApi("readout/integration", {
     method: "POST",
+    params: {
+      meterType: credentials.meterType,
+    },
     body: {
-      ...credentials,
-      size: PAGE_SIZE,
+      meterIds: credentials.meterIds,
+      dateFrom: credentials.dateFrom,
+      dateTo: credentials.dateTo,
+      timeType: credentials.timeType,
+      parameterValue: credentials.parameterValue,
     },
   });
 };

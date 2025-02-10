@@ -55,7 +55,7 @@ export const MonitoringPanel: TReactFC = () => {
         updateId: "getMonitoringToken",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось получить токен",
         },
       });
     },

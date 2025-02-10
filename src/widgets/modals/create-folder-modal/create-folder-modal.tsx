@@ -114,7 +114,7 @@ function CreateFolderModalComponent({
         updateId: "create-folder",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось создать папку",
         },
       });
     },
@@ -149,7 +149,7 @@ function CreateFolderModalComponent({
         updateId: "update-folder",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось обновить папку",
         },
       });
     },

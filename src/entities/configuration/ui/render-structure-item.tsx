@@ -47,7 +47,7 @@ const RenderStructureItem = ({
         updateId: "deleteStructure",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось удалить структуру",
         },
       });
     },

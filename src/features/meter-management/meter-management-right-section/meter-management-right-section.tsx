@@ -61,7 +61,7 @@ export const MeterManagementRightSection: TReactFC = () => {
         updateId: "create-meter",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось создать шаблон счетчика",
         },
       });
     },

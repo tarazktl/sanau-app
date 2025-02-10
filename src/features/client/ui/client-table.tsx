@@ -57,7 +57,6 @@ export const ClientTable: TReactFC = () => {
     <>
       <Grid mb="xs">
         <Grid.Col span="auto">
-          {" "}
           <TableSearchInput query={query} onQueryChange={setQuery} />
         </Grid.Col>
       </Grid>
@@ -65,9 +64,6 @@ export const ClientTable: TReactFC = () => {
         columns={columns}
         records={client?.data || []}
         borderRadius="xs"
-        style={{
-          height: "calc(100vh - 200px)",
-        }}
         withBorder
         fetching={isLoading}
         highlightOnHover
@@ -77,9 +73,6 @@ export const ClientTable: TReactFC = () => {
         onPageChange={(p) => setPage(p)}
         recordsPerPage={PAGE_SIZE}
         totalRecords={totalRecords}
-        paginationText={() =>
-          `Всего страниц: ${client?.totalPage} - Текущая страница: ${page}`
-        }
       />
     </>
   );

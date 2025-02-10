@@ -9,7 +9,7 @@ export default async function middleware(request: NextRequest) {
   const authTokenCookie = await request.cookies.get(AUTH_TOKEN_COOKIE);
 
   if (isAuthPage && authTokenCookie?.value) {
-    return NextResponse.redirect(new URL("/main", request.nextUrl.origin));
+    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
   }
 
   if (!isAuthPage && !authTokenCookie?.value) {

@@ -30,11 +30,12 @@ export const useGetAccessTemplateColumns = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["access-templates"] });
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
         updateId: "delete-access-template",
         notificationProps: {
           title: "Ошибка при удалении шаблона",
+          message: error.message ?? "Не удалось удалить шаблон",
         },
       });
     },

@@ -59,11 +59,12 @@ export const EditAccessTemplateForm: TReactFC<IEditAccessTemplateFormProps> = ({
       });
       push("/access-template");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
         updateId: "access-template-form",
         notificationProps: {
           title: "Ошибка при создании шаблона",
+          message: error.message ?? "Не удалось создать шаблон",
         },
       });
     },
@@ -80,11 +81,12 @@ export const EditAccessTemplateForm: TReactFC<IEditAccessTemplateFormProps> = ({
       });
       push("/access-template");
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
         updateId: "access-template-form",
         notificationProps: {
           title: "Ошибка при сохранении шаблона",
+          message: error.message ?? "Не удалось сохранить шаблон",
         },
       });
     },

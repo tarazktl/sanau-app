@@ -92,7 +92,7 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
         updateId: "reorderMeter",
         notificationProps: {
           title: "Ошибка",
-          message: e.message,
+          message: e.message ?? "Не удалось изменить структуру",
         },
       });
     },

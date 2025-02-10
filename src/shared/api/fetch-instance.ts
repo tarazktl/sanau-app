@@ -136,4 +136,9 @@ export const baseApi = ofetch.create({
   headers: {
     Authorization: `Bearer ${getCookie(AUTH_TOKEN_COOKIE)}`,
   },
+  async onResponseError({ response, error }) {
+    throw {
+      message: response._data.message ?? "Неизвестная ошибка",
+    };
+  },
 });

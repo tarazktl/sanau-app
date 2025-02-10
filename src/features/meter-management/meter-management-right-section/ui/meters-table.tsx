@@ -114,11 +114,12 @@ export const MetersTable: TReactFC = () => {
         ],
       });
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
         updateId: "toggle-meter",
         notificationProps: {
           title: "Ошибка при изменении состояния счетчика",
+          message: error.message ?? "Не удалось изменить состояние счетчика",
         },
       });
     },

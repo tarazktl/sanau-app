@@ -24,8 +24,24 @@ export const useGetImagesColumns = () => {
     mutationKey: ["image-table", activeSelectedMeterId],
     mutationFn: deleteAttachment,
     onSuccess: () => {
+      showSuccessNotification({
+        updateId: "delete-photo",
+        notificationProps: {
+          title: "Фото удалено",
+          message: "Фото успешно удалено",
+        },
+      });
       queryClient.invalidateQueries({
         queryKey: ["image-table", activeSelectedMeterId],
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "delete-photo",
+        notificationProps: {
+          title: "Ошибка удаления фото",
+          message: error.message ?? "Не удалось удалить фото",
+        },
       });
     },
   });
@@ -39,27 +55,9 @@ export const useGetImagesColumns = () => {
       },
     });
 
-    try {
-      await mutate({
-        id: imageListId,
-      });
-
-      showSuccessNotification({
-        updateId: "delete-photo",
-        notificationProps: {
-          title: "Фото удалено",
-          message: "Фото успешно удалено",
-        },
-      });
-    } catch (error) {
-      showErrorNotification({
-        updateId: "delete-photo",
-        notificationProps: {
-          title: "Ошибка удаления фото",
-          message: "Произошла ошибка при удалении фото",
-        },
-      });
-    }
+    await mutate({
+      id: imageListId,
+    });
   };
 
   const onConfirmDelete = (structureId: string) => {

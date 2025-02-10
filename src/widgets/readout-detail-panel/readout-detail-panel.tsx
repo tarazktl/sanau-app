@@ -80,6 +80,34 @@ export const ReadoutDetailPanel: TReactFC = () => {
   const { mutateAsync, isPending, isError, isSuccess } = useMutation({
     mutationKey: ["readout-integration"],
     mutationFn: getReadoutIntegration,
+    onSuccess: ({ token }) => {
+      showSuccessNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Считывание показаний",
+          message: "Показания успешно считаны",
+        },
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          "readout-data",
+          activeSelectedMeterId,
+          dateFrom,
+          dateTo,
+          period,
+          isSelectAll,
+        ],
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Ошибка считывания показаний",
+          message: error.message ?? "Не удалось считать показания",
+        },
+      });
+    },
   });
 
   const {
@@ -179,44 +207,16 @@ export const ReadoutDetailPanel: TReactFC = () => {
         message: "Пожалуйста, подождите...",
       },
     });
-
-    {
-      /* TODO: Переделать на более универсальный вариант */
-      /* TODO: meterType надо переделывать */
-    }
-
-    try {
-      await mutateAsync({
-        page: 0,
-        dateFrom: dateFrom as string,
-        dateTo: dateTo as string,
-        timeType: period,
-        meterIds: isSelectAll
-          ? selectedMeterIds
-          : (activeSelectedMeterId as string).split(","),
-        meterType: "uspdMeter", //Надо убрать
-        parameterValue: "ALL",
-      });
-      showSuccessNotification({
-        updateId: "readout-integration",
-        notificationProps: {
-          title: "Считывание показаний",
-          message: "Показания успешно считаны",
-        },
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["readout-data", activeSelectedMeterId, dateFrom, dateTo],
-      });
-    } catch (error) {
-      showErrorNotification({
-        updateId: "readout-integration",
-        notificationProps: {
-          title: "Ошибка считывания показаний",
-          message: "Произошла ошибка при считывании показаний",
-        },
-      });
-    }
+    await mutateAsync({
+      dateFrom: dateFrom as string,
+      dateTo: dateTo as string,
+      timeType: period,
+      meterIds: isSelectAll
+        ? selectedMeterIds
+        : (activeSelectedMeterId as string).split(","),
+      meterType: meterType as TMeterType,
+      parameterValue: param,
+    });
   };
 
   return (

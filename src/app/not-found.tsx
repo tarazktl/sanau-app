@@ -22,7 +22,7 @@ export default function NotFound() {
         variant="light"
         leftSection={<IconReload size={18} />}
         component={Link}
-        href="/main"
+        href="/"
         passHref
       >
         Вернуться на главную

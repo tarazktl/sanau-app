@@ -50,9 +50,22 @@ export const SignInForm: TReactFC = () => {
 
       showSuccessNotification({
         updateId: "login",
+        notificationProps: {
+          title: "Успешно",
+          message: "Вы успешно вошли в систему",
+        },
       });
 
-      push("/main");
+      push("/");
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "login",
+        notificationProps: {
+          title: "Ошибка при входе в систему",
+          message: error.message ?? "Не удалось войти",
+        },
+      });
     },
   });
 
@@ -68,24 +81,15 @@ export const SignInForm: TReactFC = () => {
     showLoadingNotification({
       notificationProps: {
         id: "login",
+        title: "Вход в систему",
+        message: "Вход в систему",
       },
     });
 
-    try {
-      await mutate({
-        login,
-        password,
-      });
-
-      // localStorage.setItem("token", accessToken);
-    } catch (errorResponse: any) {
-      showErrorNotification({
-        updateId: "login",
-        notificationProps: {
-          message: errorResponse.message,
-        },
-      });
-    }
+    await mutate({
+      login,
+      password,
+    });
   };
 
   const icon = (

@@ -2,6 +2,8 @@ import { DataTableColumn } from "mantine-datatable";
 import { Menu, Text } from "@mantine/core";
 import { IClient } from "@/entities/client/types/client-types";
 import {
+  convertNumberToCurrency,
+  CustomBadge,
   formatDateWithTime,
   OptionsMenuButton,
   showErrorNotification,
@@ -13,6 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteСlientById } from "@/entities/client/api/client-api";
 import { openConfirmModal } from "@mantine/modals";
 import Link from "next/link";
+import { convertToMyPhoneNumberType } from "@/shared/utils/convertPhoneNumber";
 export const useDefaultColumns = () => {
   const queryClient = useQueryClient();
   const { mutate: deleteСlient } = useMutation({
@@ -27,11 +30,12 @@ export const useDefaultColumns = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },
-    onError: () => {
+    onError: (error) => {
       showErrorNotification({
         updateId: "delete-client",
         notificationProps: {
           title: "Ошибка при удалении клиента",
+          message: error.message ?? "Не удалось удалить клиента",
         },
       });
     },
@@ -62,40 +66,55 @@ export const useDefaultColumns = () => {
       accessor: "createdAt",
       title: "Дата рег-ции",
       render: ({ createdAt }) => (
-        <Text>{formatDateWithTime(createdAt, { showTime: true }) ?? "-"}</Text>
+        <Text size="xs">
+          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
+        </Text>
       ),
     },
     {
       accessor: "roleName",
       title: "Тип",
-      render: ({ roleName }) => <Text>{roleName ?? "-"}</Text>,
+      render: ({ roleName }) => <Text size="xs">{roleName ?? "-"}</Text>,
     },
     {
       accessor: "fullName",
       title: "ФИО",
-      render: ({ fullName }) => <Text>{fullName ?? "-"}</Text>,
+      render: ({ fullName }) => <Text size="xs">{fullName ?? "-"}</Text>,
     },
     {
       accessor: "personalAccountNumber",
       title: "Номер лиц.счета",
       render: ({ personalAccountNumber }) => (
-        <Text>{personalAccountNumber ?? "-"}</Text>
+        <Text size="xs">{personalAccountNumber ?? "-"}</Text>
       ),
     },
     {
       accessor: "phoneNumber",
       title: "Телефон",
-      render: ({ phoneNumber }) => <Text>{phoneNumber ?? "-"}</Text>,
+      render: ({ phoneNumber }) => (
+        <Text size="xs">
+          {phoneNumber ? convertToMyPhoneNumberType(phoneNumber) : "-"}
+        </Text>
+      ),
     },
     {
       accessor: "email",
       title: "Email",
-      render: ({ email }) => <Text>{email ?? "-"}</Text>,
+      render: ({ email }) => <Text size="xs">{email ?? "-"}</Text>,
     },
     {
       accessor: "status",
       title: "Статус",
-      render: ({ status }) => <Text>{status ?? "-"}</Text>,
+      render: ({ status }) => {
+        const isActive = status === "active";
+        return (
+          <CustomBadge
+            boxColor={isActive ? "#58A337" : "#FF4243"}
+            label={isActive ? "Активен" : "Не активен"}
+            color={isActive ? "#CCF4B8" : "#FFE8E4"}
+          />
+        );
+      },
     },
 
     {

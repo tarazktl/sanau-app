@@ -130,7 +130,7 @@ function CoefTransformModalComponent({
         updateId: "update-coef-transform",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось обновить коэффициенты трансформации",
         },
       });
     },

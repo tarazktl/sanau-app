@@ -60,7 +60,7 @@ export const ProfileForm: TReactFC<IProfileFormProps> = ({ profile }) => {
           message: "Профиль успешно обновлен",
         },
       });
-      push("/main");
+      push("/");
     },
 
     onError: (error) => {

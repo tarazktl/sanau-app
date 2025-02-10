@@ -39,7 +39,7 @@ export interface ICreateClientFl {
   email: string;
 }
 
-export interface IClientById {
+export type Client = {
   agreement: false;
   email: string;
   fathersname: string;
@@ -52,9 +52,6 @@ export interface IClientById {
   personalAccountNumber: string;
   phoneNumber: string;
   position: string;
-}
+};
 
-export enum EClientType {
-  YL = "yl",
-  FL = "fl",
-}
+export type ClientType = "yl" | "fl";

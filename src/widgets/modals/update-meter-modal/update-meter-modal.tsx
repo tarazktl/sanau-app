@@ -122,7 +122,7 @@ function UpdateMeterModalComponent({
         updateId: "update-meter",
         notificationProps: {
           title: "Ошибка обновления счетчика",
-          message: error.message,
+          message: error.message ?? "Не удалось обновить счетчик",
         },
       });
     },
@@ -156,7 +156,7 @@ function UpdateMeterModalComponent({
         updateId: "update-personal-account",
         notificationProps: {
           title: "Ошибка обновления лицевого счета",
-          message: error.message,
+          message: error.message ?? "Не удалось обновить лицевой счет",
         },
       });
     },
