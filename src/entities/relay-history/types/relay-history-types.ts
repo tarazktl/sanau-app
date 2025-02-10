@@ -36,11 +36,11 @@ export type RelayHistoryRecord = {
   failureCount: number | null;
   updatedAt: string | null;
   relayAction: {
-    action: string | null;
+    action: "relayOn" | "relayOff";
     text: string | null;
   } | null;
   status: {
-    name: string | null;
+    name: "completed" | "error" | "partially-completed";
     text: string | null;
   } | null;
 };

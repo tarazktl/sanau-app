@@ -98,9 +98,6 @@ export const RelayHistoryTable: TReactFC = () => {
         columns={columns}
         records={relayHistory ?? []}
         borderRadius="xs"
-        style={{
-          height: "calc(100vh - 290px)",
-        }}
         withBorder
         recordsPerPage={10}
         fetching={isLoading}
