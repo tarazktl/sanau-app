@@ -1,9 +1,68 @@
 import { IOperator } from "@/entities/operator";
-import { CustomBadge, formatDateWithTime } from "@/shared";
+import {
+  CustomBadge,
+  formatDateWithTime,
+  OptionsMenuButton,
+  showErrorNotification,
+  showLoadingNotification,
+} from "@/shared";
 import { DataTableColumn } from "mantine-datatable";
-import { Text } from "@mantine/core";
+import { Button, Menu, Text, Tooltip } from "@mantine/core";
+import { convertToMyPhoneNumberType } from "@/shared/utils/convertPhoneNumber";
+import { IconEdit, IconLock, IconTrash } from "@tabler/icons-react";
+import Link from "next/link";
+import { useMutation } from "@tanstack/react-query";
+import { deleteOperator } from "@/entities/operator/api/operator-api";
+import { openConfirmModal } from "@mantine/modals";
+import { useQueryState } from "nuqs";
 
 export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
+  const { mutate: deleteOperatorMutation } = useMutation({
+    mutationFn: (id: string) => deleteOperator(id),
+
+    onSuccess: () => {
+      showLoadingNotification({
+        updateId: "delete-operator",
+        notificationProps: {
+          title: "Удаление оператора",
+          message: "Оператор успешно удален",
+        },
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "delete-operator",
+        notificationProps: {
+          title: "Удаление оператора",
+          message: error.message ?? "Ошибка при удалении оператора",
+        },
+      });
+    },
+  });
+  const handleDeleteOperator = (id: string) => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "delete-operator",
+        title: "Удаление оператора",
+        message: "Удаление оператора...",
+      },
+    });
+
+    deleteOperatorMutation(id);
+  };
+
+  const confirmDeleteOperator = (id: string) => {
+    openConfirmModal({
+      title: "Удаление оператора",
+      children: "Вы уверены, что хотите удалить оператора?",
+      onConfirm: () => handleDeleteOperator(id),
+      labels: {
+        confirm: "Удалить",
+        cancel: "Отменить",
+      },
+    });
+  };
+
   const columns = [
     {
       accessor: "fullName",
@@ -38,16 +97,25 @@ export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
     {
       accessor: "phoneNumber",
       title: "Телефон",
+      render: (record: IOperator) => {
+        return (
+          <Text size="xs" truncate>
+            {record.phoneNumber &&
+              convertToMyPhoneNumberType(record.phoneNumber)}
+          </Text>
+        );
+      },
     },
     {
       accessor: "email",
       title: "Email",
       render: (record: IOperator) => {
         return (
-          <Text size="xs" truncate>
-            {" "}
-            {record.email}
-          </Text>
+          <Tooltip label={record.email}>
+            <Text size="xs" truncate>
+              {record.email}
+            </Text>
+          </Tooltip>
         );
       },
       width: 150,
@@ -64,6 +132,43 @@ export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
                 useSlashFormat: true,
               })}
           </>
+        );
+      },
+    },
+    {
+      accessor: "actions",
+      title: "Действия",
+      width: 100,
+      render: (record: IOperator) => {
+        return (
+          <OptionsMenuButton
+            menuItems={
+              <>
+                <Menu.Item
+                  component={Link}
+                  href={`/operators/edit/${record.id}`}
+                  passHref
+                  leftSection={<IconEdit size={14} />}
+                >
+                  Редактировать
+                </Menu.Item>
+                <Menu.Item
+                  component={Link}
+                  href={`/operators/electric/group-permission/${record.id}`}
+                  passHref
+                  leftSection={<IconLock size={14} />}
+                >
+                  Доступы к группам
+                </Menu.Item>
+                <Menu.Item
+                  onClick={() => confirmDeleteOperator(record.id)}
+                  leftSection={<IconTrash size={14} />}
+                >
+                  Удалить
+                </Menu.Item>
+              </>
+            }
+          />
         );
       },
     },

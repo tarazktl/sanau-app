@@ -88,7 +88,11 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
           </Menu.Item>
           {meterType === "electric" && (
             <Menu.Item
-              disabled={deviceType !== "uspd" && deviceType !== "dlms-uspd"}
+              disabled={
+                deviceType !== "uspd" &&
+                deviceType !== "dlms-uspd" &&
+                deviceType !== "network"
+              }
               leftSection={<IconRecharging size={18} />}
               component="button"
               onClick={(e) => {

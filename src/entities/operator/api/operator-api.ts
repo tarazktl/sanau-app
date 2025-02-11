@@ -5,7 +5,12 @@ import {
   oFetch,
   PAGE_SIZE,
 } from "@/shared";
-import { IOperator, IOperatorPermissionGroup } from "../types";
+import {
+  ICreateOperator,
+  IOperator,
+  IOperatorPermissionGroup,
+  IUpdateOperator,
+} from "../types";
 
 export const getOperators = async ({
   page,
@@ -41,20 +46,31 @@ export const deleteOperator = async (id: string): Promise<void> => {
 export const getOperatorById = async (id: string): Promise<IOperator> => {
   return baseApi(`operators/${id}`, {
     method: "GET",
+    params: {
+      id,
+    },
   });
 };
 
-export const createOperator = async (body: IOperator): Promise<void> => {
+export const createOperator = async (
+  body: ICreateOperator
+): Promise<{
+  message: string;
+}> => {
   return baseApi("operators", {
     method: "POST",
     body,
   });
 };
 
-export const updateOperator = async (body: IOperator): Promise<void> => {
+export const updateOperator = async (
+  body: IUpdateOperator
+): Promise<{
+  message: string;
+}> => {
   const { id, ...rest } = body;
   return baseApi(`operators/${id}`, {
-    method: "POST",
+    method: "PUT",
     body: {
       ...rest,
     },
@@ -68,7 +84,7 @@ export const getPrivileges = async (): Promise<{
   });
 };
 
-export const getAllgroups = async (): Promise<IOperatorPermissionGroup> => {
+export const getAllGroups = async (): Promise<IOperatorPermissionGroup> => {
   return baseApi("admin-system/group/meter/permission/get-all-group", {
     method: "GET",
   });
@@ -84,23 +100,19 @@ export const getAccessibleGroups = async (login: string): Promise<string[]> => {
 };
 
 export const updatePermission = async ({
-  groupId,
-  operatorEmail,
-  accessible,
+  login,
+  uuidListGroup,
 }: {
-  groupId: string;
-  operatorEmail: string;
-  accessible: boolean;
+  login: string;
+  uuidListGroup: string[];
 }): Promise<void> => {
-  return baseApi(
-    `admin-system/group/meter/permission/update-groups-by-login/${operatorEmail}/group/${groupId}`,
-    {
-      method: "PUT",
-      params: {
-        accessible,
-      },
-    }
-  );
+  return baseApi(`admin-system/group/meter/permission/update-groups-by-login`, {
+    method: "POST",
+    body: {
+      login,
+      uuidListGroup,
+    },
+  });
 };
 
 export const downloadOperatorExcel = async (): Promise<any> => {

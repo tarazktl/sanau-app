@@ -112,7 +112,7 @@ export const SignInForm: TReactFC = () => {
         Авторизация
       </Text>
       <Text mb={45} fz={16} c="dimmed">
-        Введите свои данные для входа в личный кабинет.
+        Вход в платформу SANAU Saas
       </Text>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>

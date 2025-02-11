@@ -225,9 +225,10 @@
   }
 
   &-node-selected {
-    background-color: #ffe6b0;
-    box-shadow: 0 0 0 1px #ffb951;
+    background-color: var(--mantine-color-blue-1);
+    box-shadow: 0 0 0 1px var(--mantine-color-blue-1);
     opacity: 0.8;
+    border-radius: var(--mantine-radius-xs);
   }
 
   &-icon__open {

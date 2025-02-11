@@ -19,6 +19,7 @@ import {
   Text,
   Select,
   PasswordInput,
+  Alert,
 } from "@mantine/core";
 import { DatePickerInput, DateValue } from "@mantine/dates";
 
@@ -26,7 +27,7 @@ import { IconFileText, IconUpload, IconX } from "@tabler/icons-react";
 import { IMaskInput } from "react-imask";
 import { useQueryState } from "nuqs";
 import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   uploadDocument,
@@ -44,6 +45,7 @@ import {
   createMeter,
   getAlphaMeterTypes,
   getConnectionTypes,
+  updateMeter,
 } from "@/entities/meter-management/api/device-meter-api";
 import {
   showLoadingNotification,
@@ -51,7 +53,16 @@ import {
   TReactFC,
 } from "@/shared";
 import { showErrorNotification } from "@/shared";
+import { match } from "assert";
+import { useSubscription } from "react-stomp-hooks";
 
+interface WsSocketResponse {
+  message: string;
+  status: string;
+  time: string;
+  token: string | null;
+  topic: string;
+}
 export interface CreateMeterProps {
   data: CreateMeterType;
 }
@@ -117,7 +128,11 @@ export const CreateMeterModalForm: TReactFC<{
   const { data: alphaMeterTypes } = useQuery({
     queryKey: ["alphaMeterTypes"],
     queryFn: getAlphaMeterTypes,
+    enabled: deviceTypeCode === "alpha",
   });
+
+  const [socketData, setSocketData] = useState<WsSocketResponse | null>(null); // Declare socketData state variable and setSocketData function
+  const [subscribed, setSubscribed] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -127,31 +142,33 @@ export const CreateMeterModalForm: TReactFC<{
   });
 
   const {
-    mutate: createMeterMutation,
+    mutate: updateMeterMutation,
     isSuccess,
     isPending,
   } = useMutation({
     mutationKey: ["CreateMeter"],
-    mutationFn: createMeter,
+    mutationFn: updateMeter,
     onSuccess: (data: any) => {
       showSuccessNotification({
-        updateId: "create-folder",
+        updateId: "create-meter",
         notificationProps: {
           title: "Успешно",
-          message: "Папка создана",
+          message: socketData?.message ?? "Счетчик создан",
         },
       });
       queryClient.invalidateQueries({
         queryKey: ["meter-management-tree", deviceTypeCode],
       });
+
       onClose();
     },
     onError: (error) => {
+      setSubscribed(false);
       showErrorNotification({
-        updateId: "create-folder",
+        updateId: "create-meter",
         notificationProps: {
           title: "Ошибка",
-          message: error.message,
+          message: error.message ?? "Не удалось создать счетчик",
         },
       });
     },
@@ -172,29 +189,82 @@ export const CreateMeterModalForm: TReactFC<{
     },
   });
 
-  const handleSubmit = form.onSubmit(async (values) => {
-    console.log("values", values);
+  useSubscription(
+    subscribed ? [`/topic/${form.values.ip}:${form.values.port}`] : [],
+    (message) => {
+      console.log(message);
+      setSocketData(JSON.parse(message.body) as WsSocketResponse);
+    }
+  );
 
+  console.log("socketData = ", socketData);
+
+  const handleSubmit = form.onSubmit(async (values) => {
     showLoadingNotification({
       notificationProps: {
         id: "create-meter",
         title: "Создание счетчика",
-        message: "Пожалуйста, подождите...",
+        message: socketData?.message ?? "Пожалуйста, подождите...",
       },
     });
 
-    await createMeterMutation({
-      ...values,
-      deviceTypeCode,
-    });
+    setSubscribed(true);
+
+    if (deviceTypeCode === "network") {
+      await updateMeterMutation({
+        folderId: formProps.data.folderId,
+      });
+    } else {
+      await updateMeterMutation({
+        ...values,
+        folderId: formProps.data.folderId,
+      });
+    }
   });
+
+  useEffect(() => {
+    if (!socketData) return;
+
+    if (socketData.status === "200") {
+      showLoadingNotification({
+        updateId: "create-meter",
+        notificationProps: {
+          message: socketData?.message,
+        },
+      });
+    }
+    if (socketData.status === "409") {
+      showErrorNotification({
+        updateId: "create-meter",
+        notificationProps: {
+          message: "Счетчик не найден",
+        },
+      });
+    }
+    if (socketData.status === "201") {
+      showSuccessNotification({
+        updateId: "add-meter-uspd",
+        notificationProps: {
+          message: "Счетчик успешно добавлен",
+        },
+      });
+    }
+  }, [socketData]);
 
   return (
     <Box component="form" onSubmit={handleSubmit}>
+      {deviceTypeCode === "network" && (
+        <Alert color="red">
+          Запустите обновление данных базовых станций и подключенных счетчиков в
+          сети LoRaWAN, чтобы получить актуальную информацию о состоянии
+          устройств, их активности и переданных данных.
+        </Alert>
+      )}
       <Stack mb="md" gap="xs">
         {serial && (
           <TextInput
             label="Серийный номер"
+            required
             placeholder="Введите серийный номер"
             {...form.getInputProps("serial")}
           />
@@ -209,6 +279,7 @@ export const CreateMeterModalForm: TReactFC<{
         {ip && (
           <TextInput
             label="IP-адрес"
+            required
             placeholder="Введите IP-адрес"
             {...form.getInputProps("ip")}
           />
@@ -216,6 +287,7 @@ export const CreateMeterModalForm: TReactFC<{
         {port && (
           <TextInput
             label="Порт"
+            required
             placeholder="Введите порт"
             {...form.getInputProps("port")}
           />
@@ -223,6 +295,7 @@ export const CreateMeterModalForm: TReactFC<{
         {password && (
           <PasswordInput
             label="Пароль"
+            required
             placeholder="Введите пароль"
             {...form.getInputProps("password")}
           />

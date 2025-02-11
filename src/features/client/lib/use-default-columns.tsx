@@ -120,7 +120,7 @@ export const useDefaultColumns = () => {
     {
       accessor: "id",
       title: "Действия",
-      width: 150,
+      width: 80,
 
       render: (client: IClient) => (
         <OptionsMenuButton

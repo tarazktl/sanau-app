@@ -19,6 +19,9 @@ export const ReleSwitch: TReactFC = () => {
     ACIVE_METER_DEVICE_TYPE
   ) as TElectricDeviceType;
 
+  console.log(activeMeterDeviceType);
+  console.log(activeSelectedMeterId);
+
   const [isSelectAll] = useQueryState(
     IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)

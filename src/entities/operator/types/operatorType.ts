@@ -8,16 +8,20 @@ export interface ICreateOperator {
   firstname?: string;
   lastname?: string;
   phoneNumber?: string;
-  privileges: IPrivileges[];
+  privileges: {
+    code: string;
+  }[];
 }
 
 export interface IUpdateOperator extends ICreateOperator {
   id: string;
 }
-export interface IOperator extends IUpdateOperator {
+export interface IOperator extends Omit<ICreateOperator, "privileges"> {
+  id: string;
   fullName: string;
   createdAt: string;
   status: "active" | "inactive";
+  privileges: IPrivileges[];
 }
 
 export interface IOperatorPermissionGroup {

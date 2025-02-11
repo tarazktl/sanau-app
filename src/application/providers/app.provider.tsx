@@ -23,6 +23,7 @@ import { oFetch } from "@/shared";
 import { Inter } from "next/font/google";
 import { ContextMenuProvider } from "mantine-contextmenu";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { StompSessionProvider } from "react-stomp-hooks";
 
 type AppProviderProps = { children: React.ReactNode };
 
@@ -46,6 +47,9 @@ function useProviders() {
   return [
     createProvider(QueryClientProvider, { client: tanstackQueryClient }),
     createProvider(MantineProvider, { theme }),
+    createProvider(StompSessionProvider, {
+      url: "ws://89.218.1.74:9085/web-socket",
+    }),
     createProvider(NuqsAdapter),
     createProvider(ContextMenuProvider),
     createProvider(DatesProvider, { settings: { locale: "ru" } }),

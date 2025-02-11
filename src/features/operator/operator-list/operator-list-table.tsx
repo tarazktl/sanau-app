@@ -34,7 +34,7 @@ export const OperatorListTable: TReactFC = () => {
   const columns = useGetOperatorColumns();
 
   const handleRowClick = ({ record }: { record: IOperator }) => {
-    push(`/operators/${record.id}`);
+    push(`/operators/edit/${record.id}`);
   };
 
   return (
@@ -47,7 +47,7 @@ export const OperatorListTable: TReactFC = () => {
         totalRecords={data?.elementsSize ?? 0}
         recordsPerPage={PAGE_SIZE}
         records={data?.data ?? []}
-        onRowClick={handleRowClick}
+        //onRowClick={handleRowClick}
         page={page + 1}
         onPageChange={(page) => setPage(page - 1)}
       />

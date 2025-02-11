@@ -24,9 +24,24 @@ export const createMeter = async (meter: {
 };
 
 export const updateMeter = async (meter: any): Promise<any> => {
-  return baseApi(`meter/${meter.id}`, {
+  return baseApi(`meter`, {
     method: "PUT",
     body: meter,
+  });
+};
+
+export const synchronizationConcentrator = async ({
+  deviceTypeCode,
+  folderId,
+}: {
+  deviceTypeCode: string;
+  folderId: string;
+}): Promise<any> => {
+  return baseApi(`/synchronization-concentrator/${folderId}`, {
+    method: "POST",
+    params: {
+      deviceTypeCode,
+    },
   });
 };
 

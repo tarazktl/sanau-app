@@ -16,6 +16,7 @@ import { useRootStructureMeters } from "../lib/use-structure-api";
 import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
 import { useParams, useSearchParams } from "next/navigation";
 import {
+  IconBoltFilled,
   IconCaretDownFilled,
   IconCaretRight,
   IconCaretRightFilled,
@@ -52,47 +53,12 @@ const useChildrenQuery = (
   return { refetch, isSuccess, isLoading };
 };
 
-const CustomTreeNode = ({
-  node,
-  isLoading,
-  activeKey,
-}: {
-  node: IStructure;
-  isLoading: boolean;
-  activeKey: string | null;
-}) => {
-  const theme = useMantineTheme();
-
+const CustomTreeNode = ({ node }: { node: IStructure }): React.ReactNode => {
   const { hasChild, totalMeters } = node;
 
   return (
-    <Group
-      wrap="nowrap"
-      py={4}
-      px="xs"
-      gap={5}
-      justify="space-between"
-      style={{
-        cursor: "pointer",
-        borderRadius: "var(--mantine-radius-xs)",
-        backgroundColor:
-          activeKey === node.key.toString()
-            ? theme.colors.blue[1]
-            : "transparent",
-      }}
-    >
+    <Group wrap="nowrap" py={4} px="xs" gap={5} justify="space-between">
       <Group gap={5} justify="space-between" align="center">
-        {/* {hasChild ? (
-          <IconCaretRightFilled
-            size={16}
-            style={{
-              transition: "transform 0.2s",
-            }}
-          />
-        ) : (
-          <IconPointFilled size={16} />
-        )} */}
-
         <Tooltip label={node.title} position="top" withArrow>
           <Text maw={200} truncate>
             {node.title}
@@ -112,13 +78,9 @@ const CustomTreeNode = ({
             borderRadius: "var(--mantine-radius-sm)",
           }}
         >
-          {isLoading && node.key === activeKey ? (
-            <Loader size={15} />
-          ) : (
-            <Group wrap="nowrap" gap={3} justify="center" align="center">
-              <Text size="xs">{totalMeters}</Text>
-            </Group>
-          )}
+          <Group wrap="nowrap" gap={3} justify="center" align="center">
+            <Text size="xs">{totalMeters}</Text>
+          </Group>
         </Group>
       )}
     </Group>
@@ -128,9 +90,11 @@ const CustomTreeNode = ({
 export const RCStructureTree = ({
   isEditable,
   checkable = false,
+  defaultCheckedKeys,
 }: {
   isEditable: boolean;
   checkable?: boolean;
+  defaultCheckedKeys?: string[];
 }) => {
   const {
     expandedKeys,
@@ -170,10 +134,6 @@ export const RCStructureTree = ({
       nativeEvent: MouseEvent;
     }
   ) => {
-    setQueryParam("selectedMeter", info.node.key.toString(), [
-      "selectedMeters",
-    ]);
-    setActiveKey(info.node.key.toString());
     setExpandedKeys(keys);
   };
 
@@ -244,46 +204,40 @@ export const RCStructureTree = ({
     setTreeData(data);
   };
   const switcherIcon = (obj: any) => {
-    if (!obj.data.isGroup) {
-      return <IconPointFilled size={18} />;
-    }
+    const isGroup = obj.data.icon === "map";
+    const hasChildren = obj.data.hasChild;
 
-    if (
-      obj.data.isGroup &&
-      obj.data.children &&
-      obj.data.children.length === 0
-    ) {
-      return <IconCaretRight size={18} />;
+    if (obj.loading) {
+      return <Loader size="xs" />;
     }
     if (obj.expanded) {
       return <IconCaretDownFilled size={18} />;
     }
-    return <IconCaretRightFilled size={18} />;
+
+    if (!isGroup) {
+      return <IconBoltFilled size={14} />;
+    }
+
+    if (isGroup && hasChildren) {
+      return <IconCaretRightFilled size={18} />;
+    }
+
+    return <IconCaretRight size={18} />;
   };
 
-  const convertToTreeNodes = (
-    data: IStructure[],
-    level: number = 0
-  ): DataNode[] => {
-    const levelOffset = 23 * level;
-
+  const convertToTreeNodes = (data: IStructure[]): DataNode[] => {
     return data.map((item) => ({
-      key: item.key,
-      isGroup: item.icon === "map",
-      title: (
-        <div style={{ paddingLeft: `${levelOffset}px` }}>
-          <CustomTreeNode
-            activeKey={activeKey}
-            isLoading={isLoading}
-            node={item}
-          />
-        </div>
-      ),
-      children: item.children
-        ? convertToTreeNodes(item.children, level + 1)
-        : undefined,
+      ...item,
+      title: <CustomTreeNode node={item} />,
+      children: item.children ? convertToTreeNodes(item.children) : undefined,
     }));
   };
+
+  useEffect(() => {
+    return () => {
+      setCheckedKeys([]); // Сбрасываем состояние при размонтировании
+    };
+  }, [setCheckedKeys]);
 
   if (rootLoading) {
     return (
@@ -293,21 +247,35 @@ export const RCStructureTree = ({
     );
   }
 
+  const fieldNames = {
+    children: "children",
+    title: "title",
+    key: "key",
+  };
+
   return (
     <Tree
+      fieldNames={fieldNames}
       aria-label="Structure Tree"
       expandedKeys={expandedKeys}
       onExpand={handleExpand}
       treeData={convertToTreeNodes(treeData)}
-      selectable={false}
+      selectable={true}
       draggable={isEditable} // Перетаскивание включено только при isEditable
       onDrop={handleDrop}
       expandAction="click"
       virtual={true}
       itemHeight={35}
       switcherIcon={switcherIcon}
+      onSelect={(selectedKeys, info) => {
+        setQueryParam("selectedMeter", info.node.key.toString(), [
+          "selectedMeters",
+        ]);
+        setActiveKey(info.node.key.toString());
+      }}
       checkable={checkable}
       checkedKeys={checkedKeys}
+      defaultCheckedKeys={defaultCheckedKeys}
       onCheck={(checked, info) => {
         if (Array.isArray(checked)) {
           setCheckedKeys(checked);

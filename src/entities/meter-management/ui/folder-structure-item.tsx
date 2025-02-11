@@ -21,6 +21,7 @@ import {
   IconFolder,
   IconDeviceFloppy,
   IconRecharging,
+  IconRefresh,
 } from "@tabler/icons-react";
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +37,7 @@ import {
 } from "../types/meter-management-type";
 import { deleteFolder } from "../api/meter-management-api";
 import { CreateFolderButton } from "@/features/meter-management/meter-management-left-section/ui/create-folder-button";
+import { synchronizationConcentrator } from "../api/device-meter-api";
 
 const RenderStructureItem = ({
   node,
@@ -58,6 +60,43 @@ const RenderStructureItem = ({
   const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
+
+  const { mutate: synchronizationConcentratorMutation } = useMutation({
+    mutationKey: ["synchronizationConcentrator"],
+    mutationFn: synchronizationConcentrator,
+    onSuccess: () => {
+      showSuccessNotification({
+        updateId: "synchronization-concentrator",
+        notificationProps: {
+          title: "Успешно",
+          message: "Синхронизация концентратора",
+        },
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "synchronization-concentrator",
+        notificationProps: {
+          title: "Ошибка",
+          message: error.message ?? "Ошибка при синхронизации концентратора",
+        },
+      });
+    },
+  });
+
+  const handleSynchronizationConcentrator = async () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "synchronization-concentrator",
+        title: "Синхронизация концентратора",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+    await synchronizationConcentratorMutation({
+      deviceTypeCode: node.deviceTypeCode,
+      folderId: node.id,
+    });
+  };
 
   const { children, type } = node;
 
@@ -182,6 +221,14 @@ const RenderStructureItem = ({
               >
                 Редактировать
               </Menu.Item>
+              {type === "concentrator" && (
+                <Menu.Item
+                  leftSection={<IconRefresh size={14} />}
+                  onClick={handleSynchronizationConcentrator}
+                >
+                  Обновить список
+                </Menu.Item>
+              )}
               <Menu.Item
                 leftSection={<IconTrash size={14} />}
                 onClick={openConfirmDeleteModal}

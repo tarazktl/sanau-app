@@ -31,7 +31,7 @@ import { IconFileText, IconUpload, IconX } from "@tabler/icons-react";
 import { IMaskInput } from "react-imask";
 import { useQueryState } from "nuqs";
 import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   uploadDocument,
@@ -45,7 +45,15 @@ import {
 } from "@/entities/meter-management/api/meter-management-api";
 import { useFolderStructureTreeStore } from "@/entities/meter-management/lib/config-structure-tree";
 import { FolderStructure } from "@/entities/meter-management/types/meter-management-type";
+import { useSubscription } from "react-stomp-hooks";
 
+interface WsSocketResponse {
+  message: string;
+  status: string;
+  time: string;
+  token: string | null;
+  topic: string;
+}
 export interface CreateFolderProps {
   onClose?: () => void;
   parentId?: string | null;
@@ -78,7 +86,8 @@ function CreateFolderModalComponent({
   const [deviceTypeCode] = useQueryState("deviceType");
 
   const { addNode, updateNodeInTree } = useFolderStructureTreeStore();
-
+  const [socketData, setSocketData] = useState<WsSocketResponse | null>(null); // Declare socketData state variable and setSocketData function
+  const [subscribed, setSubscribed] = useState(false);
   const onClose = () => {
     closeModal();
   };
@@ -110,6 +119,7 @@ function CreateFolderModalComponent({
       onClose();
     },
     onError: (error) => {
+      setSubscribed(false);
       showErrorNotification({
         updateId: "create-folder",
         notificationProps: {
@@ -152,6 +162,7 @@ function CreateFolderModalComponent({
           message: error.message ?? "Не удалось обновить папку",
         },
       });
+      setSubscribed(false);
     },
   });
 
@@ -163,6 +174,13 @@ function CreateFolderModalComponent({
     },
   });
 
+  useSubscription(
+    subscribed ? [`/topic/${form.values.ip}:${form.values.port}`] : [],
+    (message) => {
+      setSocketData(JSON.parse(message.body) as WsSocketResponse);
+    }
+  );
+
   const handleSubmit = form.onSubmit(async (values) => {
     console.log("values", values);
 
@@ -173,6 +191,10 @@ function CreateFolderModalComponent({
         message: "Пожалуйста, подождите...",
       },
     });
+
+    if (type === "concentrator") {
+      setSubscribed(true);
+    }
 
     if (id) {
       updateFolderMutation({
@@ -193,6 +215,35 @@ function CreateFolderModalComponent({
       });
     }
   });
+
+  useEffect(() => {
+    if (!socketData) return;
+
+    if (socketData.status === "200") {
+      showLoadingNotification({
+        updateId: "create-folder",
+        notificationProps: {
+          message: socketData?.message,
+        },
+      });
+    }
+    if (socketData.status === "409") {
+      showErrorNotification({
+        updateId: "create-folder",
+        notificationProps: {
+          message: "Концентратор не найден",
+        },
+      });
+    }
+    if (socketData.status === "201") {
+      showSuccessNotification({
+        updateId: "create-folder",
+        notificationProps: {
+          message: "Концентратор успешно добавлен",
+        },
+      });
+    }
+  }, [socketData]);
 
   return (
     <Box component="form" onSubmit={handleSubmit}>
