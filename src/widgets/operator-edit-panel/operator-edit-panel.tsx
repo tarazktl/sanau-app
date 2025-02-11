@@ -13,6 +13,7 @@ import { OperatorEditForm } from "@/features/operator-edit/operator-edit-form";
 import {
   showErrorNotification,
   showLoadingNotification,
+  showSuccessNotification,
   TReactFC,
 } from "@/shared";
 import { Button, Group } from "@mantine/core";
@@ -33,7 +34,7 @@ export const OperatorEditPanel: TReactFC = () => {
   const { mutate: updateOperatorMutation } = useMutation({
     mutationFn: (values: IUpdateOperator) => updateOperator(values),
     onSuccess: (data) => {
-      showLoadingNotification({
+      showSuccessNotification({
         updateId: "update-operator",
         notificationProps: {
           title: "Обновление оператора",

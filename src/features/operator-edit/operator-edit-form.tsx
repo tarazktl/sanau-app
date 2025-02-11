@@ -18,7 +18,10 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IMaskInput } from "react-imask";
 import { operatorEditValidationSchema } from "./lib/validation-schema";
-import { convertToBackNumberType } from "@/shared/utils/convertPhoneNumber";
+import {
+  convertToBackNumberType,
+  convertToMyPhoneNumberType,
+} from "@/shared/utils/convertPhoneNumber";
 
 interface IOperatorEditFormProps {
   operator?: IOperator;
@@ -68,7 +71,9 @@ export const OperatorEditForm: TReactFC<IOperatorEditFormProps> = ({
       firstname: operator?.firstname ?? "",
       lastname: operator?.lastname ?? "",
       login: operator?.login ?? "",
-      phoneNumber: operator?.phoneNumber ?? "",
+      phoneNumber: operator?.phoneNumber
+        ? convertToMyPhoneNumberType(operator?.phoneNumber)
+        : "",
       position: operator?.position ?? "",
       privileges:
         operator?.privileges.map((privilege) => ({
