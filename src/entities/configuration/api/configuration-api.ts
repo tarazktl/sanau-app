@@ -315,8 +315,25 @@ export const getGroupById = async (params: {
   id: string;
   deviceType: string;
 }): Promise<any> => {
-  return baseApi("admin-system/info", {
+  return baseApi("concentrator/info-columns", {
     method: "GET",
     params,
+  });
+};
+
+export const getConcentratorInfoTableData = async (params: {
+  id: string;
+  deviceType: string;
+}): Promise<
+  {
+    title: string;
+    value: string;
+  }[]
+> => {
+  return baseApi(`concentrator/${params.id}/table-data`, {
+    method: "GET",
+    params: {
+      deviceType: params.deviceType,
+    },
   });
 };

@@ -1,5 +1,8 @@
-import { getGroupById } from "@/entities/configuration/api/configuration-api";
-import { DEVICE_TYPE, formatDateWithTime } from "@/shared";
+import {
+  getConcentratorInfoTableData,
+  getGroupById,
+} from "@/entities/configuration/api/configuration-api";
+import { DEVICE_TYPE, formatDateWithTime, StyledDataTable } from "@/shared";
 import { TReactFC } from "@/shared/types/react";
 import {
   Divider,
@@ -32,7 +35,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
   const { data: info, isLoading } = useQuery({
     queryKey: ["concentrator-info", openedConcentratorInfoDrawerId, deviceType],
     queryFn: () =>
-      getGroupById({
+      getConcentratorInfoTableData({
         id: openedConcentratorInfoDrawerId ?? "",
         deviceType,
       }),
@@ -59,53 +62,26 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
           </Center>
         ))
         .otherwise(() => (
-          <Stack>
-            <Title order={4}> Прибор учета</Title>
-            <Stack gap="xs">
-              <Group p={"xs"} justify="space-between">
-                <Text>Наименование Apn:</Text>
-                <Text c={"gray"}>{info?.apnName ? info?.apnName : "-"}</Text>
-              </Group>
-              <Divider />
-              <Group p={"xs"} justify="space-between">
-                <Text>Наименование:</Text>
-                <Text c={"gray"}>{info?.name ? info?.name : "-"}</Text>
-              </Group>
-              <Divider />
-              <Group p={"xs"} justify="space-between">
-                <Text>IP адрес:</Text>
-                <Text c={"gray"}>{info.ip ? info.ip : "-"}</Text>
-              </Group>
-              <Divider />
-              <Group p={"xs"} justify="space-between">
-                <Text>Порт:</Text>
-                <Text c={"gray"}>{info.port ? info.port : "-"}</Text>
-              </Group>
-              <Divider />
-              <Group p={"xs"} justify="space-between">
-                <Text>Тип счетчика:</Text>
-                <Text c={"gray"}>{info.type ? info.type : "-"}</Text>
-              </Group>
-              <Divider />
-              <Group p={"xs"} justify="space-between">
-                <Text>Тип подключения:</Text>
-                <Text c={"gray"}>PLC</Text>
-              </Group>
-              <Group p={"xs"} justify="space-between">
-                <Text>Дата добавлений в систему:</Text>
-                <Text c={"gray"}>
-                  {info.createdAt ? formatDateWithTime(info.createdAt) : "-"}
-                </Text>
-              </Group>
-              <Group p={"xs"} justify="space-between" wrap="nowrap">
-                <Text>Дата последней проверки:</Text>
-                <Text c={"gray"}>
-                  {info.lastSeenAt ? formatDateWithTime(info.lastSeenAt) : "-"}
-                </Text>
-              </Group>
-              <Divider />
-            </Stack>
-          </Stack>
+          <>
+            <StyledDataTable
+              highlightOnHover
+              withBorder
+              style={{
+                height: `calc(100vh - 240px)`,
+              }}
+              withColumnBorders
+              columns={[
+                { title: "Поле", accessor: "title" },
+                { title: "Значение", accessor: "value" },
+              ]}
+              records={
+                info?.map((item: { title: string; value: string }) => ({
+                  field: item.title,
+                  value: item.value,
+                })) ?? []
+              }
+            />
+          </>
         ))}
     </Drawer>
   );
