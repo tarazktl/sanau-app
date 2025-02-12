@@ -1,4 +1,4 @@
-import { frontApi } from "@/shared";
+import { frontApi, getBaseApi } from "@/shared";
 
 export const loginUser = async (credentials: {
   login: string;
@@ -6,7 +6,8 @@ export const loginUser = async (credentials: {
 }): Promise<{
   accessToken: string;
 }> => {
-  return frontApi("auth/sign-in", {
+  const baseApi = await getBaseApi();
+  return baseApi("account/login", {
     method: "POST",
     body: credentials,
   });

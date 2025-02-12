@@ -37,16 +37,17 @@ import { loginUser } from "@/entities/auth";
 export const SignInForm: TReactFC = () => {
   const ref = useFocusOnMount();
 
-  const { mutate, isPending, data } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationKey: ["login"],
     mutationFn: loginUser,
-    onSuccess() {
-      // setCookie(AUTH_TOKEN_COOKIE, data?.accessToken, {
-      //   path: "/",
-      //   maxAge: 60 * 60 * 24 * 30, // 30 days
-      //   sameSite: "strict",
-      //   secure: process.env.NODE_ENV === "production",
-      // });
+    onSuccess(data, variables, context) {
+      console.log("data = ", data);
+      setCookie(AUTH_TOKEN_COOKIE, data?.accessToken, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+        // sameSite: "strict",
+        // secure: process.env.NODE_ENV === "production",
+      });
 
       showSuccessNotification({
         updateId: "login",
