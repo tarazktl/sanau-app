@@ -96,7 +96,7 @@ export const useWaterColumns = () => {
             temperatureSensorFaultAlarm ||
             waterPipeLeakageFaultAlarm ||
             valveFailureAlarm ||
-            electricityBattery < 20 ||
+            (electricityBattery !== null && electricityBattery < 20) ||
             reverseFlowAlarm ? (
               <Tooltip
                 label={alertMessage(
