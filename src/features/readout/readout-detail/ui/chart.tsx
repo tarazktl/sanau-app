@@ -9,7 +9,7 @@ import { Paper, Group, Center, Loader } from "@mantine/core";
 import { ChartChangeSegment } from "./chart-change-segment";
 import { ChartFilterButtons } from "./chart-filter-buttons";
 import { SanauLineChart } from "./line-chart";
-import { useQueryState } from "nuqs";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { BarChart } from "./bar-chart";
 import { match } from "ts-pattern";
 import { VectorChart } from "./vector-chart";
@@ -32,6 +32,11 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
   const [activeSelectedMeterId] = useQueryState("activeSelectedMeterId", {
     defaultValue: "",
   });
+
+  const [isSelectAll] = useQueryState(
+    "isSelectAll",
+    parseAsBoolean.withDefault(true)
+  );
 
   return (
     <Paper p="md" mb="md">
@@ -61,7 +66,7 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
             {chartSegmentValue === "lineChart" && (
               <SanauLineChart readoutData={readoutData} />
             )}
-            {chartSegmentValue === "vectorChart" && (
+            {chartSegmentValue === "vectorChart" && isSelectAll === false && (
               <VectorChartDetail meterId={activeSelectedMeterId} />
             )}
           </>
