@@ -1,9 +1,10 @@
-import { StyledDataTable, TReactFC } from "@/shared";
+import { DEVICE_TYPE, StyledDataTable, TReactFC } from "@/shared";
 import { VectorChart } from "./vector-chart";
 import { Center, Grid, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { getPieGraph } from "@/entities/readout/api/readout-api";
 import { DataTableColumnGroup } from "mantine-datatable";
+import { useQueryState } from "nuqs";
 
 interface VectorChartDetailProps {
   meterId: string;
@@ -57,10 +58,14 @@ const powerGroupColumns = [
 export const VectorChartDetail: TReactFC<VectorChartDetailProps> = ({
   meterId,
 }) => {
+  const [deviceType] = useQueryState(DEVICE_TYPE, {
+    defaultValue: "",
+  });
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["pie-graph", meterId],
-    queryFn: () => getPieGraph(meterId),
+    queryFn: () => getPieGraph({ meterId, deviceType }),
     select: (data) => (data ? [data] : []),
+    enabled: !!deviceType,
   });
 
   if (isLoading || isFetching) {
@@ -82,7 +87,7 @@ export const VectorChartDetail: TReactFC<VectorChartDetailProps> = ({
   return (
     <Grid>
       <Grid.Col span="content">
-        <VectorChart meterId={meterId} />
+        <VectorChart deviceType={deviceType} meterId={meterId} />
       </Grid.Col>
       <Grid.Col span="content">
         <StyledDataTable

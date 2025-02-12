@@ -26,6 +26,7 @@ interface VectorChartProps {
   width?: number;
   height?: number;
   meterId: string;
+  deviceType: string;
 }
 
 export const VectorChart: TReactFC<VectorChartProps> = ({
@@ -35,12 +36,17 @@ export const VectorChart: TReactFC<VectorChartProps> = ({
   width = 270,
   height = 270,
   meterId,
+  deviceType,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const { data } = useQuery({
     queryKey: ["pie-graph", meterId],
-    queryFn: () => getPieGraph(meterId),
+    queryFn: () =>
+      getPieGraph({
+        meterId,
+        deviceType,
+      }),
   });
 
   useEffect(() => {

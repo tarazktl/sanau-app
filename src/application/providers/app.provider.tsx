@@ -23,6 +23,7 @@ import { Inter } from "next/font/google";
 import { ContextMenuProvider } from "mantine-contextmenu";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { StompSessionProvider } from "react-stomp-hooks";
+import { WEBSOCKET_URL } from "@/shared/constants";
 
 type AppProviderProps = { children: React.ReactNode };
 
@@ -47,7 +48,7 @@ function useProviders() {
     createProvider(QueryClientProvider, { client: tanstackQueryClient }),
     createProvider(MantineProvider, { theme }),
     createProvider(StompSessionProvider, {
-      url: "ws://89.218.1.74:9085/web-socket",
+      url: WEBSOCKET_URL,
     }),
     createProvider(NuqsAdapter),
     createProvider(ContextMenuProvider),

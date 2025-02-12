@@ -181,9 +181,13 @@ export const getReadoutFilterToken = async ({
   });
 };
 
-export const getPieGraph = async (
-  meterId: string
-): Promise<{
+export const getPieGraph = async ({
+  meterId,
+  deviceType,
+}: {
+  meterId: string;
+  deviceType: string;
+}): Promise<{
   degreeUA: number;
   degreeUB: number;
   degreeUC: number;
@@ -202,6 +206,7 @@ export const getPieGraph = async (
     method: "GET",
     params: {
       id: meterId,
+      deviceType,
     },
   });
 };
