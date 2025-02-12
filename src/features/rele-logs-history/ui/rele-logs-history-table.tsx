@@ -19,9 +19,6 @@ export const ReleLogsHistoryTable: TReactFC = () => {
       columns={columns}
       records={releLogsHistory ?? []}
       borderRadius="xs"
-      style={{
-        height: "calc(100vh - 200px)",
-      }}
       withBorder
       recordsPerPage={10}
       fetching={isLoading}

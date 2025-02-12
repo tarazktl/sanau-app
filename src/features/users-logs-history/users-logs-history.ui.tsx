@@ -5,15 +5,5 @@ import { Paper } from "@mantine/core";
 import { UsersLogsHistoryTable } from "./ui/users-logs-history-table";
 
 export const UsersLogsHistory: TReactFC = () => {
-  return (
-    <Paper
-      p="md"
-      h={"calc(100vh - 130px)"}
-      style={{
-        overflow: "hidden",
-      }}
-    >
-      <UsersLogsHistoryTable />
-    </Paper>
-  );
+  return <UsersLogsHistoryTable />;
 };

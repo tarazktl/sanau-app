@@ -9,29 +9,31 @@ export const useDefaultColumns = () => {
       accessor: "createdAt",
       title: "Дата и время",
       render: ({ createdAt }) => (
-        <Text>{formatDateWithTime(createdAt, { showTime: true }) ?? "-"}</Text>
+        <Text size="xs">
+          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
+        </Text>
       ),
     },
     {
       accessor: "fullName",
       title: "Пользователь",
-      render: ({ fullName }) => <Text>{fullName ?? "-"}</Text>,
+      render: ({ fullName }) => <Text size="xs">{fullName ?? "-"}</Text>,
     },
     {
       accessor: "userRole",
       title: "Роль",
-      render: ({ userRole }) => <Text>{userRole ?? "-"}</Text>,
+      render: ({ userRole }) => <Text size="xs">{userRole ?? "-"}</Text>,
     },
     {
       accessor: "action",
       title: "Действие",
-      render: ({ action }) => <Text>{action ?? "-"}</Text>,
+      render: ({ action }) => <Text size="xs">{action ?? "-"}</Text>,
     },
     {
       accessor: "managedUserFullName",
       title: "Подробнее",
       render: ({ managedUserFullName }) => (
-        <Text>{managedUserFullName ?? "-"}</Text>
+        <Text size="xs">{managedUserFullName ?? "-"}</Text>
       ),
     },
   ];

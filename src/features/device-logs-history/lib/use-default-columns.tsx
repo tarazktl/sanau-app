@@ -10,30 +10,34 @@ export const useDefaultColumns = () => {
       accessor: "createdAt",
       title: "Дата и время",
       render: ({ createdAt }) => (
-        <Text>{formatDateWithTime(createdAt, { showTime: true }) ?? "-"}</Text>
+        <Text size="xs">
+          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
+        </Text>
       ),
     },
     {
       accessor: "serviceName",
       title: "Сервис",
-      render: ({ serviceName }) => <Text>{serviceName ?? "-"}</Text>,
+      render: ({ serviceName }) => <Text size="xs">{serviceName ?? "-"}</Text>,
     },
     {
       accessor: "meterCommonType",
       title: "Тип устройства",
-      render: ({ meterCommonType }) => <Text>{meterCommonType ?? "-"}</Text>,
+      render: ({ meterCommonType }) => (
+        <Text size="xs">{meterCommonType ?? "-"}</Text>
+      ),
     },
     {
       accessor: "meterSerialNumber",
       title: "Серийный №",
       render: ({ meterSerialNumber }) => (
-        <Text>{meterSerialNumber ?? "-"}</Text>
+        <Text size="xs">{meterSerialNumber ?? "-"}</Text>
       ),
     },
     {
       accessor: "action",
       title: "Действие",
-      render: ({ action }) => <Text>{action ?? "-"}</Text>,
+      render: ({ action }) => <Text size="xs">{action ?? "-"}</Text>,
     },
   ];
 

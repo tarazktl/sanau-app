@@ -64,9 +64,6 @@ export const UsersLogsHistoryTable: TReactFC = () => {
         columns={columns}
         records={usersHistory?.data || []}
         borderRadius="xs"
-        style={{
-          height: "calc(100vh - 200px)",
-        }}
         withBorder
         fetching={isLoading}
         highlightOnHover

@@ -52,7 +52,6 @@ export const DevicesLogsHistoryTable: TReactFC = () => {
     <>
       <Grid mb="xs">
         <Grid.Col span="auto">
-          {" "}
           <TableSearchInput
             serialNumber={serialNumber}
             onSerialNumberChange={setSerialNumber}
@@ -63,9 +62,6 @@ export const DevicesLogsHistoryTable: TReactFC = () => {
         columns={columns}
         records={devicesHistory?.data || []}
         borderRadius="xs"
-        style={{
-          height: "calc(100vh - 200px)",
-        }}
         withBorder
         fetching={isLoading}
         highlightOnHover
