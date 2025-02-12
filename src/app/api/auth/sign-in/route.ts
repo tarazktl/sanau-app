@@ -5,10 +5,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { AUTH_TOKEN_COOKIE } from "@/shared/constants/authTokenCookie";
 import { authBaseApi } from "@/shared";
+import {
+  getServerCookie,
+  setServerCookie,
+} from "@/shared/api/get-server-cookie";
 
 export async function POST(req: NextRequest) {
   const { login, password } = await req.json();
-  const cookieStore = await cookies();
 
   try {
     const response = await authBaseApi(`account/login`, {
@@ -22,12 +25,8 @@ export async function POST(req: NextRequest) {
     console.log("response = ", response);
 
     const accessToken = response.accessToken;
-    const refreshToken = response.refreshToken;
 
-    await cookieStore.set(AUTH_TOKEN_COOKIE, accessToken, {
-      maxAge: 60 * 60 * 24 * 30,
-      path: "/",
-    });
+    await setServerCookie(AUTH_TOKEN_COOKIE, accessToken);
 
     return NextResponse.json({ message: "Успешно" }, { status: 200 });
   } catch (error) {
@@ -47,5 +46,6 @@ export async function POST(req: NextRequest) {
 
       return Response.json({ message: error }, { status: 500 });
     }
+    throw error;
   }
 }
