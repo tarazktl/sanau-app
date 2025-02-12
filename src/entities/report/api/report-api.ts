@@ -21,6 +21,9 @@ export const getReports = async (type: string): Promise<IReportType[]> => {
   const baseApi = await getBaseApi();
   return baseApi(`record/read/group`, {
     method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
     params: {
       type,
     },

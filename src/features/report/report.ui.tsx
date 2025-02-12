@@ -60,6 +60,8 @@ export const Report: TReactFC = () => {
     defaultValue: currentDate.toISOString(),
   });
 
+
+
   const { checkedKeys, setCheckedKeys } = useTreeStore();
 
   const report = useMemo(() => {
@@ -69,6 +71,8 @@ export const Report: TReactFC = () => {
 
     return reports?.find((item) => item.value === reportType);
   }, [reportType, reports]) as IReportType;
+
+  console.log("report = ", reports);
 
   const { mutate } = useMutation({
     mutationKey: ["downloadReport"],

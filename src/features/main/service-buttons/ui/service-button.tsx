@@ -1,8 +1,16 @@
 "use client";
 
-import { getServiceStatus } from "@/entities/service/api/service-api";
+import {
+  getServiceStatus,
+  updateServiceStatus,
+} from "@/entities/service/api/service-api";
 import { IServiceStatus } from "@/entities/service/types/service-status";
-import { TReactFC } from "@/shared";
+import {
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
+  TReactFC,
+} from "@/shared";
 import {
   Box,
   Card,
@@ -12,7 +20,8 @@ import {
   Switch,
   useMantineTheme,
 } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
+import { openConfirmModal } from "@mantine/modals";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface IServiceButtonProps {
   service: IServiceStatus;
@@ -20,6 +29,59 @@ interface IServiceButtonProps {
 
 export const ServiceButton: TReactFC<IServiceButtonProps> = ({ service }) => {
   const theme = useMantineTheme();
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutation({
+    mutationFn: () => updateServiceStatus(service.id),
+    onSuccess: (data) => {
+      showSuccessNotification({
+        updateId: "update-service-status",
+        notificationProps: {
+          title: "Изменение статуса сервиса",
+          message:
+            data?.message ?? service.active
+              ? "Сервис включен"
+              : "Сервис отключен",
+        },
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["service-status"],
+      });
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "update-service-status",
+        notificationProps: {
+          title: "Изменение статуса сервиса",
+          message: error.message ?? "Ошибка при изменении статуса сервиса",
+        },
+      });
+    },
+  });
+
+  const handleChange = () => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "update-service-status",
+        title: "Изменение статуса сервиса",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+    mutate();
+  };
+
+  const onOpenConfirmModal = () => {
+    openConfirmModal({
+      title: "Вы уверены?",
+      children: service.active
+        ? "Вы уверены, что хотите отключить сервис?"
+        : "Вы уверены, что хотите включить сервис?",
+      onConfirm: handleChange,
+      labels: {
+        confirm: service.active ? "Отключить" : "Включить",
+        cancel: "Отмена",
+      },
+    });
+  };
 
   return (
     <Card p="sm">
@@ -40,6 +102,7 @@ export const ServiceButton: TReactFC<IServiceButtonProps> = ({ service }) => {
           size="sm"
           checked={service.active}
           labelPosition="left"
+          onClick={onOpenConfirmModal}
         />
       </Group>
     </Card>

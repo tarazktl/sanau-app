@@ -9,7 +9,7 @@ export const getServiceStatus = async (): Promise<IServiceStatus[]> => {
 
 export const updateServiceStatus = async (
   serviceId: string
-): Promise<IServiceStatus> => {
+): Promise<{ message: string }> => {
   const baseApi = await getBaseApi();
   return baseApi(`meter-status/edit/${serviceId}`, {
     method: "PUT",
