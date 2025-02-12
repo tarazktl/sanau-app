@@ -28,13 +28,22 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconEdit,
+  IconInfoCircle,
   IconX,
   IconXboxX,
 } from "@tabler/icons-react";
 import { MODAL_ID_COEF_TRANSFORM } from "@/shared/global-id/modal-id.constants";
+import { useMeterStore } from "../lib/meter-store";
 
 export const MetersTable: TReactFC = () => {
   const key = "meters-table-columns";
+
+  const {
+    openedMeterInfoDrawer,
+    openedMeterInfoDrawerId,
+    setOpenedMeterInfoDrawer,
+    setOpenedMeterInfoDrawerId,
+  } = useMeterStore();
   const [deviceType, setDeviceType] = useQueryState("deviceType", {
     defaultValue: "",
   });
@@ -220,6 +229,16 @@ export const MetersTable: TReactFC = () => {
                 menuItems={
                   <>
                     <Menu.Item
+                      key="info-meter"
+                      leftSection={<IconInfoCircle size={18} />}
+                      onClick={() => {
+                        setOpenedMeterInfoDrawerId(id);
+                        setOpenedMeterInfoDrawer(true);
+                      }}
+                    >
+                      Информация
+                    </Menu.Item>
+                    <Menu.Item
                       key="edit-meter"
                       onClick={() => {
                         openAppModal(UpdateMeterModal.id, {
@@ -243,6 +262,7 @@ export const MetersTable: TReactFC = () => {
                     >
                       Активировать
                     </Menu.Item>
+
                     <Menu.Item
                       key="deactivate-meter"
                       disabled={!active}

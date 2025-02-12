@@ -78,9 +78,12 @@ export const getMeter = async ({
 }: {
   id: string;
   deviceTypeCode: string;
-}): Promise<any> => {
+}): Promise<{
+  title: string;
+  value: string;
+}[]> => {
   const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/meters/${id}`, {
+  return baseApi(`meter/${deviceTypeCode}/${id}`, {
     method: "GET",
   });
 };

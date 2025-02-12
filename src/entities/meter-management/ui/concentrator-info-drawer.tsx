@@ -39,6 +39,17 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
         id: openedConcentratorInfoDrawerId ?? "",
         deviceType,
       }),
+    select: (data) => {
+      return data.map((item) => ({
+        title: item.title,
+        value:
+          item.title.includes("updated_at") || item.title.includes("created_at")
+            ? formatDateWithTime(item.value, {
+                showTime: true,
+              })
+            : item.value,
+      }));
+    },
     enabled: !!openedConcentratorInfoDrawerId,
   });
 
@@ -46,6 +57,9 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
     <Drawer
       opened={openedConcentratorInfoDrawer}
       onClose={closeConcentratorInfoDrawer}
+      title={`Информация о концентраторе`}
+      size="lg"
+      position="right"
     >
       {match({
         isLoading: isLoading as boolean,
@@ -76,7 +90,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
               ]}
               records={
                 info?.map((item: { title: string; value: string }) => ({
-                  field: item.title,
+                  title: item.title,
                   value: item.value,
                 })) ?? []
               }

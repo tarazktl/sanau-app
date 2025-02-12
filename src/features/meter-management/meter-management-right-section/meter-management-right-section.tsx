@@ -19,6 +19,7 @@ import { MeterSearchTypeSelect } from "./ui/meter-search-type-select";
 import { IconPlus } from "@tabler/icons-react";
 import { openAppModal } from "@/features/modal/open-app-modal";
 import { MODAL_ID_CREATE_METER } from "@/shared/global-id/modal-id.constants";
+import { MeterInfoDrawer } from "./ui/meter-info-drawer";
 
 export const MeterManagementRightSection: TReactFC = () => {
   const [deviceType, setDeviceType] = useQueryState("deviceType", {
@@ -101,6 +102,9 @@ export const MeterManagementRightSection: TReactFC = () => {
           </Button>
         </Grid.Col>
       </Grid>
+      <MeterInfoDrawer
+        
+      />
       <MetersTable />
     </>
   );
