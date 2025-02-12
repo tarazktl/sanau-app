@@ -15,6 +15,7 @@ import { match, P } from "ts-pattern";
 import { useQueryState } from "nuqs";
 import { getMeter } from "@/entities/meter-management/api/device-meter-api";
 import { useMeterStore } from "../lib/meter-store";
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 
 export const MeterInfoDrawer: TReactFC = () => {
   const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
@@ -36,8 +37,10 @@ export const MeterInfoDrawer: TReactFC = () => {
         deviceTypeCode: deviceType ?? "",
       }),
     select: (data) => {
-      return data.map((item) => ({
+      return data.map((item, index) => ({
         title: item.title,
+        id: `meter-info-drawer-${index}`,
+        key: `meter-info-drawer-${index}`,
         value:
           item.title.includes("updated_at") || item.title.includes("created_at")
             ? formatDateWithTime(item.value, {
@@ -82,13 +85,36 @@ export const MeterInfoDrawer: TReactFC = () => {
               withColumnBorders
               columns={[
                 { title: "Поле", accessor: "title" },
-                { title: "Значение", accessor: "value" },
+                {
+                  title: "Значение",
+                  accessor: "value",
+                  render: ({ value }) => {
+                    if (value === true) {
+                      return <IconCircleCheck size={18} color="green" />;
+                    }
+
+                    if (value === false) {
+                      return <IconCircleX size={18} color="red" />;
+                    }
+
+                    return <Text size="xs">{value}</Text>;
+                  },
+                },
               ]}
               records={
-                info?.map((item: { title: string; value: string }) => ({
-                  title: item.title,
-                  value: item.value,
-                })) ?? []
+                info?.map(
+                  (item: {
+                    title: string;
+                    value: string;
+                    id: string;
+                    key: string;
+                  }) => ({
+                    title: item.title,
+                    value: item.value,
+                    id: item.id,
+                    key: item.key,
+                  })
+                ) ?? []
               }
             />
           </>

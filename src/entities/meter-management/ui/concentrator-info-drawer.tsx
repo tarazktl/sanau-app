@@ -18,6 +18,8 @@ import { useQuery } from "@tanstack/react-query";
 import { match, P } from "ts-pattern";
 import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
 import { useQueryState } from "nuqs";
+import { IconCircleX } from "@tabler/icons-react";
+import { IconCircleCheck } from "@tabler/icons-react";
 
 interface IConcentratorInfoDrawerProps {}
 
@@ -40,7 +42,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
         deviceType,
       }),
     select: (data) => {
-      return data.map((item) => ({
+      return data.map((item, index) => ({
         title: item.title,
         value:
           item.title.includes("updated_at") || item.title.includes("created_at")
@@ -48,6 +50,8 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
                 showTime: true,
               })
             : item.value,
+        id: `concentrator-info-drawer-${index}`,
+        key: `concentrator-info-drawer-${index}`,
       }));
     },
     enabled: !!openedConcentratorInfoDrawerId,
@@ -86,13 +90,36 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
               withColumnBorders
               columns={[
                 { title: "Поле", accessor: "title" },
-                { title: "Значение", accessor: "value" },
+                {
+                  title: "Значение",
+                  accessor: "value",
+                  render: ({ value }) => {
+                    if (value === true) {
+                      return <IconCircleCheck size={18} color="green" />;
+                    }
+
+                    if (value === false) {
+                      return <IconCircleX size={18} color="red" />;
+                    }
+
+                    return <Text size="xs">{value}</Text>;
+                  },
+                },
               ]}
               records={
-                info?.map((item: { title: string; value: string }) => ({
-                  title: item.title,
-                  value: item.value,
-                })) ?? []
+                info?.map(
+                  (item: {
+                    title: string;
+                    value: string;
+                    id: string;
+                    key: string;
+                  }) => ({
+                    title: item.title,
+                    value: item.value,
+                    id: item.id,
+                    key: item.key,
+                  })
+                ) ?? []
               }
             />
           </>
