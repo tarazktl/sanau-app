@@ -7,12 +7,10 @@ import { ISystemLog } from "@/entities/device-logs-history/types/devices-logs-hi
 export const useDefaultColumns = () => {
   const columns: DataTableColumn<ISystemLog>[] = [
     {
-      accessor: "createdAt",
-      title: "Дата и время",
-      render: ({ createdAt }) => (
-        <Text size="xs">
-          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
-        </Text>
+      accessor: "meterSerialNumber",
+      title: "Серийный №",
+      render: ({ meterSerialNumber }) => (
+        <Text size="xs">{meterSerialNumber ?? "-"}</Text>
       ),
     },
     {
@@ -28,10 +26,12 @@ export const useDefaultColumns = () => {
       ),
     },
     {
-      accessor: "meterSerialNumber",
-      title: "Серийный №",
-      render: ({ meterSerialNumber }) => (
-        <Text size="xs">{meterSerialNumber ?? "-"}</Text>
+      accessor: "createdAt",
+      title: "Дата и время",
+      render: ({ createdAt }) => (
+        <Text size="xs">
+          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
+        </Text>
       ),
     },
     {
