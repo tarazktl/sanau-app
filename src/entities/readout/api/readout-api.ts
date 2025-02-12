@@ -180,3 +180,28 @@ export const getReadoutFilterToken = async ({
     },
   });
 };
+
+export const getPieGraph = async (
+  meterId: string
+): Promise<{
+  degreeUA: number;
+  degreeUB: number;
+  degreeUC: number;
+  degreeIA: number;
+  degreeIB: number;
+  degreeIC: number;
+  ua: number;
+  ub: number;
+  uc: number;
+  ia: number;
+  ib: number;
+  ic: number;
+}> => {
+  const baseApi = await getBaseApi();
+  return baseApi("graph-data/vector", {
+    method: "GET",
+    params: {
+      id: meterId,
+    },
+  });
+};

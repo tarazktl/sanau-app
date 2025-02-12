@@ -33,7 +33,7 @@ export const useSegmentOptions = () => {
     return [
       ...baseChartOptions,
       {
-        value: "pieChart",
+        value: "vectorChart",
         label: (
           <Center>
             <IconChartPie3 size="1rem" />

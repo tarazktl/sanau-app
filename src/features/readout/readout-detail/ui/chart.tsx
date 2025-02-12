@@ -12,6 +12,8 @@ import { SanauLineChart } from "./line-chart";
 import { useQueryState } from "nuqs";
 import { BarChart } from "./bar-chart";
 import { match } from "ts-pattern";
+import { VectorChart } from "./vector-chart";
+import { VectorChartDetail } from "./vector-chart-detail";
 
 interface IChartProps {
   readoutData:
@@ -25,6 +27,10 @@ interface IChartProps {
 export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
   const [chartSegmentValue] = useQueryState("chartSegmentValue", {
     defaultValue: "barChart",
+  });
+
+  const [activeSelectedMeterId] = useQueryState("activeSelectedMeterId", {
+    defaultValue: "",
   });
 
   return (
@@ -54,6 +60,9 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
             )}
             {chartSegmentValue === "lineChart" && (
               <SanauLineChart readoutData={readoutData} />
+            )}
+            {chartSegmentValue === "vectorChart" && (
+              <VectorChartDetail meterId={activeSelectedMeterId} />
             )}
           </>
         ))}
