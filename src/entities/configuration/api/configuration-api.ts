@@ -310,3 +310,13 @@ export const addMetersToStructure = async (body: {
     body: body,
   });
 };
+
+export const getGroupById = async (params: {
+  id: string;
+  deviceType: string;
+}): Promise<any> => {
+  return baseApi("admin-system/info", {
+    method: "GET",
+    params,
+  });
+};

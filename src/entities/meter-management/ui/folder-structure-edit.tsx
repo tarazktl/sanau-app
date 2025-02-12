@@ -46,7 +46,11 @@ import "../lib/mainStyle.scss";
 import { openAppModal } from "@/features/modal/open-app-modal";
 import { StructureItem } from "./folder-structure-item";
 import { getFolderStructure } from "../api/meter-management-api";
-import { CreateFolderType, FolderStructure, UpdateFolderType } from "../types/meter-management-type";
+import {
+  CreateFolderType,
+  FolderStructure,
+  UpdateFolderType,
+} from "../types/meter-management-type";
 import { useRootFolderStructureMeters } from "../lib/use-structure-api";
 
 interface IConfigStructureTreeProps {
@@ -67,7 +71,8 @@ const useGetStructure = ({
   parentId: string | null;
   deviceTypeCode: string;
 }) => {
-  const { addChildren, setTreeData } = useFolderStructureTreeStore();
+  const { addChildren, setTreeData, openConcentratorInfoDrawer } =
+    useFolderStructureTreeStore();
 
   const { refetch, isSuccess, data, isLoading } = useQuery({
     queryKey: ["folder-structure", parentId, deviceTypeCode],
@@ -295,11 +300,13 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
         <Group justify="flex-end" mt="md">
           <Button
             leftSection={<IconPlus size={18} />}
-            onClick={() => handleAddGroup({
-              parentId: null,
-              type: "folder",
-              deviceTypeCode: deviceType,
-            })}
+            onClick={() =>
+              handleAddGroup({
+                parentId: null,
+                type: "folder",
+                deviceTypeCode: deviceType,
+              })
+            }
           >
             Добавить группу
           </Button>

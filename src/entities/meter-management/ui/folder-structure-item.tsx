@@ -22,6 +22,7 @@ import {
   IconDeviceFloppy,
   IconRecharging,
   IconRefresh,
+  IconInfoCircle,
 } from "@tabler/icons-react";
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +53,11 @@ const RenderStructureItem = ({
   openCreateModal?: (createNode: CreateFolderType) => void;
   openEditModal?: (updateNode: UpdateFolderType) => void;
 }) => {
-  const { removeNode } = useFolderStructureTreeStore();
+  const {
+    removeNode,
+    openConcentratorInfoDrawer,
+    setOpenedConcentratorInfoDrawerId,
+  } = useFolderStructureTreeStore();
   const theme = useMantineTheme();
   const queryClient = useQueryClient();
   const { meterType } = useParams();
@@ -227,6 +232,17 @@ const RenderStructureItem = ({
                   onClick={handleSynchronizationConcentrator}
                 >
                   Обновить список
+                </Menu.Item>
+              )}
+              {type === "concentrator" && (
+                <Menu.Item
+                  leftSection={<IconInfoCircle size={14} />}
+                  onClick={() => {
+                    setOpenedConcentratorInfoDrawerId(node.id);
+                    openConcentratorInfoDrawer();
+                  }}
+                >
+                  Информация
                 </Menu.Item>
               )}
               <Menu.Item

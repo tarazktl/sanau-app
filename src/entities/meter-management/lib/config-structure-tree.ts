@@ -23,6 +23,11 @@ interface TreeState {
     type: "folder" | "concentrator";
     port?: string;
   }) => void;
+  openedConcentratorInfoDrawer: boolean;
+  openConcentratorInfoDrawer: () => void;
+  closeConcentratorInfoDrawer: () => void;
+  openedConcentratorInfoDrawerId: string | null;
+  setOpenedConcentratorInfoDrawerId: (id: string | null) => void;
 }
 
 const removeNodeFromTree = (
@@ -234,4 +239,12 @@ export const useFolderStructureTreeStore = create<TreeState>((set) => ({
     set((state) => ({
       treeData: addNodeToTree(state.treeData, newNode),
     })),
+  openedConcentratorInfoDrawer: false,
+  openConcentratorInfoDrawer: () =>
+    set({ openedConcentratorInfoDrawer: true }),
+  closeConcentratorInfoDrawer: () =>
+    set({ openedConcentratorInfoDrawer: false }),
+  openedConcentratorInfoDrawerId: null,
+  setOpenedConcentratorInfoDrawerId: (id) =>
+    set({ openedConcentratorInfoDrawerId: id }),
 }));
