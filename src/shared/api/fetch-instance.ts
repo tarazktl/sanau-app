@@ -129,7 +129,7 @@ export const oFetch = async (
   // } else {
   //   return await res.text(); // Обычный текстовый ответ
   // }
-};
+}
 
 export const baseApi = ofetch.create({
   baseURL: BASE_PATH,
@@ -141,4 +141,8 @@ export const baseApi = ofetch.create({
       message: response._data.message ?? "Неизвестная ошибка",
     };
   },
+});
+
+export const frontApi = ofetch.create({
+  baseURL: "/api",
 });

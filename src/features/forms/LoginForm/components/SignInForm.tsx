@@ -40,13 +40,13 @@ export const SignInForm: TReactFC = () => {
   const { mutate, isPending, data } = useMutation({
     mutationKey: ["login"],
     mutationFn: loginUser,
-    onSuccess(data, variables, context) {
-      setCookie(AUTH_TOKEN_COOKIE, data?.accessToken, {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30, // 30 days
-        sameSite: "strict",
-        secure: process.env.NODE_ENV === "production",
-      });
+    onSuccess() {
+      // setCookie(AUTH_TOKEN_COOKIE, data?.accessToken, {
+      //   path: "/",
+      //   maxAge: 60 * 60 * 24 * 30, // 30 days
+      //   sameSite: "strict",
+      //   secure: process.env.NODE_ENV === "production",
+      // });
 
       showSuccessNotification({
         updateId: "login",

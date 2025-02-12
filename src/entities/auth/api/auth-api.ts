@@ -1,4 +1,4 @@
-import { oFetch } from "@/shared";
+import { baseApi, frontApi } from "@/shared";
 
 export const loginUser = async (credentials: {
   login: string;
@@ -6,11 +6,8 @@ export const loginUser = async (credentials: {
 }): Promise<{
   accessToken: string;
 }> => {
-  return oFetch("account/login", {
+  return frontApi("auth/sign-in", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: credentials,
   });
 };
