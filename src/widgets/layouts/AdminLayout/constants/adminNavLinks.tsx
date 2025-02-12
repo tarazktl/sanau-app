@@ -33,7 +33,7 @@ const ICON_SIZE = 20;
 
 export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
   {
-    href: "/main",
+    href: "/",
     // icon: <IconComponents size={ICON_SIZE} stroke={1.5} />,
     icon: <IconMain />,
     label: "Главная",
