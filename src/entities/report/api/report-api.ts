@@ -1,4 +1,4 @@
-import { baseApi, oFetch } from "@/shared";
+import { getBaseApi } from "@/shared";
 import {
   DownloadReportParam,
   IConcentrator,
@@ -7,31 +7,28 @@ import {
 } from "../types/report-type";
 
 export const getMeter = async (type: string): Promise<IReportMeter[]> => {
-  return oFetch(
-    `admin-system/group/meter/search-group`,
-    {
-      method: "GET",
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`admin-system/group/meter/search-group`, {
+    method: "GET",
+    params: {
       type,
-    }
-  );
+    },
+  });
 };
 
 // Функция для получения отчетов
 export const getReports = async (type: string): Promise<IReportType[]> => {
-  return oFetch(
-    `record/read/group`,
-    {
-      method: "GET",
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`record/read/group`, {
+    method: "GET",
+    params: {
       type,
-    }
-  );
+    },
+  });
 };
 
 export const getConcentrators = async (): Promise<IConcentrator[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/all/concentrators?text=", {
     method: "GET",
   });
@@ -40,6 +37,7 @@ export const getConcentrators = async (): Promise<IConcentrator[]> => {
 export const downloadReport = async (
   body: DownloadReportParam
 ): Promise<Blob> => {
+  const baseApi = await getBaseApi();
   const res = baseApi(`record/read/group`, {
     method: "POST",
     body,

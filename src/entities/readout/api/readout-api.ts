@@ -1,8 +1,7 @@
 import {
-  baseApi,
   BaseQueryResponse,
+  getBaseApi,
   IPagination,
-  oFetch,
   PAGE_SIZE,
   TElectricDeviceType,
   TMeterType,
@@ -30,23 +29,18 @@ export const getReadoutMeters = async ({
   searchField: SearchField;
   meterStatus: TMeterStatus;
 } & IPagination): Promise<BaseQueryResponse<IReadoutMeter>> => {
-  return oFetch(
-    "admin-system/group/meter/united/meter/by/key/search",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/group/meter/united/meter/by/key/search", {
+    method: "GET",
+    params: {
       field: searchField,
       query: searchText,
       key: meterId,
       status: meterStatus,
       page,
       size: PAGE_SIZE,
-    }
-  );
+    },
+  });
 };
 
 export const getAllReadoutMeterIds = async ({
@@ -56,55 +50,40 @@ export const getAllReadoutMeterIds = async ({
   meterId: string;
   status: TMeterStatus;
 }): Promise<string[]> => {
-  return oFetch(
-    "admin-system/group/meter/ids/by-parent-key",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/group/meter/ids/by-parent-key", {
+    method: "GET",
+    params: {
       uuid: meterId,
       status,
-    }
-  );
+    },
+  });
 };
 
 export const getMeterInfo = async (
   meterId: string,
   type: TElectricDeviceType
 ): Promise<DetailMeterInfo> => {
-  return oFetch(
-    "read-data/info",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("read-data/info", {
+    method: "GET",
+    params: {
       id: meterId,
       type: type,
-    }
-  );
+    },
+  });
 };
 
 export const getMeterInfoByMeterIds = async (
   meterIds: string
 ): Promise<IReadoutMeter[]> => {
-  return oFetch(
-    "admin-system/id/by-meter",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/id/by-meter", {
+    method: "GET",
+    params: {
       meterIds: meterIds,
-    }
-  );
+    },
+  });
 };
 
 export const getReadout = async ({
@@ -132,6 +111,7 @@ export const getReadout = async ({
     IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout
   >
 > => {
+  const baseApi = await getBaseApi();
   return baseApi("readout", {
     method: "GET",
     params: {
@@ -157,6 +137,7 @@ export const getReadoutIntegration = async (credentials: {
   meterType: TMeterType | string;
   parameterValue: string;
 }): Promise<{ token: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("readout/integration", {
     method: "POST",
     params: {
@@ -177,6 +158,7 @@ export const getMeterIdsToken = async ({
 }: {
   meterIds: string[];
 }): Promise<{ token: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("readout/token", {
     method: "POST",
     body: {
@@ -190,6 +172,7 @@ export const getReadoutFilterToken = async ({
 }: {
   meterIdsToken: string;
 }): Promise<{ data: IReadoutFilterToken[] }> => {
+  const baseApi = await getBaseApi();
   return baseApi("readout/token", {
     method: "GET",
     params: {

@@ -2,7 +2,7 @@
 // import { ISuccessStatusResponce } from '@/shared/types/ISuccessStatusResponce';
 // import { IConfigType, IMeterGroupType } from '../types';
 
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import { IConfigType, IMeterConfig } from "../types/configuration-type";
 
 // export const configApi = baseApi.injectEndpoints({
@@ -218,6 +218,7 @@ import { IConfigType, IMeterConfig } from "../types/configuration-type";
 export const reorderConfig = async (
   body: { parentKey: string | null; childKey: string }[]
 ): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/save", {
     method: "POST",
     body,
@@ -230,7 +231,7 @@ export const addStructure = async (params: {
   parentId: string | null;
 }): Promise<void> => {
   const { title, type, parentId } = params;
-
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/create", {
     method: "POST",
     body: {
@@ -248,6 +249,7 @@ export const updateStructure = async (params: {
   parentId: string | null;
 }): Promise<void> => {
   const { title, key, parentId } = params;
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/edit-group-title", {
     method: "POST",
     body: {
@@ -259,6 +261,7 @@ export const updateStructure = async (params: {
 };
 
 export const deleteStructure = async (key: string): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/delete", {
     method: "POST",
     body: {
@@ -270,6 +273,7 @@ export const deleteStructure = async (key: string): Promise<void> => {
 export const getStructureList = async (
   type: string
 ): Promise<IConfigType[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/list", {
     method: "GET",
     params: {
@@ -286,6 +290,7 @@ export const getDevices = async (
     id: string;
   }[]
 > => {
+  const baseApi = await getBaseApi();
   return baseApi(`admin-system/get/device-type?type=${type}`, {
     method: "GET",
   });
@@ -296,6 +301,7 @@ export const getAllMetersInStructure = async (params: {
   type: string;
   deviceType: string;
 }): Promise<IMeterConfig[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/find/by/key", {
     params,
   });
@@ -305,6 +311,7 @@ export const addMetersToStructure = async (body: {
   groupId: string;
   childId: string[];
 }): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/add-meters", {
     method: "POST",
     body: body,
@@ -315,6 +322,7 @@ export const getGroupById = async (params: {
   id: string;
   deviceType: string;
 }): Promise<any> => {
+  const baseApi = await getBaseApi();
   return baseApi("concentrator/info-columns", {
     method: "GET",
     params,
@@ -330,6 +338,7 @@ export const getConcentratorInfoTableData = async (params: {
     value: string;
   }[]
 > => {
+  const baseApi = await getBaseApi();
   return baseApi(`concentrator/${params.id}/table-data`, {
     method: "GET",
     params: {

@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import {
   IAnalyticAllMeters,
   IAnalyticChart,
@@ -10,6 +10,7 @@ import {
 export const getAnalytics = async (
   params: IAnalyticsParamType
 ): Promise<IAnalyticsDataType> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/analytic/minmax-data-info", {
     method: "GET",
     params,
@@ -19,6 +20,7 @@ export const getAnalytics = async (
 export const getTopMeters = async (
   params: IAnalyticsParamType
 ): Promise<IAnalyticsTopMeters> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/analytic/top-meters", {
     method: "GET",
     params,
@@ -28,6 +30,7 @@ export const getTopMeters = async (
 export const getAllMeters = async (
   params: IAnalyticsParamType
 ): Promise<IAnalyticAllMeters> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/analytic/all-meter-types-data", {
     method: "GET",
     params,
@@ -37,6 +40,7 @@ export const getAllMeters = async (
 export const getChart = async (
   params: IAnalyticsParamType
 ): Promise<IAnalyticChart> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/analytic/graph-info", {
     method: "GET",
     params,
@@ -46,6 +50,7 @@ export const getChart = async (
 export const checkStatus = async (
   params: IAnalyticsParamType
 ): Promise<{ status: boolean }> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/analytic/status", {
     method: "GET",
     params,

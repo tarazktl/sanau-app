@@ -19,7 +19,6 @@ import {
   createProvider,
 } from "@/shared/context/compose-providers";
 import { getThemeWithFont } from "../theme";
-import { oFetch } from "@/shared";
 import { Inter } from "next/font/google";
 import { ContextMenuProvider } from "mantine-contextmenu";
 import { NuqsAdapter } from "nuqs/adapters/next/app";

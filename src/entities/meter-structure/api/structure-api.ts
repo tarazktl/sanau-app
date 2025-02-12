@@ -1,4 +1,4 @@
-import { oFetch, TMeterType } from "@/shared";
+import { getBaseApi, TMeterType } from "@/shared";
 import { IStructure, TMeterStatus } from "../types/structureType";
 
 export const getRootStructureMeters = async ({
@@ -13,19 +13,13 @@ export const getRootStructureMeters = async ({
     type,
     status,
   };
-
-  return oFetch(
-    "admin-system/group/meter/search-group",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/group/meter/search-group", {
+    method: "GET",
+    params: {
       ...params,
-    }
-  );
+    },
+  });
 };
 
 export const getStructureChildren = async ({
@@ -39,18 +33,11 @@ export const getStructureChildren = async ({
     uuid: meterStructureId,
     status,
   };
-
-  return oFetch(
-    "admin-system/group/meter/search-group-children",
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/group/meter/search-group-children", {
+    method: "GET",
+    params: {
       ...params,
-    }
-  );
+    },
+  });
 };
-

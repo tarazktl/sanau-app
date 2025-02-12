@@ -1,7 +1,8 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import { ICurrentUser, ProfileUserHistory } from "../types/current-user-types";
 
 export const getCurrentUser = async (): Promise<ICurrentUser> => {
+  const baseApi = await getBaseApi();
   const response = await baseApi("admin-system/user-profile");
 
   return response;
@@ -10,6 +11,7 @@ export const getCurrentUser = async (): Promise<ICurrentUser> => {
 export const updateCurrentUser = async (
   body: ICurrentUser
 ): Promise<ICurrentUser> => {
+  const baseApi = await getBaseApi();
   const response = await baseApi("admin-system/user-profile/update", {
     method: "POST",
     body,
@@ -18,6 +20,7 @@ export const updateCurrentUser = async (
 };
 
 export const getProfileHistory = async (): Promise<ProfileUserHistory> => {
+  const baseApi = await getBaseApi();
   const response = await baseApi(
     "admin-system/user-profile/authentication-history"
   );

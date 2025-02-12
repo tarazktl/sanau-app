@@ -1,7 +1,7 @@
-import { oFetch } from "@/shared";
-import { BASE_PATH, PAGE_SIZE } from "@/shared/constants";
+import { PAGE_SIZE } from "@/shared/constants";
 import { BaseQueryResponse } from "@/shared/types";
 import { MeterAttachment } from "../types/meter-attachment-type";
+import { getBaseApi } from "@/shared";
 
 // Функция для загрузки фотографии
 export const uploadPhoto = async (credentials: {
@@ -17,17 +17,15 @@ export const uploadPhoto = async (credentials: {
 
   const params = { id, dateTime, total };
   const controller = new AbortController();
+  const baseApi = await getBaseApi();
 
-  return oFetch(
-    `reading/upload`,
-    {
-      signal: controller.signal,
-      method: "POST",
+  return baseApi(`reading/upload`, {
+    signal: controller.signal,
+    method: "POST",
 
-      body,
-    },
-    params
-  );
+    body,
+    params,
+  });
 };
 
 // Функция для загрузки документа
@@ -45,17 +43,13 @@ export const uploadDocument = async (credentials: {
   const params = { id, dateTime, name };
 
   const controller = new AbortController();
-
-  return oFetch(
-    `reading/upload/document`,
-    {
-      signal: controller.signal,
-      method: "POST",
-
-      body,
-    },
-    params
-  );
+  const baseApi = await getBaseApi();
+  return baseApi(`reading/upload/document`, {
+    signal: controller.signal,
+    method: "POST",
+    body,
+    params,
+  });
 };
 
 // Функция для получения фотографий
@@ -66,16 +60,14 @@ export const getAttachments = async (params: {
   toDate: string | null;
   type: "img" | "document";
 }): Promise<BaseQueryResponse<MeterAttachment, "content">> => {
-  return oFetch(
-    `reading/get`,
-    {
-      method: "GET",
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`reading/get`, {
+    method: "GET",
+    params: {
       ...params,
       size: PAGE_SIZE,
-    }
-  );
+    },
+  });
 };
 
 // Функция для удаления фотографии
@@ -83,14 +75,11 @@ export const deleteAttachment = async (credentials: {
   id: string;
 }): Promise<MeterAttachment> => {
   const { id } = credentials;
-
-  return oFetch(
-    `reading/delete`,
-    {
-      method: "DELETE",
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`reading/delete`, {
+    method: "DELETE",
+    params: {
       id,
-    }
-  );
+    },
+  });
 };

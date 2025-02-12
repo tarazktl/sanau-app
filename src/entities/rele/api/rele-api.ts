@@ -1,20 +1,18 @@
-import { oFetch, TElectricDeviceType } from "@/shared";
+import { getBaseApi, TElectricDeviceType } from "@/shared";
 import { Rele } from "../types/rele-types";
 
 export const getReleInfoById = async (
   id: string,
   type: TElectricDeviceType
 ): Promise<Rele> => {
-  return oFetch(
-    `relay`,
-    {
-      method: "GET",
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`relay`, {
+    method: "GET",
+    params: {
       id,
       deviceType: type,
-    }
-  );
+    },
+  });
 };
 
 export const confirmReleUpdateAction = async (
@@ -22,14 +20,12 @@ export const confirmReleUpdateAction = async (
   type: TElectricDeviceType,
   password: string
 ): Promise<void> => {
-  return oFetch(
-    `relay/${id}`,
-    {
-      method: "PUT",
-      body: { password },
-    },
-    {
+  const baseApi = await getBaseApi();
+  return baseApi(`relay/${id}`, {
+    method: "PUT",
+    body: { password },
+    params: {
       deviceType: type,
-    }
-  );
+    },
+  });
 };

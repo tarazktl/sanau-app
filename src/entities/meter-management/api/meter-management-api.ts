@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import {
   CreateFolderType,
   DeviceType,
@@ -9,6 +9,7 @@ import {
 export const getDeviceTypes = async (
   meterType: string
 ): Promise<DeviceType[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("device-types", {
     method: "GET",
     params: {
@@ -26,6 +27,7 @@ export const getFolderStructure = async ({
   parentId?: string | null;
   deviceTypeCode: string;
 }): Promise<FolderStructure[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("device-type/folder", {
     method: "GET",
     params: {
@@ -39,6 +41,7 @@ export const getFolderStructure = async ({
 export const createFolder = async (
   body: CreateFolderType
 ): Promise<FolderStructure> => {
+  const baseApi = await getBaseApi();
   return baseApi("device-type/folder", {
     method: "POST",
     body,
@@ -47,6 +50,7 @@ export const createFolder = async (
 
 export const updateFolder = async (body: UpdateFolderType) => {
   const { id, ...rest } = body;
+  const baseApi = await getBaseApi();
   return baseApi(`device-type/folder/${id}`, {
     method: "PUT",
     body: rest,
@@ -60,6 +64,7 @@ export const deleteFolder = async ({
   id: string;
   deviceTypeCode: string;
 }) => {
+  const baseApi = await getBaseApi();
   return baseApi(`device-type/${deviceTypeCode}/${id}`, {
     method: "DELETE",
   });

@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import { IPaginatedUserLogs } from "../types/users-logs-history-types";
 
 export const getUsersHistory = async ({
@@ -16,6 +16,7 @@ export const getUsersHistory = async ({
   action?: string;
   role?: string;
 }): Promise<IPaginatedUserLogs> => {
+  const baseApi = await getBaseApi();
   return baseApi("logs/users", {
     method: "GET",
     params: {

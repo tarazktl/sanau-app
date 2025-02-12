@@ -2,7 +2,6 @@ import { NextPage } from "next";
 import { getPageMetadataResolver } from "@/shared";
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Suspense } from "react";
-import { Box } from "@mantine/core";
 import { UsersLogsHistoryPanel } from "@/widgets/users-logs-history-panel/users-logs-history-panel";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
@@ -16,11 +15,11 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
 
 const LogsEmployee: NextPage = () => {
   return (
-    <AdminLayoutBodyContainer withPadding>
-      <Suspense fallback={<Box>Loading...</Box>}>
+    <Suspense fallback={<div>Loading...</div>}>
+      <AdminLayoutBodyContainer withPadding>
         <UsersLogsHistoryPanel />
-      </Suspense>
-    </AdminLayoutBodyContainer>
+      </AdminLayoutBodyContainer>
+    </Suspense>
   );
 };
 

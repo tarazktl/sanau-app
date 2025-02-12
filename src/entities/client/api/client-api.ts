@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import {
   Client,
   ICreateClientFl,
@@ -21,6 +21,7 @@ export const getClients = async ({
   types?: string[];
   to: string | null;
 }): Promise<IPaginatedClient> => {
+  const baseApi = await getBaseApi();
   return baseApi("user-management/search", {
     method: "POST",
     params: {
@@ -35,6 +36,7 @@ export const getClients = async ({
 };
 
 export const deleteСlientById = async (id: string): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("user-management/deactivate/user", {
     method: "PUT",
     body: {
@@ -46,6 +48,7 @@ export const deleteСlientById = async (id: string): Promise<void> => {
 export const createClientYl = async (
   clientData: ICreateClientYl
 ): Promise<{ message: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("user-management/register/ul", {
     method: "POST",
     body: clientData,
@@ -55,6 +58,7 @@ export const createClientYl = async (
 export const updateClientYl = async (
   clientData: ICreateClientYl
 ): Promise<{ message: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("/user-management/edit/ul", {
     method: "PUT",
     body: clientData,
@@ -64,6 +68,7 @@ export const updateClientYl = async (
 export const createClientFl = async (
   clientData: ICreateClientFl
 ): Promise<{ message: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("user-management/register/fl", {
     method: "POST",
     body: clientData,
@@ -73,6 +78,7 @@ export const createClientFl = async (
 export const updateClientFl = async (
   clientData: ICreateClientFl
 ): Promise<{ message: string }> => {
+  const baseApi = await getBaseApi();
   return baseApi("/user-management/edit/fl", {
     method: "PUT",
     body: clientData,
@@ -80,5 +86,6 @@ export const updateClientFl = async (
 };
 
 export const getClientById = async (clientId: string): Promise<Client> => {
+  const baseApi = await getBaseApi();
   return baseApi(`user-management/ul/personal/area/${clientId}`);
 };

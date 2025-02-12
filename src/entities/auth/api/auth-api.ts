@@ -1,4 +1,4 @@
-import { baseApi, frontApi } from "@/shared";
+import { frontApi } from "@/shared";
 
 export const loginUser = async (credentials: {
   login: string;

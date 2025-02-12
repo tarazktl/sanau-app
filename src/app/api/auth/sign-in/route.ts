@@ -4,14 +4,14 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import { AUTH_TOKEN_COOKIE } from "@/shared/constants/authTokenCookie";
-import { baseApi } from "@/shared";
+import { authBaseApi } from "@/shared";
 
 export async function POST(req: NextRequest) {
   const { login, password } = await req.json();
   const cookieStore = await cookies();
 
   try {
-    const response = await baseApi(`account/login`, {
+    const response = await authBaseApi(`account/login`, {
       method: "POST",
       body: {
         login,

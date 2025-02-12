@@ -1,9 +1,8 @@
 import {
-  baseApi,
   BaseQueryResponse,
   IPagination,
-  oFetch,
   PAGE_SIZE,
+  getBaseApi,
 } from "@/shared";
 import {
   ICreateOperator,
@@ -18,6 +17,7 @@ export const getOperators = async ({
 }: IPagination & {
   query: string;
 }): Promise<BaseQueryResponse<IOperator>> => {
+  const baseApi = await getBaseApi();
   return baseApi("operators", {
     method: "GET",
     params: {
@@ -35,6 +35,7 @@ export const getOperators = async ({
 };
 
 export const deleteOperator = async (id: string): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/operators/delete/by/id", {
     method: "POST",
     params: {
@@ -44,6 +45,7 @@ export const deleteOperator = async (id: string): Promise<void> => {
 };
 
 export const getOperatorById = async (id: string): Promise<IOperator> => {
+  const baseApi = await getBaseApi();
   return baseApi(`operators/${id}`, {
     method: "GET",
     params: {
@@ -57,6 +59,7 @@ export const createOperator = async (
 ): Promise<{
   message: string;
 }> => {
+  const baseApi = await getBaseApi();
   return baseApi("operators", {
     method: "POST",
     body,
@@ -69,6 +72,7 @@ export const updateOperator = async (
   message: string;
 }> => {
   const { id, ...rest } = body;
+  const baseApi = await getBaseApi();
   return baseApi(`operators/${id}`, {
     method: "PUT",
     body: {
@@ -79,18 +83,21 @@ export const updateOperator = async (
 export const getPrivileges = async (): Promise<{
   [key: string]: { id: string; code: string; name: string }[];
 }> => {
+  const baseApi = await getBaseApi();
   return baseApi("privileges", {
     method: "GET",
   });
 };
 
 export const getAllGroups = async (): Promise<IOperatorPermissionGroup> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/permission/get-all-group", {
     method: "GET",
   });
 };
 
 export const getAccessibleGroups = async (login: string): Promise<string[]> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/permission/get-groups-of-users", {
     method: "GET",
     params: {
@@ -106,6 +113,7 @@ export const updatePermission = async ({
   login: string;
   uuidListGroup: string[];
 }): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi(`admin-system/group/meter/permission/update-groups-by-login`, {
     method: "POST",
     body: {
@@ -116,6 +124,7 @@ export const updatePermission = async ({
 };
 
 export const downloadOperatorExcel = async (): Promise<any> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/operators/list/excel", {
     method: "POST",
     responseType: "blob",
@@ -123,6 +132,7 @@ export const downloadOperatorExcel = async (): Promise<any> => {
 };
 
 export const updateAllPermission = async (): Promise<void> => {
+  const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/permission/update-groups-by-login", {
     method: "POST",
     body: {

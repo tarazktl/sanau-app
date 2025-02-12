@@ -16,11 +16,11 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
 
 const LogsDevices: NextPage = () => {
   return (
-    <AdminLayoutBodyContainer withPadding>
-      <Suspense fallback={<Box>Loading...</Box>}>
+    <Suspense fallback={<Box>Loading...</Box>}>
+      <AdminLayoutBodyContainer withPadding>
         <DevicesLogsHistoryPanel />
-      </Suspense>
-    </AdminLayoutBodyContainer>
+      </AdminLayoutBodyContainer>
+    </Suspense>
   );
 };
 

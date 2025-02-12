@@ -1,5 +1,4 @@
 import Link from "next/link";
-
 import imageUrl from "../../public/images/error-404.png";
 import { Button } from "@mantine/core";
 import { IconReload } from "@tabler/icons-react";
@@ -18,15 +17,11 @@ export default function NotFound() {
     >
       <h2>404 - Страница не найдена</h2>
       <Image width={300} alt="Error" height={300} src={imageUrl} />
-      <Button
-        variant="light"
-        leftSection={<IconReload size={18} />}
-        component={Link}
-        href="/"
-        passHref
-      >
-        Вернуться на главную
-      </Button>
+      <Link href="/">
+        <Button variant="light" leftSection={<IconReload size={18} />}>
+          Вернуться на главную
+        </Button>
+      </Link>
     </div>
   );
 }

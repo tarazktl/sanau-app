@@ -12,8 +12,10 @@ import {
   Text,
 } from "@mantine/core";
 import NextImage from "next/image";
+import { Suspense } from "react";
 const SignInPage = () => {
   return (
+    <Suspense fallback={<div>Loading...</div>}>
     <Box
       style={{
         display: "grid",
@@ -89,9 +91,10 @@ const SignInPage = () => {
           padding: "160px 140px 0 50px",
         }}
       >
-        <SignInForm />
+          <SignInForm />
+        </Box>
       </Box>
-    </Box>
+    </Suspense>
   );
 };
 

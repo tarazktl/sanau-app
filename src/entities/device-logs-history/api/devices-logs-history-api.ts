@@ -1,4 +1,4 @@
-import { baseApi } from "@/shared";
+import { getBaseApi } from "@/shared";
 import { IPaginatedSystemLogs } from "../types/devices-logs-history-types";
 
 export const getSystemHistory = async ({
@@ -18,6 +18,7 @@ export const getSystemHistory = async ({
   serviceName?: string;
   action?: string;
 }): Promise<IPaginatedSystemLogs> => {
+  const baseApi = await getBaseApi();
   return baseApi("/logs/system", {
     method: "GET",
     params: {
