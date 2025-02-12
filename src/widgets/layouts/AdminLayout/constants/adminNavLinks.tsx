@@ -15,6 +15,7 @@ import {
   IconLogs,
   IconNews,
   IconRobot,
+  IconSettingsBolt,
   IconStack2,
   IconUserCheck,
   IconUsers,
@@ -62,7 +63,7 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     label: "Управление нагрузкой",
   },
   {
-    icon: <IconUsers size={ICON_SIZE} stroke={1.5} />,
+    icon: <IconSettingsBolt size={ICON_SIZE} stroke={1.5} />,
     label: "Конфигурация системы",
     links: [
       {
@@ -127,7 +128,7 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     //requiredPermissions: [privilege.ONBOARDING_VIEW],
   },
   {
-    icon: <IconNews size={ICON_SIZE} stroke={1.5} />,
+    icon: <IconUsers size={ICON_SIZE} stroke={1.5} />,
     label: "Пользователей",
     // requiredPermissions: [
     //   privilege.ROLE_CREATE,
