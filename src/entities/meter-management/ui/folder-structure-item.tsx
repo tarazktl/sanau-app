@@ -177,7 +177,7 @@ const RenderStructureItem = ({
             : "transparent",
       }}
     >
-      <Group gap={5} justify="space-between" align="center">
+      <Group gap={5} justify="space-between" align="center" wrap="nowrap">
         <ThemeIcon variant="light" color="gray" size="md">
           {node.type === "folder" ? (
             <IconFolder size={18} />

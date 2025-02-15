@@ -26,10 +26,10 @@ export const createMeter = async (meter: {
 
 export const updateMeter = async (meter: any): Promise<any> => {
   const baseApi = await getBaseApi();
-  const { deviceTypeCode, folderId } = meter;
+  const { deviceTypeCode, folderId, ...rest } = meter;
   return baseApi(`meter`, {
     method: "PUT",
-    body: meter,
+    body: rest,
     params: {
       deviceTypeCode,
       folderId,

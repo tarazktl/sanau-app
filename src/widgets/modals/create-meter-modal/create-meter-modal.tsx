@@ -125,6 +125,21 @@ export const CreateMeterModalForm: TReactFC<{
     deviceTypeCode,
   } = formProps.data || {};
 
+  const form = useForm({
+    initialValues: {
+      alphaType: "",
+      connectionType: "",
+      deviceId: "",
+      deviceTypeCode: deviceTypeCode,
+      folderId: "",
+      ip: "",
+      password: "",
+      port: "",
+      serial: "",
+      type: "",
+    },
+  });
+
   const { data: alphaMeterTypes } = useQuery({
     queryKey: ["alphaMeterTypes"],
     queryFn: getAlphaMeterTypes,
@@ -139,6 +154,7 @@ export const CreateMeterModalForm: TReactFC<{
   const { data: connectionTypes } = useQuery({
     queryKey: ["connectionTypes"],
     queryFn: () => getConnectionTypes({ alphaType: form.values.alphaType }),
+    enabled: form.values.alphaType === "AS220",
   });
 
   const {
@@ -171,21 +187,6 @@ export const CreateMeterModalForm: TReactFC<{
           message: error.message ?? "Не удалось создать счетчик",
         },
       });
-    },
-  });
-
-  const form = useForm({
-    initialValues: {
-      alphaType: "",
-      connectionType: "",
-      deviceId: "",
-      deviceTypeCode: deviceTypeCode,
-      folderId: "",
-      ip: "",
-      password: "",
-      port: "",
-      serial: "",
-      type: "",
     },
   });
 
