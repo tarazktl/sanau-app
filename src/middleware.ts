@@ -21,7 +21,7 @@ export function checkTokenExpiration(token: any) {
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAuthPage = pathname.includes("/auth");
-  const authTokenCookie = request.cookies.get(AUTH_TOKEN_COOKIE);
+  const authTokenCookie = await request.cookies.get(AUTH_TOKEN_COOKIE);
 
   try {
     if (authTokenCookie?.value) {
