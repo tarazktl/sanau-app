@@ -179,7 +179,7 @@ export const CreateMeterModalForm: TReactFC<{
       alphaType: "",
       connectionType: "",
       deviceId: "",
-      deviceTypeCode: "",
+      deviceTypeCode: deviceTypeCode,
       folderId: "",
       ip: "",
       password: "",
