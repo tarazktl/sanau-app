@@ -1,4 +1,4 @@
-import { UploadAttachmentModal } from "@/widgets/modals/create-shop/upload-attachment-modal";
+import { UploadAttachmentModal } from "@/widgets/modals/upload-attachment-modal/upload-attachment-modal";
 
 import { OpenContextModal } from "@/shared/types";
 
@@ -11,6 +11,7 @@ import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-f
 import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
 import { CreateMeterModal } from "@/widgets/modals/create-meter-modal/create-meter-modal";
 import { CoefTransformModal } from "@/widgets/modals/coef-transform-modal/coef-transform-modal";
+import { BillingModal } from "@/widgets/modals/billing-modal/billing-modal";
 
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
@@ -22,6 +23,7 @@ export const globalModalList = {
   [UpdateMeterModal.id]: UpdateMeterModal.Component,
   [CreateMeterModal.id]: CreateMeterModal.Component,
   [CoefTransformModal.id]: CoefTransformModal.Component,
+  [BillingModal.id]: BillingModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -54,6 +56,7 @@ type ModalDict = {
   [CoefTransformModal.id]: React.ComponentProps<
     typeof CoefTransformModal.Component
   >["innerProps"];
+  [BillingModal.id]: React.ComponentProps<typeof BillingModal.Component>["innerProps"];
 };
 
 export type ModalInnerProps<T extends AppModals> = ModalDict[T];
@@ -106,6 +109,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
     size: 400,
     styles,
   },
+  [BillingModal.id]: {
+    modal: BillingModal.id,
+    size: 800,
+    styles,
+  },
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
@@ -120,4 +128,5 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [UpdateMeterModal.id]: {},
   [CreateMeterModal.id]: {},
   [CoefTransformModal.id]: {},
+  [BillingModal.id]: {},
 } as const;

@@ -1,1 +1,1 @@
-export const HOME_PAGE_PATH = '/';
+export const HOME_PAGE_PATH = '/billing';
