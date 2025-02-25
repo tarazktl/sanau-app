@@ -2,7 +2,7 @@ export const privilegeOptions = {
   main: [
     { value: "1", label: "Считывание показаний" },
     { value: "2", label: "Мониторинг показаний" },
-    { value: "13", label: "Доступ к Sanau Mobile" },
+    { value: "13", label: "Доступ к SANAU Mobile" },
   ],
   configuration: [
     { value: "7", label: "Управление группами" },

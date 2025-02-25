@@ -23,9 +23,9 @@
   height: 70px;
   font-size: 20px;
   border-radius: 20px;
-  background-color: black;
+  background-color: var(--mantine-color-pastelBlack-7);
   color: white;
 }
 .button:hover {
-  background-color: #333;
+  background-color: var(--mantine-color-pastelBlack-8);
 }

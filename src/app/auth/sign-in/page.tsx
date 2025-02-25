@@ -16,81 +16,111 @@ import { Suspense } from "react";
 const SignInPage = () => {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-    <Box
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1.2fr 1fr",
-        gridTemplateRows: "1fr",
-        maxHeight: "calc(100vh",
-        //  overflow: "hidden",
-        backgroundColor: "#E9EEF3",
-      }}
-    >
       <Box
-        p="md"
         style={{
-          height: "100vh",
-          borderRadius: "12px",
-          overflow: "hidden",
-          width: "100%",
+          display: "grid",
+          gridTemplateColumns: "1.2fr 1fr",
+          gridTemplateRows: "1fr",
+          maxHeight: "calc(100vh",
+          //  overflow: "hidden",
           backgroundColor: "#E9EEF3",
         }}
       >
         <Box
-          pos="relative"
+          p="md"
           style={{
-            height: "100%",
-            width: "100%",
-            borderRadius: "25px",
+            height: "100vh",
+            borderRadius: "12px",
             overflow: "hidden",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+            width: "100%",
+            backgroundColor: "#E9EEF3",
           }}
         >
-          <Image
-            src="/images/auth-back.jpeg"
-            alt="auth"
-            //component={NextImage}
-            //fill
+          <Box
+            pos="relative"
             style={{
-              objectFit: "cover",
-              objectPosition: "center",
-              width: "100%",
               height: "100%",
-              position: "absolute",
-              top: 0,
-              left: 0,
-            }}
-          />
-          <Stack
-            gap={0}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              zIndex: 1000000,
+              width: "100%",
+              borderRadius: "25px",
+              overflow: "hidden",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
             }}
           >
-            <Text lh={1} c="white" ta="center" fw={700} fz={64}>
-              Sanau Saas
-            </Text>
-            <Text c="white" ta="end" fw={700} size="lg">
-              light
-            </Text>
-          </Stack>
-          <Overlay color="#000" backgroundOpacity={0.82} />
+            <Image
+              src="/images/saiman-main-logo.png"
+              alt="auth"
+              component={NextImage}
+              //fill
+              width={185}
+              maw={175}
+              height={45}
+              style={{
+                position: "absolute",
+                top: 20,
+                left: 20,
+                zIndex: 1000000,
+              }}
+            />
+            <Image
+              src="/images/auth-back.jpeg"
+              alt="auth"
+              //component={NextImage}
+              //fill
+              style={{
+                objectFit: "cover",
+                objectPosition: "center",
+                width: "100%",
+                height: "100%",
+                position: "absolute",
+                top: 0,
+                left: 0,
+              }}
+            />
+            <Image
+              src="/images/auth-back.jpeg"
+              alt="auth"
+              //component={NextImage}
+              //fill
+              style={{
+                objectFit: "cover",
+                objectPosition: "center",
+                width: "100%",
+                height: "100%",
+                position: "absolute",
+                top: 0,
+                left: 0,
+              }}
+            />
+            <Stack
+              gap={0}
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 1000000,
+              }}
+            >
+              <Text lh={1} c="white" ta="center" fw={700} fz={64}>
+                SANAU
+              </Text>
+              <Text c="white" ta="end" fw={700} size="lg">
+                SaaS
+              </Text>
+            </Stack>
+            <Overlay color="#000" backgroundOpacity={0.82} />
+          </Box>
         </Box>
-      </Box>
-      <Box
-        style={{
-          height: "100vh",
-          overflow: "hidden",
-          backgroundColor: "#E9EEF3",
-          padding: "160px 140px 0 50px",
-        }}
-      >
+        <Box
+          style={{
+            height: "100vh",
+            overflow: "hidden",
+            backgroundColor: "#E9EEF3",
+            padding: "160px 140px 0 50px",
+          }}
+        >
           <SignInForm />
         </Box>
       </Box>

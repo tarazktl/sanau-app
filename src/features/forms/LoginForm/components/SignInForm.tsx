@@ -113,7 +113,7 @@ export const SignInForm: TReactFC = () => {
         Авторизация
       </Text>
       <Text mb={45} fz={16} c="dimmed">
-        Вход в платформу SANAU Saas
+        Вход в платформу SANAU SaaS
       </Text>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
@@ -148,6 +148,7 @@ export const SignInForm: TReactFC = () => {
         <Button
           className={classes.button}
           type="submit"
+          color="blue.8"
           fullWidth
           loading={isPending}
           mb="md"

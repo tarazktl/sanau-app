@@ -25,7 +25,7 @@ import { IconHome, TReactFC } from "@/shared";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { NavbarActions } from "./NavbarActions";
-
+import Image from "next/image";
 export const AdminLayoutNavbar: TReactFC = () => {
   const pathname = usePathname();
 
@@ -42,15 +42,20 @@ export const AdminLayoutNavbar: TReactFC = () => {
         }}
       >
         <Group gap="xs" justify="space-between">
-          <IconHome />
-          <Stack align="flex-end" gap={0}>
+          <Image
+            src="/images/main-logo.png"
+            alt="logo"
+            width={120}
+            height={28}
+          />
+          {/* <Stack align="flex-end" gap={0}>
             <Title order={3} style={{ color: "black" }}>
-              Sanau
+              SANAU
             </Title>
             <Text lh={0.5} fz={11} c="dimmed">
-              light
+              SaaS
             </Text>
-          </Stack>
+          </Stack> */}
         </Group>
         <Divider mt="lg" color="#E5F1FF" />
       </AppShellSection>
