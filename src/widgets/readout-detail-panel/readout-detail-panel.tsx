@@ -34,6 +34,7 @@ import {
   HeaderTitle,
   ICON_SIZE,
   IS_SELECTED_ALL,
+  SELECTED_METER,
   SELECTED_METERS,
   showErrorNotification,
   showLoadingNotification,
@@ -118,6 +119,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
   } = useSelectedMetersStore((state) => state);
 
   const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
+  const selectedMeter = useQueryParam(SELECTED_METER);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
   const token = useQueryParam("token");
@@ -223,7 +225,10 @@ export const ReadoutDetailPanel: TReactFC = () => {
     <Box pos="relative">
       <AdminLayoutHeaderPortal>
         <Group justify="space-between">
-          <HeaderTitle title="Считывание показаний" />
+          <HeaderTitle
+            title="Считывание показаний"
+            href={`/readout/${meterType}?selectedMeter=${selectedMeter}`}
+          />
           <Group>
             <Button
               disabled={isPending}

@@ -87,6 +87,7 @@ const CustomTreeNode = ({ node }: { node: IStructure }): React.ReactNode => {
   );
 };
 
+
 export const RCStructureTree = ({
   isEditable,
   checkable = false,
@@ -254,35 +255,37 @@ export const RCStructureTree = ({
   };
 
   return (
-    <Tree
-      fieldNames={fieldNames}
-      aria-label="Structure Tree"
-      expandedKeys={expandedKeys}
-      onExpand={handleExpand}
-      treeData={convertToTreeNodes(treeData)}
-      selectable={true}
-      draggable={isEditable} // Перетаскивание включено только при isEditable
-      onDrop={handleDrop}
-      expandAction="click"
-      virtual={true}
-      itemHeight={35}
-      switcherIcon={switcherIcon}
-      onSelect={(selectedKeys, info) => {
-        setQueryParam("selectedMeter", info.node.key.toString(), [
-          "selectedMeters",
-        ]);
-        setActiveKey(info.node.key.toString());
-      }}
-      checkable={checkable}
-      checkedKeys={checkedKeys}
-      defaultCheckedKeys={defaultCheckedKeys}
-      onCheck={(checked, info) => {
-        if (Array.isArray(checked)) {
-          setCheckedKeys(checked);
-        } else {
-          setCheckedKeys(checked.checked);
-        }
-      }}
-    />
+    <>
+      <Tree
+        fieldNames={fieldNames}
+        aria-label="Structure Tree"
+        expandedKeys={expandedKeys}
+        onExpand={handleExpand}
+        treeData={convertToTreeNodes(treeData)}
+        selectable={true}
+        draggable={isEditable} // Перетаскивание включено только при isEditable
+        onDrop={handleDrop}
+        expandAction="click"
+        virtual={true}
+        itemHeight={35}
+        switcherIcon={switcherIcon}
+        onSelect={(selectedKeys, info) => {
+          setQueryParam("selectedMeter", info.node.key.toString(), [
+            "selectedMeters",
+          ]);
+          setActiveKey(info.node.key.toString());
+        }}
+        checkable={checkable}
+        checkedKeys={checkedKeys}
+        defaultCheckedKeys={defaultCheckedKeys}
+        onCheck={(checked, info) => {
+          if (Array.isArray(checked)) {
+            setCheckedKeys(checked);
+          } else {
+            setCheckedKeys(checked.checked);
+          }
+        }}
+      />
+    </>
   );
 };

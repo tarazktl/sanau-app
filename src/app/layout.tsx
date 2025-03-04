@@ -12,6 +12,7 @@ import "@mantine/dropzone/styles.css";
 import "@mantine/core/styles.layer.css";
 import "mantine-contextmenu/styles.layer.css";
 import "react-photo-view/dist/react-photo-view.css";
+//import "rc-tree/assets/index.css";
 
 import "./layout.css";
 

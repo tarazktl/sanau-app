@@ -105,8 +105,6 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     enabled: !!deviceType && !isSelectAll,
   });
 
-  console.log("detailMeterInfo = ", detailMeterInfo);
-
   return (
     <Box>
       <Paper
