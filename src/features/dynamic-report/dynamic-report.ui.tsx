@@ -57,7 +57,7 @@ export const DynamicReportTableContainer: TReactFC = () => {
   };
 
   const onFilterChange = (filter: string) => {
-    setQueryParams({ filter });
+    setQueryParams({ filter: `${queryParams.filter},${filter}` });
   };
 
   const onSortChange = (direction: string, columnAccessor: string) => {
@@ -94,7 +94,7 @@ export const DynamicReportTableContainer: TReactFC = () => {
           </Button>
         </Grid.Col>
         <Grid.Col span="content">
-          {queryParams.filter || queryParams.sort && (
+          {(queryParams.filter || queryParams.sort) && (
             <Button
               leftSection={<IconFilterOff size={16} />}
               disabled={!queryParams.reportId}

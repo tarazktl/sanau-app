@@ -141,7 +141,9 @@ const FilterBox: TReactFC<{
 }> = ({ columnAccessor, filter, onChange }) => {
   const form = useForm({
     initialValues: {
-      values: [""],
+      values: filter
+        .split(",")
+        .filter((value) => value.includes(columnAccessor)),
     },
   });
 
