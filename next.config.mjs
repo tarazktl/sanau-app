@@ -14,6 +14,14 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
+      },
+      {
+        protocol: "https",
         hostname: "stoman.s3.amazonaws.com",
         port: "",
         pathname: "/**",

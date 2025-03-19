@@ -51,6 +51,16 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
     icon: <IconFileDescription size={ICON_SIZE} stroke={1.5} />,
     label: "Отчеты",
     //requiredPermissions: [privilege.REQUEST_VIEW],
+    links: [
+      {
+        href: "/report/static/electric",
+        label: "Статичные отчеты",
+      },
+      {
+        href: "/report/dynamic/electric",
+        label: "Динамичные отчеты",
+      },
+    ],
   },
   {
     href: "/monitoring/electric",

@@ -1,4 +1,4 @@
-import { getBaseApi } from "@/shared";
+import { BaseQueryResponse, getBaseApi, PAGE_SIZE } from "@/shared";
 import {
   DownloadReportParam,
   IConcentrator,
@@ -48,4 +48,89 @@ export const downloadReport = async (
   });
 
   return res;
+};
+
+export const getReportTypesByMeterType = async (
+  meterType: string
+): Promise<
+  {
+    description: string;
+    recordId: string;
+  }[]
+> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`record`, {
+    method: "GET",
+    params: {
+      type: meterType,
+    },
+  });
+};
+
+export const getDynamicReportColumns = async (
+  recordId: string
+): Promise<
+  {
+    accessor: string;
+    title: string;
+    type: "string" | "number" | "boolean" | "date";
+  }[]
+> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`record/table-columns`, {
+    method: "GET",
+    params: {
+      recordId,
+    },
+  });
+};
+
+export const getDynamicReportData = async ({
+  recordId,
+  page,
+  filter,
+  sort,
+}: {
+  recordId: string;
+  page: number;
+  filter: string;
+  sort: string;
+}): Promise<BaseQueryResponse<any, "content">> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`record/table-data`, {
+    method: "GET",
+    params: {
+      recordId,
+      page,
+      filter,
+      sort,
+      size: PAGE_SIZE,
+    },
+  });
+};
+
+type ExportReportParam = {
+  recordId: string;
+  filter: string;
+  sort: string;
+  selected: string;
+};
+
+export const exportReport = async ({
+  recordId,
+  filter,
+  sort,
+  selected,
+}: ExportReportParam): Promise<Blob> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`record/table-data/download`, {
+    method: "POST",
+    responseType: "blob",
+    body: {
+      recordId,
+      filter,
+      sort,
+      selected,
+    },
+  });
 };
