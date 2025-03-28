@@ -3,6 +3,7 @@ import { StructureTreeSearchBar } from "@/entities/meter-structure/ui/structure-
 import { StructureTreeStatusFilterBar } from "@/entities/meter-structure/ui/structure-tree-status-filter-bar.ui";
 import { TReactFC } from "@/shared";
 import { Paper, ScrollAreaAutosize } from "@mantine/core";
+import { useViewportSize } from "@mantine/hooks";
 
 
 interface IReadoutLeftSectionProps {
@@ -12,8 +13,10 @@ interface IReadoutLeftSectionProps {
 export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
   isEditable = false,
 }) => {
+  const { height, width } = useViewportSize();
+
   return (
-    <Paper p="xs">
+    <Paper p="xs" >
       <StructureTreeStatusFilterBar />
 
       <StructureTreeSearchBar />
@@ -23,7 +26,12 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
         scrollbarSize={10}
         scrollHideDelay={0}
       >
-        <RCStructureTree isEditable={isEditable} />
+        <RCStructureTree 
+        
+        
+        isEditable={isEditable} 
+        height={height - 270}
+        />
       </ScrollAreaAutosize>
     </Paper>
   );

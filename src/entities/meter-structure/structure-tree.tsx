@@ -13,7 +13,7 @@ import { useParams } from "next/navigation";
 import { parseAsArrayOf, parseAsString, useQueryStates } from "nuqs";
 import Tree from "rc-tree";
 import { EventDataNode, Key } from "rc-tree/lib/interface";
-import React from "react";
+import React, { useEffect } from "react";
 import { getStructureChildren, getStructureMetersBySearch } from "./api/structure-api";
 import "./lib/mainStyle.scss";
 import { useRootStructureMeters } from "./lib/use-structure-api";
@@ -213,7 +213,8 @@ export const RCStructureTree = ({
     return Promise.resolve(true);
   };
 
-  console.log("component rendered");
+ 
+ 
 
   // Устанавливаем expandedKeys после поиска, чтобы развернуть найденные узлы
   React.useEffect(() => {
