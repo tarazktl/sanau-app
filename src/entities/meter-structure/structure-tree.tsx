@@ -111,6 +111,7 @@ export const RCStructureTree = ({
     selectedStructures: parseAsArrayOf(parseAsString).withDefault([]),
     meterStatus: parseAsString.withDefault("ALL"),
     searchQueryText: parseAsString.withDefault(""),
+    searchQueryField: parseAsString.withDefault("title"),
   });
 
   const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
@@ -123,7 +124,7 @@ export const RCStructureTree = ({
     search: queryParams.searchQueryText,
     status: queryParams.meterStatus as TMeterStatus,
     type: meterType as TMeterType,
-    field: "title",
+    field: queryParams.searchQueryField as "personalAccountNumber" | "title" | "fio",
   });
 
   const { refetch: refetchChildren } = useChildrenQuery(
