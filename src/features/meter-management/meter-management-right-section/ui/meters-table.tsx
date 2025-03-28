@@ -4,35 +4,31 @@ import {
   getMeterTableColumns,
   getMeterTableData,
 } from "@/entities/meter-management/api/device-meter-api";
+import { openAppModal } from "@/features/modal/open-app-modal";
 import {
   formatDateWithTime,
   OptionsMenuButton,
   PAGE_SIZE,
   SELECTED_METER,
+  showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  showErrorNotification,
   StyledDataTable,
-  TReactFC,
-  useQueryParam,
+  TReactFC
 } from "@/shared";
-import { useDebouncedValue } from "@mantine/hooks";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { parseAsInteger, useQueryState } from "nuqs";
-import { Checkbox, Menu, Switch, Text, ThemeIcon } from "@mantine/core";
-import { title } from "process";
-import { openAppModal } from "@/features/modal/open-app-modal";
+import { MODAL_ID_COEF_TRANSFORM } from "@/shared/global-id/modal-id.constants";
 import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
+import { Checkbox, Menu, Text } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import {
-  IconCheck,
   IconCircleCheck,
   IconCircleX,
   IconEdit,
   IconInfoCircle,
-  IconX,
-  IconXboxX,
+  IconXboxX
 } from "@tabler/icons-react";
-import { MODAL_ID_COEF_TRANSFORM } from "@/shared/global-id/modal-id.constants";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { parseAsInteger, useQueryState } from "nuqs";
 import { useMeterStore } from "../lib/meter-store";
 
 export const MetersTable: TReactFC = () => {
@@ -64,7 +60,7 @@ export const MetersTable: TReactFC = () => {
     queryFn: () => getMeterTableColumns({ deviceTypeCode: deviceType }),
   });
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 
@@ -82,7 +78,7 @@ export const MetersTable: TReactFC = () => {
     queryKey: [
       "meter-table-data",
       deviceType,
-      selectedMeter,
+      selectedStructure,
       debouncedValue,
       searchType,
       pageNumber,
@@ -90,13 +86,13 @@ export const MetersTable: TReactFC = () => {
     queryFn: () =>
       getMeterTableData({
         deviceTypeCode: deviceType,
-        folderId: selectedMeter,
+        folderId: selectedStructure,
         page: pageNumber,
         size: PAGE_SIZE,
         searchText: debouncedValue,
         searchType: searchType,
       }),
-    enabled: deviceType.length > 0 && selectedMeter.length > 0,
+    enabled: deviceType.length > 0 && selectedStructure.length > 0,
   });
 
   const { mutate: toggleMeterMutation } = useMutation({
@@ -116,7 +112,7 @@ export const MetersTable: TReactFC = () => {
         queryKey: [
           "meter-table-data",
           deviceType,
-          selectedMeter,
+          selectedStructure,
           debouncedValue,
           searchType,
           pageNumber,

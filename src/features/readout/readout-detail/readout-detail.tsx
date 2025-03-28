@@ -1,39 +1,36 @@
+import { getMeterInfo } from "@/entities/readout/api";
+import { IReadoutFilterToken } from "@/entities/readout/types";
 import {
   ACTIVE_SELECTED_METER_ID,
   DEVICE_TYPE,
   formatDateWithTime,
   IconDocument,
   IS_SELECTED_ALL,
-  SELECTED_METERS,
   TElectricDeviceType,
-  TReactFC,
+  TReactFC
 } from "@/shared";
 import { HintPopover } from "@/shared/components/hint-popover";
 import {
-  Paper,
-  Grid,
-  Stack,
-  Group,
+  Box,
+  Button,
   Checkbox,
   Fieldset,
-  TextInput,
-  Text,
-  Button,
-  Box,
+  Grid,
+  Group,
+  Paper,
   Select,
+  Stack,
+  Text
 } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
+import { parseAsBoolean, useQueryState } from "nuqs";
+import { match } from "ts-pattern";
 import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
+import { useDrawerStore } from "./lib/drawer-store";
 import { MeterSelect, ReadoutDetailTable } from "./ui";
+import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
 import { Chart } from "./ui/chart";
 import { ReleSwitch } from "./ui/rele-switch";
-import { parseAsBoolean, useQueryState } from "nuqs";
-import { useQuery } from "@tanstack/react-query";
-import { getMeterInfo, getMeterInfoByMeterIds } from "@/entities/readout/api";
-import { useMemo } from "react";
-import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
-import { useDrawerStore } from "./lib/drawer-store";
-import { IReadoutFilterToken } from "@/entities/readout/types";
-import { match } from "ts-pattern";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -65,7 +62,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
       defaultValue: "",
     }
   );
-  // const [selectedMeters] = useQueryState(SELECTED_METERS, {
+  // const [selectedStructures] = useQueryState(SELECTED_METERS, {
   //   defaultValue: "",
   // });
 
@@ -74,9 +71,9 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   });
 
   // const { data: metersInfo } = useQuery({
-  //   queryKey: ["meters-info", selectedMeters],
-  //   queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
-  //   enabled: !!selectedMeters,
+  //   queryKey: ["meters-info", selectedStructures],
+  //   queryFn: () => getMeterInfoByMeterIds(selectedStructures as string),
+  //   enabled: !!selectedStructures,
   // });
 
   // const activeMeterInfo = useMemo(() => {

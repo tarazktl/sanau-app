@@ -1,0 +1,275 @@
+"use client";
+
+import { TMeterType } from "@/shared";
+import { Center, Loader } from "@mantine/core";
+import {
+  IconBoltFilled,
+  IconCaretDownFilled,
+  IconCaretRight,
+  IconCaretRightFilled,
+} from "@tabler/icons-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import { parseAsArrayOf, parseAsString, useQueryStates } from "nuqs";
+import Tree from "rc-tree";
+import { EventDataNode, Key } from "rc-tree/lib/interface";
+import React from "react";
+import { getStructureChildren, getStructureMetersBySearch } from "./api/structure-api";
+import "./lib/mainStyle.scss";
+import { useRootStructureMeters } from "./lib/use-structure-api";
+import { useTreeStore } from "./lib/use-tree-rc-store";
+import { IStructure, TMeterStatus } from "./types/structureType";
+import { StructureTreeItem } from "./ui/structure-tree-item";
+
+const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus) => {
+  const { refetch } = useQuery({
+    queryKey: ["children-structure", meterStructureId, meterStatus],
+   
+    enabled: false,
+    retry: 0, // не повторять запрос при ошибке
+
+    queryFn: () =>
+      getStructureChildren({
+        meterStructureId,
+        status: meterStatus,
+      }),
+  });
+  return { refetch };
+};
+
+const buildTreeFromFlat = (nodes: IStructure[]): IStructure[] => {
+  const nodeMap = new Map<string, IStructure & { children: IStructure[] }>();
+  const roots: (IStructure & { children: IStructure[] })[] = [];
+
+  for (const node of nodes) {
+    nodeMap.set(node.key, { ...node, children: [] });
+  }
+
+  for (const node of nodes) {
+    const mappedNode = nodeMap.get(node.key)!;
+    if (node.parentKey) {
+      const parent = nodeMap.get(node.parentKey);
+      if (parent) {
+        parent.children.push(mappedNode);
+      } else {
+        roots.push(mappedNode);
+      }
+    } else {
+      roots.push(mappedNode);
+    }
+  }
+  return roots;
+};
+
+const getStructureBySearch = ({
+  search,
+  status,
+  type,
+  field,
+}: {
+  search: string;
+  status: TMeterStatus;
+  type: TMeterType;
+  field: "personalAccountNumber" | "title" | "fio";
+}) => {
+  const { refetch, isLoading, data: searchData } = useQuery({
+    queryKey: ["structure-by-search", search, status, type, field],
+    queryFn: () =>
+      getStructureMetersBySearch({ search, status, type, field, groupIds: [] }),
+    enabled: !!search && search.length >= 4,
+    select: (data) => buildTreeFromFlat(data),
+  });
+  return { refetch, isLoading, data: searchData };
+};
+
+export const RCStructureTree = ({
+  isEditable,
+  checkable = false,
+  defaultCheckedKeys,
+  height = 200,
+}: {
+  isEditable: boolean;
+  checkable?: boolean;
+  defaultCheckedKeys?: string[];
+  height?: number;
+}) => {
+  // Все хуки должны вызываться всегда в одном и том же порядке
+  const {
+    expandedKeys,
+    setExpandedKeys,
+    checkedKeys,
+    setCheckedKeys,
+    treeData,
+    setTreeData,
+  } = useTreeStore();
+  const { meterType } = useParams();
+  const [activeKey, setActiveKey] = React.useState<string | null>(null);
+  const queryClient = useQueryClient(); // Только один вызов!
+
+  const [queryParams, setQueryParams] = useQueryStates({
+    selectedStructure: parseAsString.withDefault(""),
+    selectedStructures: parseAsArrayOf(parseAsString).withDefault([]),
+    meterStatus: parseAsString.withDefault("ALL"),
+    searchQueryText: parseAsString.withDefault(""),
+  });
+
+  const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
+    meterType as TMeterType,
+    queryParams.meterStatus as TMeterStatus,
+    queryParams.searchQueryText
+  );
+
+  const { data: searchData, isLoading: searchLoading } = getStructureBySearch({
+    search: queryParams.searchQueryText,
+    status: queryParams.meterStatus as TMeterStatus,
+    type: meterType as TMeterType,
+    field: "title",
+  });
+
+  const { refetch: refetchChildren } = useChildrenQuery(
+    activeKey as string,
+    queryParams.meterStatus as TMeterStatus
+  );
+
+  // Выбираем, какое дерево отображать
+  const displayTree =
+    queryParams.searchQueryText.length > 0 && searchData ? searchData : rootData || [];
+
+  const handleExpand = (keys: Key[], info: { node: EventDataNode<any>; expanded: boolean; nativeEvent: MouseEvent; }) => {
+    setExpandedKeys(keys);
+  };
+
+  const switcherIcon = (obj: any) => {
+    const isGroup = obj.data.icon === "map";
+    const hasChildren = obj.data.hasChild;
+    if (obj.loading && obj.data.key === activeKey && obj.data.hasChild) {
+      return <Loader size="xs" />;
+    }
+    if (obj.expanded && obj.data.hasChild) {
+      return <IconCaretDownFilled size={18} />;
+    }
+    if (!isGroup) {
+      return <IconBoltFilled size={14} />;
+    }
+    if (isGroup && hasChildren) {
+      return <IconCaretRightFilled size={18} />;
+    }
+    return <IconCaretRight size={18} />;
+  };
+
+  const convertToTreeNodes = React.useCallback((data: IStructure[]): IStructure[] => {
+    return data.map((item) => ({
+      ...item,
+      title: <StructureTreeItem node={item} search={queryParams.searchQueryText} />,
+      children: item.children ? convertToTreeNodes(item.children) : undefined,
+    }));
+  }, [queryParams.searchQueryText]);
+
+  const mergeUniqueChildren = (existing: IStructure[] = [], incoming: IStructure[]): IStructure[] => {
+    const map = new Map<string, IStructure>();
+    existing.forEach((child) => map.set(child.key.toString(), child));
+    incoming.forEach((child) => {
+      if (!map.has(child.key.toString())) {
+        map.set(child.key.toString(), child);
+      }
+    });
+    return Array.from(map.values());
+  };
+
+  const onLoadData = async (treeNode: EventDataNode<IStructure>) => {
+    if (!treeNode.hasChild) {
+      return Promise.resolve(false);
+    }
+
+    if(!activeKey) {
+      return Promise.resolve(false);
+    }
+
+    const result = await refetchChildren();
+    const children = result.data as IStructure[];
+    if (children.length > 0) {
+      const parentKey = treeNode.key.toString();
+      queryClient.setQueryData(
+        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus],
+        (oldData: IStructure[] | undefined) => {
+          if (!oldData) return oldData;
+          const updateTree = (nodes: IStructure[]): IStructure[] =>
+            nodes.map((node) => {
+              if (node.key.toString() === parentKey && children[0]?.parentKey === parentKey) {
+                return {
+                  ...node,
+                  children: mergeUniqueChildren(node.children, children),
+                };
+              }
+              if (node.children) {
+                return { ...node, children: updateTree(node.children) };
+              }
+              return node;
+            });
+          return updateTree(oldData);
+        }
+      );
+    }
+    return Promise.resolve(true);
+  };
+
+  console.log("component rendered");
+
+  // Устанавливаем expandedKeys после поиска, чтобы развернуть найденные узлы
+  React.useEffect(() => {
+    if (queryParams.searchQueryText.length > 0 && searchData) {
+      const extractKeys = (nodes: IStructure[]): string[] =>
+        nodes.reduce((acc, node) => {
+          acc.push(node.key.toString());
+          if (node.children) {
+            acc = acc.concat(extractKeys(node.children));
+          }
+          return acc;
+        }, [] as string[]);
+      const keysToExpand = extractKeys(searchData);
+      setExpandedKeys(keysToExpand);
+    }
+  }, [queryParams.searchQueryText, searchData, setExpandedKeys]);
+
+  if (rootLoading || searchLoading) {
+    return (
+      <Center h={"calc(100vh - 400px)"}>
+        <Loader size="md" />
+      </Center>
+    );
+  }
+
+  const fieldNames = { children: "children", title: "title", key: "key" };
+
+  return (
+    <Tree
+      fieldNames={fieldNames}
+      aria-label="Structure Tree"
+      expandedKeys={expandedKeys}
+      onExpand={handleExpand}
+      treeData={convertToTreeNodes(displayTree)}
+      selectable={true}
+      draggable={isEditable}
+      expandAction="click"
+      height={height}
+      itemHeight={35}
+      switcherIcon={switcherIcon}
+      onSelect={(selectedKeys, info) => {
+        setQueryParams({ selectedStructure: info.node.key.toString() });
+        setActiveKey(info.node.key.toString());
+      }}
+      checkable={checkable}
+      checkedKeys={checkedKeys}
+      loadData={onLoadData}
+      loadedKeys={[]}
+      defaultCheckedKeys={defaultCheckedKeys}
+      onCheck={(checked, info) => {
+        if (Array.isArray(checked)) {
+          setCheckedKeys(checked);
+        } else {
+          setCheckedKeys(checked.checked);
+        }
+      }}
+    />
+  );
+};

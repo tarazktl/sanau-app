@@ -7,7 +7,6 @@ import {
 } from "@/entities/readout/api";
 import { paramSelectData } from "@/entities/readout/lib";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
-import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
 import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
 import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
@@ -15,21 +14,18 @@ import {
   HeaderTitle,
   ICON_SIZE,
   MeterTypeTabs,
-  SELECTED_METERS,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
   TMeterType,
-  TReactFC,
+  TReactFC
 } from "@/shared";
-import { Box, Button, Grid, Group, LoadingOverlay, Title } from "@mantine/core";
+import { Box, Button, Grid, Group, LoadingOverlay } from "@mantine/core";
 import {
   IconArrowMoveRightFilled,
-  IconSettingsAutomation,
-  IconZoomScan,
+  IconSettingsAutomation
 } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
-import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 
@@ -42,7 +38,7 @@ export const ReadoutPanel: TReactFC = () => {
   const {
     setSelectedMeters,
     setSelectedMeterIds,
-    selectedMeters,
+    selectedStructures,
     selectedMeterIds,
   } = useSelectedMetersStore((state) => state);
 
@@ -51,7 +47,7 @@ export const ReadoutPanel: TReactFC = () => {
 
   const { meterType } = useParams();
   const meterStatus = params.get("meterStatus") || "ALL";
-  const selectedMeterIdFromStructure = params.get("selectedMeter");
+  const selectedMeterIdFromStructure = params.get("selectedStructure");
 
   const [dateFrom] = useQueryState("dateFrom", {
     defaultValue: previousMonthDate.toISOString(),
@@ -78,7 +74,7 @@ export const ReadoutPanel: TReactFC = () => {
         },
       });
       push(
-        `/readout/${meterType}/detail?token=${token}&selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
+        `/readout/${meterType}/detail?token=${token}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
           selectedMeterIds[0]
         }`
       );
@@ -133,7 +129,7 @@ export const ReadoutPanel: TReactFC = () => {
       });
 
       push(
-        `/readout/${meterType}/detail?token=${token}&selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
+        `/readout/${meterType}/detail?token=${token}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
       );
     },
     onError: (error) => {
@@ -147,7 +143,6 @@ export const ReadoutPanel: TReactFC = () => {
     },
   });
 
-  console.log(selectedMeterIds);
 
   const handleGetMeterIdsToken = async () => {
     showLoadingNotification({

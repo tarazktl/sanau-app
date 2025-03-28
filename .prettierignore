@@ -1,0 +1,8 @@
+*.yaml
+*.yml
+*.lock
+.yarn
+.next
+devops
+dist
+node_modules

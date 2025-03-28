@@ -1,3 +1,5 @@
+import { addMetersToStructure } from "@/entities/configuration/api/configuration-api";
+import { IMeterConfig } from "@/entities/configuration/types/configuration-type";
 import {
   SELECTED_METER,
   showErrorNotification,
@@ -5,17 +7,15 @@ import {
   showSuccessNotification,
   TReactFC,
 } from "@/shared";
-import { DeviceTypeSelect } from "./ui/device-type-select";
 import { Button, Grid, Space } from "@mantine/core";
-import { MeterTable } from "./ui/meter-table";
-import { MeterSearch } from "./ui/meter-search";
-import { useState } from "react";
-import { IMeterConfig } from "@/entities/configuration/types/configuration-type";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addMetersToStructure } from "@/entities/configuration/api/configuration-api";
-import { useQueryState } from "nuqs";
 import { IconPlus } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useState } from "react";
+import { DeviceTypeSelect } from "./ui/device-type-select";
+import { MeterSearch } from "./ui/meter-search";
+import { MeterTable } from "./ui/meter-table";
 
 export const ConfigList: TReactFC = () => {
   const { meterType } = useParams();
@@ -24,7 +24,7 @@ export const ConfigList: TReactFC = () => {
 
   const [selectedRecords, setSelectedRecords] = useState<IMeterConfig[]>([]);
 
-  const [selectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 
@@ -69,7 +69,7 @@ export const ConfigList: TReactFC = () => {
     });
 
     await mutate({
-      groupId: selectedMeter,
+      groupId: selectedStructure,
       childId: selectedRecords.map((record) => record.id),
     });
   };
@@ -84,7 +84,7 @@ export const ConfigList: TReactFC = () => {
           <Button
             leftSection={<IconPlus size={18} />}
             onClick={handleSubmit}
-            disabled={!selectedRecords.length && !selectedMeter}
+            disabled={!selectedRecords.length && !selectedStructure}
           >
             Добавить
           </Button>

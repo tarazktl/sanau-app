@@ -1,28 +1,15 @@
-import { IMeterInfo } from "@/entities/meter-structure/types/structureType";
-import { getMeterInfoByMeterIds } from "@/entities/readout/api";
-import { IReadoutMeter } from "@/entities/readout/types";
 import {
   ACTIVE_SELECTED_METER_ID,
   DEVICE_TYPE,
   IS_SELECTED_ALL,
-  SELECTED_METERS,
-  TReactFC,
-  useCreateQueryParam,
+  TReactFC
 } from "@/shared";
 import {
-  Combobox,
-  Group,
-  Input,
-  InputBase,
-  ScrollArea,
-  ScrollAreaAutosize,
   Select,
-  Text,
-  useCombobox,
+  useCombobox
 } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
 import { parseAsBoolean, useQueryState } from "nuqs";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 interface MeterSelectProps {
   meterIds: {
@@ -62,14 +49,14 @@ export const MeterSelect: TReactFC<MeterSelectProps> = ({
 
   console.log("deviceType = ", deviceType);
 
-  // const [selectedMeters] = useQueryState(SELECTED_METERS, {
+  // const [selectedStructures] = useQueryState(SELECTED_METERS, {
   //   defaultValue: "",
   // });
 
   // const { data: metersInfo, isLoading } = useQuery({
-  //   queryKey: ["meters-info", selectedMeters],
-  //   queryFn: () => getMeterInfoByMeterIds(selectedMeters as string),
-  //   enabled: !!selectedMeters,
+  //   queryKey: ["meters-info", selectedStructures],
+  //   queryFn: () => getMeterInfoByMeterIds(selectedStructures as string),
+  //   enabled: !!selectedStructures,
   // });
 
   // const activeMeterInfo = useMemo(() => {

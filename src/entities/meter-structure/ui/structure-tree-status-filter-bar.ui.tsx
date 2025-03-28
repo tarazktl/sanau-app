@@ -1,30 +1,27 @@
 import { TReactFC } from "@/shared";
 import { SegmentedControl } from "@mantine/core";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { parseAsString, useQueryStates } from "nuqs";
 import { meterStatusOptions } from "../lib";
 
+
+
+
 export const StructureTreeStatusFilterBar: TReactFC = () => {
-  const { push } = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const meterStatus = searchParams.get("meterStatus");
+ 
+  const [queryParams, setQueryParams] = useQueryStates({
+    meterStatus: parseAsString.withDefault("ALL"),
+  })  
 
-  const createQueryString = (name: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set(name, value);
-    return params.toString();
-  };
-
-  const setSegmentValueToUrl = (value: string) => {
-    push(`${pathname}?${createQueryString("meterStatus", value)}`);
-  };
+	const onChange = (value: string) => {
+		setQueryParams({ meterStatus: value });
+	}
 
   return (
     <SegmentedControl
       mb="xs"
       fullWidth
-      value={meterStatus || "ALL"}
-      onChange={setSegmentValueToUrl}
+      value={queryParams.meterStatus || "ALL"}
+      onChange={onChange}
       data={meterStatusOptions}
     />
   );

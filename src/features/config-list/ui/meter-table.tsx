@@ -1,4 +1,5 @@
 import { getAllMetersInStructure } from "@/entities/configuration/api/configuration-api";
+import { IMeterConfig } from "@/entities/configuration/types/configuration-type";
 import {
   PAGE_SIZE,
   SELECTED_METER,
@@ -9,10 +10,8 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useGetColumns } from "../lib/use-get-columns";
-import { IMeterConfig } from "@/entities/configuration/types/configuration-type";
-import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useMemo, useState } from "react";
+import { useGetColumns } from "../lib/use-get-columns";
 
 interface MeterTableProps {
   setSelectedRecordsParent: (records: IMeterConfig[]) => void;
@@ -23,7 +22,7 @@ export const MeterTable: TReactFC<MeterTableProps> = ({
 }) => {
   const { meterType } = useParams();
 
-  const [selectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 

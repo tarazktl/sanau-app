@@ -5,25 +5,20 @@ import {
   getAllReadoutMeterIds,
   getReadoutMeters,
 } from "@/entities/readout/api";
+import { IReadoutMeter, SearchField } from "@/entities/readout/types";
+import { MeterDetailDrawer } from "@/entities/readout/ui/meter-detail-drawer";
 import {
   PAGE_SIZE,
-  SELECTED_METERS,
   StyledDataTable,
-  TMeterType,
-  TReactFC,
+  TReactFC
 } from "@/shared";
+import { IconColumnRemove, IconColumns3 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useContextMenu } from "mantine-contextmenu";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useContextMenu } from "mantine-contextmenu";
-import { IconColumnRemove, IconColumns3 } from "@tabler/icons-react";
-import { IReadoutMeter, SearchField } from "@/entities/readout/types";
-import { useQueryState } from "nuqs";
-import { paramSelectData } from "@/entities/readout/lib";
-import { useColumns } from "../lib/use-columns.ui";
-import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
-import { MeterDetailDrawer } from "@/entities/readout/ui/meter-detail-drawer";
+import { useColumns } from "../lib/use-columns.ui";
 
 export const ReadoutMeterTable: TReactFC = () => {
   const { showContextMenu } = useContextMenu();
@@ -36,10 +31,10 @@ export const ReadoutMeterTable: TReactFC = () => {
     currentDate.setMonth(currentDate.getMonth() - 1)
   );
 
-  const { setSelectedMeters, setSelectedMeterIds, selectedMeters } =
+  const { setSelectedMeters, setSelectedMeterIds, selectedStructures } =
     useSelectedMetersStore((state) => state);
 
-  const selectedMeterIdFromStructure = params.get("selectedMeter");
+  const selectedMeterIdFromStructure = params.get("selectedStructure");
   const meterStatus = params.get("meterStatus") || "ALL";
 
   const searchText = params.get("searchText") || "";
@@ -134,12 +129,12 @@ export const ReadoutMeterTable: TReactFC = () => {
         onPageChange={(p) => setPage(p)}
         recordsPerPage={PAGE_SIZE}
         paginationText={() =>
-          `Всего: ${data?.elementsSize} - Выбрано: ${selectedMeters?.length}`
+          `Всего: ${data?.elementsSize} - Выбрано: ${selectedStructures?.length}`
         }
         fetching={isLoading}
         highlightOnHover
         storeColumnsKey={key}
-        selectedRecords={selectedMeters}
+        selectedRecords={selectedStructures}
         onSelectedRecordsChange={handleSelectedRecordsChange}
         allRecordsSelectionCheckboxProps={{
           indeterminate: allRecordsSelected && !!unselectedRecords.length,
@@ -155,9 +150,9 @@ export const ReadoutMeterTable: TReactFC = () => {
           // }
           // const querySelectedRecordsIds = querySelectedRecords.split(",");
           // push(
-          //   `/readout/${meterType}/detail?selectedMeter=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
+          //   `/readout/${meterType}/detail?selectedStructure=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
           //     querySelectedRecordsIds[0]
-          //   }&selectedMeters=${querySelectedRecordsIds}`
+          //   }&selectedStructures=${querySelectedRecordsIds}`
           // );
           setSelectedMeterId(record.id);
           openMeterDetailDrawer();

@@ -1,38 +1,39 @@
 "use client";
 
-import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
+import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-rc-store";
+import { RCStructureTree } from "@/entities/meter-structure/structure-tree";
+import { DateFilter } from "@/entities/readout/ui";
+import { downloadReport, getReports } from "@/entities/report/api/report-api";
+import {
+  IReportType
+} from "@/entities/report/types/report-type";
 import {
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  TReactFC,
-  useQueryParam,
+  TReactFC
 } from "@/shared";
-import { ReportSelect } from "./ui/report-select";
-import { Box, Button, Grid, Paper, ScrollAreaAutosize } from "@mantine/core";
 import {
   REPORT_DATE_FROM,
   REPORT_DATE_TO,
-  REPORT_TYPE,
-  SELECTED_REPORT_METERS,
+  REPORT_TYPE
 } from "@/shared/constants/url-query/report-query";
-import { DateFilter } from "@/entities/readout/ui";
-import { useQueryState } from "nuqs";
-import { match } from "ts-pattern";
-import { useMemo } from "react";
-import { downloadReport, getReports } from "@/entities/report/api/report-api";
-import { useParams } from "next/navigation";
+import { Button, Grid, Paper, ScrollAreaAutosize } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  DownloadReportParam,
-  IReportType,
-} from "@/entities/report/types/report-type";
+import { useParams } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useMemo } from "react";
+import { match } from "ts-pattern";
+import { ReportSelect } from "./ui/report-select";
 import { ReportTable } from "./ui/report-table";
-import { RCStructureTree } from "@/entities/meter-structure/ui/rc-tree";
-import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-rc-store";
+import { StructureTreeSearchBar } from "@/entities/meter-structure/ui/structure-tree-search-bar.ui";
+import { useViewportSize } from "@mantine/hooks";
 
 export const Report: TReactFC = () => {
   const { meterType } = useParams();
+
+  const { height, width } = useViewportSize();
+
 
   const { data: reports, isLoading } = useQuery({
     queryKey: ["reports"],
@@ -161,15 +162,17 @@ export const Report: TReactFC = () => {
           </Button>
         </Grid.Col>
       </Grid>
+      <StructureTreeSearchBar />
       {match(report?.meterType)
         .with("GPRS", () => <ReportTable />)
         .otherwise(() => (
-          <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 50px)"}>
+          // <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 100px)"}>
             <RCStructureTree
               isEditable={false}
               checkable={reportType !== null}
+              height={height - 300}
             />
-          </ScrollAreaAutosize>
+         // </ScrollAreaAutosize>
         ))}
     </Paper>
   );

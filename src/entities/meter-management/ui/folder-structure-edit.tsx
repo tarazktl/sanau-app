@@ -1,57 +1,42 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Tree from "rc-tree";
 import {
-  Group,
-  Tooltip,
-  useMantineTheme,
-  Text,
-  Loader,
-  Center,
   Button,
-  ScrollAreaAutosize,
-  Menu,
+  Group,
+  Loader,
+  ScrollAreaAutosize
 } from "@mantine/core";
+import Tree from "rc-tree";
+import React, { useCallback, useEffect, useMemo } from "react";
 
-import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
-import { useParams, useSearchParams } from "next/navigation";
+import {
+  SELECTED_METER,
+  TReactFC,
+  useCreateQueryParam
+} from "@/shared";
 import {
   IconCaretDownFilled,
   IconCaretRight,
   IconCaretRightFilled,
   IconGripVertical,
-  IconPencil,
   IconPlus,
-  IconPointFilled,
-  IconTrash,
+  IconPointFilled
 } from "@tabler/icons-react";
-import {
-  OptionsMenuButton,
-  SELECTED_METER,
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-  TMeterType,
-  TReactFC,
-  useCreateQueryParam,
-} from "@/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { parseAsArrayOf, parseAsString, useQueryState } from "nuqs";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryState } from "nuqs";
+import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
 
-import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
-import { ConfigType } from "dayjs";
-import "../lib/style.css";
-import "../lib/mainStyle.scss";
-import { openAppModal } from "@/features/modal/open-app-modal";
-import { StructureItem } from "./folder-structure-item";
 import { getFolderStructure } from "../api/meter-management-api";
+import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
+import "../lib/mainStyle.scss";
+import "../lib/style.css";
+import { useRootFolderStructureMeters } from "../lib/use-structure-api";
 import {
   CreateFolderType,
   FolderStructure,
   UpdateFolderType,
 } from "../types/meter-management-type";
-import { useRootFolderStructureMeters } from "../lib/use-structure-api";
+import { StructureItem } from "./folder-structure-item";
 
 interface IConfigStructureTreeProps {
   isEditable?: boolean;
@@ -130,7 +115,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
     defaultValue: "",
   });
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 
@@ -143,7 +128,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 
   const { isLoading, refetch } = useGetStructure({
     searchText: searchQueryText,
-    parentId: selectedMeter,
+    parentId: selectedStructure,
     deviceTypeCode: deviceType,
   });
 

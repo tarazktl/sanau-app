@@ -1,17 +1,15 @@
 "use client";
 
 import { getServiceStatus } from "@/entities/service/api/service-api";
-import { TReactFC, useCreateQueryParam } from "@/shared";
+import { TReactFC } from "@/shared";
 import { Loader, Tabs, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
   useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
+  useRouter
 } from "next/navigation";
-import { meterTypeTabOptions } from "./lib/meter-type-tab-options";
 import { match } from "ts-pattern";
+import { meterTypeTabOptions } from "./lib/meter-type-tab-options";
 
 interface MeterTypeTabsProps {
   path: string;
@@ -30,7 +28,7 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({ path }) => {
 
   const setQueryParamValue = (meterType: string) => {
     router.push(`/${path}/${meterType}`);
-    //deleteQueryParam(["page", "searchText", "searchField", "selectedMeter"]);
+    //deleteQueryParam(["page", "searchText", "searchField", "selectedStructure"]);
   };
 
   return (

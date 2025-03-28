@@ -1,36 +1,27 @@
 "use client";
 
-import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
 import {
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
   TReactFC,
 } from "@/shared";
-import { DynamicReportSelect } from "./ui/report-select";
 import {
-  Box,
   Button,
   Center,
   Grid,
-  Loader,
-  Paper,
-  ScrollAreaAutosize,
   Space,
-  Text,
+  Text
 } from "@mantine/core";
+import { DynamicReportSelect } from "./ui/report-select";
 
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
-import { useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import {
-  getDynamicReportColumns,
-  getDynamicReportData,
+  getDynamicReportColumns
 } from "@/entities/report/api/report-api";
-import { DynamicReportTable } from "./ui/report-table";
-import { openAppModal } from "../modal/open-app-modal";
 import { MODAL_ID_EXPORT_REPORT } from "@/shared/global-id/modal-id.constants";
 import { IconFileExport, IconFilterOff } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import { openAppModal } from "../modal/open-app-modal";
+import { DynamicReportTable } from "./ui/report-table";
 
 export const DynamicReportTableContainer: TReactFC = () => {
   const { meterType } = useParams();

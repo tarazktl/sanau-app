@@ -12,7 +12,7 @@ export const DeviceSelect: TReactFC = () => {
     defaultValue: "",
   });
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 

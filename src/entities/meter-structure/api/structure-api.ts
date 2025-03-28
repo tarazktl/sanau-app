@@ -41,3 +41,35 @@ export const getStructureChildren = async ({
     },
   });
 };
+
+export const getStructureMetersBySearch = async ({
+  search,
+  status,
+  type,
+  field,
+  groupIds
+}: {
+  search: string;
+  status: TMeterStatus;
+  type: TMeterType;
+  field: 'personalAccountNumber' | 'title' | 'fio';
+  groupIds: string[];
+}): Promise<IStructure[]> => {
+  const params = {
+ 
+    status,
+    type,
+    field,
+    groupIds
+  };
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/group/meter/filter-group-meters", {
+    method: "GET",
+    params: {
+      
+      ...params,
+      query: search,
+      groupIds: null
+    },
+  });
+};

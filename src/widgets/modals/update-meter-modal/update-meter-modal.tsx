@@ -2,21 +2,26 @@
 
 import { ContextModalProps } from "@mantine/modals";
 
-import { MODAL_ID_CREATE_METER, MODAL_ID_UPDATE_METER } from "@/shared/global-id/modal-id.constants";
-import { parseAsInteger, useQueryState } from "nuqs";
 import {
   SELECTED_METER,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
 } from "@/shared";
+import { MODAL_ID_UPDATE_METER } from "@/shared/global-id/modal-id.constants";
 import { useForm } from "@mantine/form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { parseAsInteger, useQueryState } from "nuqs";
 
+import {
+  getMeterDetailWithFolderMetedId,
+  getPersonalAccount,
+  updateMeterDetail,
+  updatePersonalAccountInMeter,
+} from "@/entities/meter-management/api/device-meter-api";
 import {
   Box,
   Button,
-  Checkbox,
   Grid,
   Group,
   InputBase,
@@ -24,18 +29,11 @@ import {
   Select,
   Stack,
   Stepper,
-  TextInput,
+  TextInput
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { useEffect, useState } from "react";
-import {
-  getMeterDetailWithFolderMetedId,
-  getPersonalAccount,
-  updateMeterDetail,
-  updatePersonalAccountInMeter,
-} from "@/entities/meter-management/api/device-meter-api";
 import { IMaskInput } from "react-imask";
-import { MeterDetailType } from "@/entities/meter-management/types/meter-detail-type";
 
 export interface UpdateMeterProps {
   onClose?: () => void;
@@ -89,7 +87,7 @@ function UpdateMeterModalComponent({
     defaultValue: "title",
   });
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 
@@ -103,7 +101,7 @@ function UpdateMeterModalComponent({
         queryKey: [
           "meter-table-data",
           deviceType,
-          selectedMeter,
+          selectedStructure,
           searchValue,
           searchType,
           pageNumber,
@@ -143,7 +141,7 @@ function UpdateMeterModalComponent({
         queryKey: [
           "meter-table-data",
           deviceType,
-          selectedMeter,
+          selectedStructure,
           searchValue,
           searchType,
           pageNumber,

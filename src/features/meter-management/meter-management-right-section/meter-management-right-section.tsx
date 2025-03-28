@@ -1,32 +1,30 @@
 import {
-  createMeter,
-  getMeterTableColumns,
+  createMeter
 } from "@/entities/meter-management/api/device-meter-api";
+import { openAppModal } from "@/features/modal/open-app-modal";
 import {
   SELECTED_METER,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  TReactFC,
-  useQueryParam,
+  TReactFC
 } from "@/shared";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useQueryState } from "nuqs";
-import { MetersTable } from "./ui/meters-table";
-import { MeterSearch } from "./ui/meter-search";
-import { Button, Grid } from "@mantine/core";
-import { MeterSearchTypeSelect } from "./ui/meter-search-type-select";
-import { IconPlus } from "@tabler/icons-react";
-import { openAppModal } from "@/features/modal/open-app-modal";
 import { MODAL_ID_CREATE_METER } from "@/shared/global-id/modal-id.constants";
+import { Button, Grid } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
+import { useQueryState } from "nuqs";
 import { MeterInfoDrawer } from "./ui/meter-info-drawer";
+import { MeterSearch } from "./ui/meter-search";
+import { MeterSearchTypeSelect } from "./ui/meter-search-type-select";
+import { MetersTable } from "./ui/meters-table";
 
 export const MeterManagementRightSection: TReactFC = () => {
   const [deviceType, setDeviceType] = useQueryState("deviceType", {
     defaultValue: "",
   });
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 
@@ -79,7 +77,7 @@ export const MeterManagementRightSection: TReactFC = () => {
 
     await createMeterMutation({
       deviceTypeCode: deviceType,
-      folderId: selectedMeter,
+      folderId: selectedStructure,
     });
   };
 
@@ -94,7 +92,7 @@ export const MeterManagementRightSection: TReactFC = () => {
         </Grid.Col>
         <Grid.Col span="content">
           <Button
-            disabled={!deviceType || !selectedMeter}
+            disabled={!deviceType || !selectedStructure}
             onClick={handleSubmit}
             leftSection={<IconPlus size={18} />}
           >

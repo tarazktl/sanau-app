@@ -1,5 +1,5 @@
 import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-rc-store";
-import { RCStructureTree } from "@/entities/meter-structure/ui/rc-tree";
+import { RCStructureTree } from "@/entities/meter-structure/structure-tree";
 import { getAccessibleGroups } from "@/entities/operator/api/operator-api";
 import { TReactFC } from "@/shared";
 import { ScrollAreaAutosize } from "@mantine/core";

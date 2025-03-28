@@ -1,23 +1,19 @@
-import { useMemo } from "react";
-import { Anchor, Box, Group, Text } from "@mantine/core";
-import {
-  CustomBadge,
-  ImagePreview,
-  SELECTED_METERS,
-  TMeterType,
-} from "@/shared";
-import {
-  DataTableColumn,
-  DataTableColumnToggle,
-  useDataTableColumns,
-} from "mantine-datatable";
-import { IReadoutMeter } from "@/entities/readout/types/readout-meter-type";
-import { useBaseColumns } from "./use-base-columns";
-import { useQueryState } from "nuqs";
-import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
 import { paramSelectData } from "@/entities/readout/lib";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
+import { IReadoutMeter } from "@/entities/readout/types/readout-meter-type";
+import {
+  CustomBadge,
+  SELECTED_METERS,
+  TMeterType
+} from "@/shared";
+import { Text } from "@mantine/core";
+import {
+  DataTableColumn
+} from "mantine-datatable";
+import { useParams, useSearchParams } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useMemo } from "react";
+import { useBaseColumns } from "./use-base-columns";
 
 export const useDefaultColumns = () => {
   const baseColumns = useBaseColumns();
@@ -31,7 +27,7 @@ export const useDefaultColumns = () => {
   });
   const { meterType } = useParams();
   const meterStatus = params.get("meterStatus") || "ALL";
-  const selectedMeterIdFromStructure = params.get("selectedMeter");
+  const selectedMeterIdFromStructure = params.get("selectedStructure");
 
   const [dateFrom] = useQueryState("dateFrom", {
     defaultValue: previousMonthDate.toISOString(),
@@ -61,7 +57,7 @@ export const useDefaultColumns = () => {
           //       underline="always"
           //       component={Link}
           //       passHref
-          //       href={`/readout/${meterType}/detail?selectedMeter=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedMeters=${id}`}
+          //       href={`/readout/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedStructures=${id}`}
           //     >
           //       <Text fz={13}>{serialNumber ?? title}</Text>
           //     </Anchor>

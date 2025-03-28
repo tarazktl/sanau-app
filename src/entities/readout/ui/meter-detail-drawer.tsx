@@ -1,19 +1,15 @@
+import { CustomBadge, formatDateWithTime } from "@/shared";
 import { TElectricDeviceType, TReactFC } from "@/shared/types";
 import {
+  Divider,
   Drawer,
   Group,
   Stack,
-  Title,
   Text,
-  Divider,
-  Tooltip,
+  Tooltip
 } from "@mantine/core";
-import { getMeterInfo } from "../api/readout-api";
-import { getMeterInfoByMeterIds } from "../api";
-import { useQuery } from "@tanstack/react-query";
-import { CustomBadge, formatDateWithTime } from "@/shared";
-import { useParams } from "next/navigation";
 import {
+  IconAlertTriangle,
   IconBattery1,
   IconBattery4,
   IconCircleArrowLeft,
@@ -22,9 +18,12 @@ import {
   IconMagnet,
   IconToggleLeft,
 } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import { match } from "ts-pattern";
+import { getMeterInfoByMeterIds } from "../api";
+import { getMeterInfo } from "../api/readout-api";
 import { IWaterReadout } from "../types";
-import { IconAlertTriangle } from "@tabler/icons-react";
-import { match, P } from "ts-pattern";
 
 interface IMeterDetailDrawerProps {
   meterId: string;
@@ -91,7 +90,6 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
     enabled: !!meterId,
   });
 
-  console.log(getMeterInfoType?.type);
 
   const { data: detailMeterInfo } = useQuery({
     queryKey: ["detail-meter-info", meterId],

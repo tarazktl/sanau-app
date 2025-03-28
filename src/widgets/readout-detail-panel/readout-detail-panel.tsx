@@ -1,12 +1,9 @@
 "use client";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
-import { MeterStructureTree } from "@/entities/meter-structure/ui/structure-tree.ui";
 import {
-  getMeterInfo,
-  getMeterInfoByMeterIds,
   getReadout,
   getReadoutFilterToken,
-  getReadoutIntegration,
+  getReadoutIntegration
 } from "@/entities/readout/api";
 import {
   IElectricReadout,
@@ -14,20 +11,8 @@ import {
   IWarmReadout,
   IWaterReadout,
 } from "@/entities/readout/types";
-import { ServiceButtons } from "@/features/main/service-buttons/service-buttons.ui";
 import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutDetail } from "@/features/readout/readout-detail/readout-detail";
-import { MeterSelect } from "@/features/readout/readout-detail/ui";
-import { BarChart } from "@/features/readout/readout-detail/ui/bar-chart";
-import { Chart } from "@/features/readout/readout-detail/ui/chart";
-import { ChartChangeSegment } from "@/features/readout/readout-detail/ui/chart-change-segment";
-import { ChartFilterButtons } from "@/features/readout/readout-detail/ui/chart-filter-buttons";
-import { SanauLineChart } from "@/features/readout/readout-detail/ui/line-chart";
-import { ReadoutDetailTable } from "@/features/readout/readout-detail/ui/readout-detail-table";
-import { ReleSwitch } from "@/features/readout/readout-detail/ui/rele-switch";
-import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
-import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
-import { ReadoutFilterList } from "@/features/readout/readout-right-section/ui/filter-list";
 import {
   ACTIVE_SELECTED_METER_ID,
   DEVICE_TYPE,
@@ -35,34 +20,21 @@ import {
   ICON_SIZE,
   IS_SELECTED_ALL,
   SELECTED_METER,
-  SELECTED_METERS,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  TElectricDeviceType,
   TMeterType,
   TReactFC,
-  useQueryParam,
+  useQueryParam
 } from "@/shared";
-import { HintPopover } from "@/shared/components/hint-popover";
-import { LineChart } from "@mantine/charts";
 import {
   Box,
   Button,
-  Center,
-  Checkbox,
-  Grid,
   Group,
-  Loader,
-  LoadingOverlay,
-  Paper,
-  Stack,
-  Title,
+  LoadingOverlay
 } from "@mantine/core";
 import {
-  IconArrowMoveRightFilled,
-  IconSettingsAutomation,
-  IconZoomScan,
+  IconSettingsAutomation
 } from "@tabler/icons-react";
 import {
   useInfiniteQuery,
@@ -71,7 +43,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
+import { parseAsBoolean, useQueryState } from "nuqs";
 
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
@@ -114,12 +86,12 @@ export const ReadoutDetailPanel: TReactFC = () => {
   const {
     setSelectedMeters,
     setSelectedMeterIds,
-    selectedMeters,
+    selectedStructures,
     selectedMeterIds,
   } = useSelectedMetersStore((state) => state);
 
   const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
-  const selectedMeter = useQueryParam(SELECTED_METER);
+  const selectedStructure = useQueryParam(SELECTED_METER);
   const dateFrom = useQueryParam("dateFrom");
   const dateTo = useQueryParam("dateTo");
   const token = useQueryParam("token");
@@ -139,11 +111,11 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
   console.log("tokenData = ", tokenData?.data);
 
-  /* TODO: activeSelectedMeterId надо заменять на selectedMeters  */
+  /* TODO: activeSelectedMeterId надо заменять на selectedStructures  */
   // const { data: metersInfo } = useQuery({
   //   queryKey: ["meter-info", activeSelectedMeterId],
   //   queryFn: () => getMeterInfoByMeterIds(selectedMeterIds),
-  //   enabled: !!selectedMeters,
+  //   enabled: !!selectedStructures,
   // });
 
   const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
@@ -227,7 +199,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
         <Group justify="space-between">
           <HeaderTitle
             title="Считывание показаний"
-            href={`/readout/${meterType}?selectedMeter=${selectedMeter}`}
+            href={`/readout/${meterType}?selectedStructure=${selectedStructure}`}
           />
           <Group>
             <Button

@@ -1,3 +1,4 @@
+import { CreateFolderButton } from "@/features/meter-management/meter-management-left-section/ui/create-folder-button";
 import {
   OptionsMenuButton,
   SELECTED_METER,
@@ -6,39 +7,34 @@ import {
   showSuccessNotification,
 } from "@/shared";
 import {
-  useMantineTheme,
   Group,
-  Tooltip,
   Menu,
   Text,
-  ActionIcon,
   ThemeIcon,
+  Tooltip,
+  useMantineTheme
 } from "@mantine/core";
+import { openConfirmModal } from "@mantine/modals";
 import {
-  IconPlus,
-  IconPencil,
-  IconTrash,
   IconFolder,
-  IconDeviceFloppy,
+  IconInfoCircle,
+  IconPencil,
   IconRecharging,
   IconRefresh,
-  IconInfoCircle,
+  IconTrash
 } from "@tabler/icons-react";
-import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { openConfirmModal } from "@mantine/modals";
-import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-store";
-import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
 import { useQueryState } from "nuqs";
+import React from "react";
+import { synchronizationConcentrator } from "../api/device-meter-api";
+import { deleteFolder } from "../api/meter-management-api";
+import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
 import {
   CreateFolderType,
   FolderStructure,
   UpdateFolderType,
 } from "../types/meter-management-type";
-import { deleteFolder } from "../api/meter-management-api";
-import { CreateFolderButton } from "@/features/meter-management/meter-management-left-section/ui/create-folder-button";
-import { synchronizationConcentrator } from "../api/device-meter-api";
 
 const RenderStructureItem = ({
   node,
@@ -62,7 +58,7 @@ const RenderStructureItem = ({
   const queryClient = useQueryClient();
   const { meterType } = useParams();
 
-  const [selectedMeter, setSelectedMeter] = useQueryState(SELECTED_METER, {
+  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
     defaultValue: "",
   });
 

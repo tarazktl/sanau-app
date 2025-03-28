@@ -1,50 +1,40 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Tree from "rc-tree";
 import {
-  Group,
-  Tooltip,
-  useMantineTheme,
-  Text,
-  Loader,
-  Center,
   Button,
-  ScrollAreaAutosize,
-  Menu,
+  Center,
+  Group,
+  Loader,
+  ScrollAreaAutosize
 } from "@mantine/core";
+import Tree from "rc-tree";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
-import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
-import { useParams, useSearchParams } from "next/navigation";
 import {
-  IconCaretDownFilled,
-  IconCaretRight,
-  IconCaretRightFilled,
-  IconGripVertical,
-  IconPencil,
-  IconPlus,
-  IconPointFilled,
-  IconTrash,
-} from "@tabler/icons-react";
-import {
-  OptionsMenuButton,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
   TMeterType,
   TReactFC,
-  useCreateQueryParam,
+  useCreateQueryParam
 } from "@/shared";
+import {
+  IconCaretDownFilled,
+  IconCaretRight,
+  IconCaretRightFilled,
+  IconGripVertical,
+  IconPlus,
+  IconPointFilled
+} from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useQueryState } from "nuqs";
+import { useParams } from "next/navigation";
+import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
 import { getStructureList, reorderConfig } from "../api/configuration-api";
 
 import { useConfigTreeStore } from "../lib/config-structure-tree";
-import { ConfigType } from "dayjs";
-import { IConfigType } from "../types/configuration-type";
-import "../lib/style.css";
 import "../lib/mainStyle.scss";
-import { openAppModal } from "@/features/modal/open-app-modal";
+import "../lib/style.css";
+import { IConfigType } from "../types/configuration-type";
 import { StructureItem } from "./render-structure-item";
 
 interface IConfigStructureTreeProps {
@@ -123,8 +113,8 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
       nativeEvent: MouseEvent;
     }
   ) => {
-    setQueryParam("selectedMeter", info.node.key.toString(), [
-      "selectedMeters",
+    setQueryParam("selectedStructure", info.node.key.toString(), [
+      "selectedStructures",
     ]);
     setActiveKey(info.node.key.toString());
     setExpandedKeys(keys);

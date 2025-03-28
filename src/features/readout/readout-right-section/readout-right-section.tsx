@@ -3,13 +3,13 @@ import { Grid, Paper } from "@mantine/core";
 import { useSearchParams } from "next/navigation";
 import { match } from "ts-pattern";
 import { ReadoutFilterList } from "./ui/filter-list";
-import { TableSearchInput } from "./ui/table-search-input";
 import { ReadoutMeterTable } from "./ui/readout-meter-table";
 import { TableSearchFilter } from "./ui/table-search-filter";
+import { TableSearchInput } from "./ui/table-search-input";
 
 export const ReadoutRightSection: TReactFC = () => {
   const searchParams = useSearchParams();
-  const selectedMeterId = searchParams.get("selectedMeter");
+  const selectedMeterId = searchParams.get("selectedStructure");
 
   return (
     <Paper p="xs" h="100%" pos="relative">
