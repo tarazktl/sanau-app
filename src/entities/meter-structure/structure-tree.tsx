@@ -61,7 +61,7 @@ const buildTreeFromFlat = (nodes: IStructure[]): IStructure[] => {
   return roots;
 };
 
-const getStructureBySearch = ({
+const useGetStructureBySearch = ({
   search,
   status,
   type,
@@ -120,7 +120,7 @@ export const RCStructureTree = ({
     queryParams.searchQueryText
   );
 
-  const { data: searchData, isLoading: searchLoading } = getStructureBySearch({
+  const { data: searchData, isLoading: searchLoading } = useGetStructureBySearch({
     search: queryParams.searchQueryText,
     status: queryParams.meterStatus as TMeterStatus,
     type: meterType as TMeterType,
