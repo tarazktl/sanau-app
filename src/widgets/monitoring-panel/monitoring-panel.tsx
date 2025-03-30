@@ -69,7 +69,6 @@ export const MonitoringPanel: TReactFC = () => {
     },
   });
 
-  const selectedMeterIdFromStructure = params.get("selectedStructure");
 
  
   const [dateFrom] = useQueryState("dateFrom", {
@@ -78,9 +77,7 @@ export const MonitoringPanel: TReactFC = () => {
   const [dateTo] = useQueryState("dateTo", {
     defaultValue: new Date().toISOString(),
   });
-  const [param] = useQueryState("param", {
-    defaultValue: paramSelectData[meterType as TMeterType][0].value,
-  });
+ 
   const [period] = useQueryState("period", {
     defaultValue: periodSelectData[meterType as TMeterType][0].value,
   });
