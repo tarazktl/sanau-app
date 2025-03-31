@@ -127,18 +127,14 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
           <Text>Дата поверки:</Text>
           <Text c="dimmed">
             {detailMeterInfo?.checkTime &&
-              formatDateWithTime(detailMeterInfo?.checkTime, {
-                useSlashFormat: true,
-              })}
+              formatDateWithTime(detailMeterInfo?.checkTime)}
           </Text>
         </Group>
         <Group justify="space-between" wrap="nowrap">
           <Text>Начало эксплуатации</Text>
           <Text c="dimmed">
             {getMeterInfoType?.createdAt &&
-              formatDateWithTime(getMeterInfoType?.createdAt, {
-                useSlashFormat: true,
-              })}
+              formatDateWithTime(getMeterInfoType?.createdAt)}
           </Text>
         </Group>
         {meterType === "electric" && (
@@ -146,9 +142,7 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
             <Text>Последнее подключение</Text>
             <Text c="dimmed">
               {getMeterInfoType?.lastTimeConnected &&
-                formatDateWithTime(getMeterInfoType?.lastTimeConnected, {
-                  useSlashFormat: true,
-                })}
+                formatDateWithTime(getMeterInfoType?.lastTimeConnected)}
             </Text>
           </Group>
         )}

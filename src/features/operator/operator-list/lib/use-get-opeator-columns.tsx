@@ -127,10 +127,7 @@ export const useGetOperatorColumns = (): DataTableColumn<IOperator>[] => {
       render: ({ createdAt }) => {
         return (
           <>
-            {createdAt &&
-              formatDateWithTime(createdAt, {
-                useSlashFormat: true,
-              })}
+            {createdAt && formatDateWithTime(createdAt)}
           </>
         );
       },

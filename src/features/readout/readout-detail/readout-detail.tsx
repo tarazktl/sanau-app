@@ -215,9 +215,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                     <Text fz={13}>Дата поверки:</Text>
                     <Text c="dimmed" fz={13}>
                       {detailMeterInfo?.checkTime &&
-                        formatDateWithTime(detailMeterInfo?.checkTime, {
-                          useSlashFormat: true,
-                        })}
+                        formatDateWithTime(detailMeterInfo?.checkTime)}
                     </Text>
                   </Group>
 
@@ -225,9 +223,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                     <Text fz={13}>Начало эксплуатации:</Text>
                     <Text c="dimmed" fz={13}>
                       {detailMeterInfo?.startTime &&
-                        formatDateWithTime(detailMeterInfo?.startTime, {
-                          useSlashFormat: true,
-                        })}
+                        formatDateWithTime(detailMeterInfo?.startTime)}
                     </Text>
                   </Group>
                   <Group justify="space-between">

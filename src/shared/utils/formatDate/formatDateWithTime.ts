@@ -1,37 +1,41 @@
 export const formatDateWithTime = (
-  date: Date | string,
+  inputDate: Date | string,
   options: {
     longMonth?: boolean;
     showYear?: boolean;
     showTime?: boolean;
     useSlashFormat?: boolean;
-  } = {}
-) => {
-  if (typeof date === "string") {
-    date = new Date(date);
+  } = {
+    longMonth: false,
+    showYear: false,
+    showTime: true,
+    useSlashFormat: false,
+  }
+): string => {
+  const date = typeof inputDate === "string" ? new Date(inputDate) : inputDate;
+
+  // Проверка на невалидную дату
+  if (!(date instanceof Date) || isNaN(date.getTime())) {
+    return "-";
   }
 
-  const isSameYear = date.getFullYear() === new Date().getFullYear();
-
   const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const monthIndex = date.getMonth();
   const year = date.getFullYear();
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
 
-  if (options.useSlashFormat) {
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
+  const month = options.longMonth
+    ? date.toLocaleString("default", { month: "long" })
+    : String(monthIndex + 1).padStart(2, "0");
 
-    return `${day}:${month}:${year} ${hours}:${minutes}`;
-  }
+  const dateStr = options.useSlashFormat
+    ? `${day}.${month}.${year}`
+    : `${day}.${month}.${options.showYear === false ? "" : year}`.trim();
 
   if (options.showTime) {
-    return `${day}.${month}.${year} ${hours}:${minutes}`;
+    return `${dateStr} ${hours}:${minutes}`;
   }
 
-  return `${day}.${month}.${year}`;
+  return dateStr;
 };
