@@ -31,7 +31,7 @@ export const formatDateWithTime = (
 
   const dateStr = options.useSlashFormat
     ? `${day}.${month}.${year}`
-    : `${day}.${month}.${options.showYear === false ? "" : year}`.trim();
+    : `${day}.${month}.${year}`;
 
   if (options.showTime) {
     return `${dateStr} ${hours}:${minutes}`;
