@@ -2,11 +2,11 @@ export const formatDateWithTime = (
   inputDate: Date | string,
   options: {
     longMonth?: boolean;
-    showTime?: boolean;
+    hideTime?: boolean;
     useSlashFormat?: boolean;
   } = {
     longMonth: false,
-    showTime: true,
+    hideTime: false,
     useSlashFormat: false,
   }
 ): string => {
@@ -29,7 +29,7 @@ export const formatDateWithTime = (
 
   const dateStr = `${day}.${month}.${year}`;
 
-  if (options.showTime) {
+  if (!options.hideTime) {
     return `${dateStr} ${hours}:${minutes}`;
   }
 
