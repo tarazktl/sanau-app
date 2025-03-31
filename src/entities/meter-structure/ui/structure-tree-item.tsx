@@ -15,8 +15,8 @@ const highlightText = (text: string, search: string): React.ReactNode => {
           <span
             key={index}
             style={{
-              color: "cyan",
-              backgroundColor: "orange",
+              color: "var(--mantine-color-blue-8)",
+              backgroundColor: "var(--mantine-color-blue-light)",
               padding: "0 2px",
             }}
           >

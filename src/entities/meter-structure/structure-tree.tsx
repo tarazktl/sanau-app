@@ -22,11 +22,11 @@ import { IStructure, TMeterStatus } from "./types/structureType";
 import { StructureTreeItem } from "./ui/structure-tree-item";
 
 const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus) => {
-  const { refetch } = useQuery({
+  const { refetch, data: childrenData, isLoading: childrenLoading } = useQuery({
     queryKey: ["children-structure", meterStructureId, meterStatus],
    
-    enabled: false,
-    retry: 0, // не повторять запрос при ошибке
+    enabled: !!meterStructureId,
+    //retry: 0, // не повторять запрос при ошибке
 
     queryFn: () =>
       getStructureChildren({
@@ -34,7 +34,7 @@ const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus) =
         status: meterStatus,
       }),
   });
-  return { refetch };
+  return { refetch, data: childrenData, isLoading: childrenLoading };
 };
 
 const buildTreeFromFlat = (nodes: IStructure[]): IStructure[] => {
@@ -104,6 +104,7 @@ export const RCStructureTree = ({
   } = useTreeStore();
   const { meterType } = useParams();
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
+  const [loadedKeys, setLoadedKeys] = React.useState<string[]>([]);
   const queryClient = useQueryClient(); // Только один вызов!
 
   const [queryParams, setQueryParams] = useQueryStates({
@@ -127,7 +128,7 @@ export const RCStructureTree = ({
     field: queryParams.searchQueryField as "personalAccountNumber" | "title" | "fio",
   });
 
-  const { refetch: refetchChildren } = useChildrenQuery(
+  const { refetch: refetchChildren, isLoading: childrenLoading, data: childrenData } = useChildrenQuery(
     activeKey as string,
     queryParams.meterStatus as TMeterStatus
   );
@@ -143,7 +144,7 @@ export const RCStructureTree = ({
   const switcherIcon = (obj: any) => {
     const isGroup = obj.data.icon === "map";
     const hasChildren = obj.data.hasChild;
-    if (obj.loading && obj.data.key === activeKey && obj.data.hasChild) {
+    if (obj.loading && obj.data.key === activeKey && obj.data.hasChild || childrenLoading && obj.data.key === activeKey) {
       return <Loader size="xs" />;
     }
     if (obj.expanded && obj.data.hasChild) {
@@ -178,11 +179,20 @@ export const RCStructureTree = ({
   };
 
   const onLoadData = async (treeNode: EventDataNode<IStructure>) => {
+    console.log("treeNode", treeNode);
     if (!treeNode.hasChild) {
       return Promise.resolve(false);
     }
 
-    if(!activeKey) {
+    if (treeNode.children && treeNode.children.length > 0) {
+      return Promise.resolve(true);
+    }
+
+    if (loadedKeys.includes(treeNode.key.toString())) {
+      return Promise.resolve(true);
+    }
+
+    if(!activeKey ) {
       return Promise.resolve(false);
     }
 
@@ -214,6 +224,32 @@ export const RCStructureTree = ({
     return Promise.resolve(true);
   };
 
+
+  useEffect(() => {
+    if (childrenData && childrenData.length > 0) {
+      const parentKey = childrenData[0]?.parentKey;
+      queryClient.setQueryData(
+        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus],
+        (oldData: IStructure[] | undefined) => {
+          if (!oldData) return oldData;
+          const updateTree = (nodes: IStructure[]): IStructure[] =>
+            nodes.map((node) => {
+              if (node.key.toString() === parentKey && childrenData[0]?.parentKey === parentKey) {
+                return {
+                  ...node,
+                  children: mergeUniqueChildren(node.children, childrenData),
+                };
+              }
+              if (node.children) {
+                return { ...node, children: updateTree(node.children) };
+              }
+              return node;
+            });
+          return updateTree(oldData);
+        }
+      );
+    }
+  }, [childrenData]);
  
  
 
@@ -262,7 +298,11 @@ export const RCStructureTree = ({
       }}
       checkable={checkable}
       checkedKeys={checkedKeys}
-      loadData={onLoadData}
+      //loadData={onLoadData}
+      onLoad={(loadedKeys, info) => {
+        setLoadedKeys(loadedKeys.map((key) => key.toString()));
+        console.log("loadedKeys", loadedKeys);
+      }}
       loadedKeys={[]}
       defaultCheckedKeys={defaultCheckedKeys}
       onCheck={(checked, info) => {
