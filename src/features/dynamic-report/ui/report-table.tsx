@@ -111,9 +111,7 @@ export const DynamicReportTable: TReactFC<DynamicReportTableProps> = ({
           if (column.type === "date") {
             return (
               record[column.accessor] &&
-              formatDateWithTime(record[column.accessor], {
-                showTime: true,
-              })
+                formatDateWithTime(record[column.accessor])
             );
           }
           if (column.type === "number") {

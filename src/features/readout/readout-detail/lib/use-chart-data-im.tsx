@@ -34,7 +34,7 @@ export const useChartData = (readoutData: any[]) => {
   // Генерация данных для графика
   const data = readoutData.map((item) => ({
     ...getData(item),
-    date: formatDateWithTime(item.fixedAt, { showTime: true }),
+    date: formatDateWithTime(item.fixedAt),
   }));
 
   // Генерация серии

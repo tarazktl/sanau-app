@@ -85,9 +85,7 @@ export const useChartData = (
 
         return acc;
       }, {} as Record<string, number>),
-      date: formatDateWithTime(item.fixedAt, {
-        showTime: true,
-      }),
+      date: formatDateWithTime(item.fixedAt),
     };
   };
 
@@ -120,9 +118,7 @@ export const useChartData = (
 
         return acc;
       }, {} as Record<string, number>),
-      date: formatDateWithTime(item.fixedAt, {
-        showTime: true,
-      }),
+      date: formatDateWithTime(item.fixedAt),
     };
   };
 
@@ -190,9 +186,7 @@ export const useChartData = (
       );
       const waterData = (readoutData as IWaterReadout[]).map((item) => ({
         value: item[waterChartOptions[chartParamFilter as WaterParamType]],
-        date: formatDateWithTime(item.fixedAt, {
-          showTime: true,
-        }),
+        date: formatDateWithTime(item.fixedAt),
       }));
       return {
         data: waterData,

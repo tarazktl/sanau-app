@@ -46,9 +46,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
         title: item.title,
         value:
           item.title.includes("updated_at") || item.title.includes("created_at")
-            ? formatDateWithTime(item.value, {
-                showTime: true,
-              })
+            ? formatDateWithTime(item.value)
             : item.value,
         id: `concentrator-info-drawer-${index}`,
         key: `concentrator-info-drawer-${index}`,

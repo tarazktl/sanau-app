@@ -67,7 +67,7 @@ export const useDefaultColumns = () => {
       title: "Дата рег-ции",
       render: ({ createdAt }) => (
         <Text size="xs">
-          {formatDateWithTime(createdAt, { showTime: true }) ?? "-"}
+          {formatDateWithTime(createdAt) ?? "-"}
         </Text>
       ),
     },

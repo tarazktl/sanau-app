@@ -43,9 +43,7 @@ export const MeterInfoDrawer: TReactFC = () => {
         key: `meter-info-drawer-${index}`,
         value:
           item.title.includes("updated_at") || item.title.includes("created_at")
-            ? formatDateWithTime(item.value, {
-                showTime: true,
-              })
+            ? formatDateWithTime(item.value)
             : item.value,
       }));
     },

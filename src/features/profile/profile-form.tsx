@@ -191,9 +191,7 @@ export const ProfileForm: TReactFC<IProfileFormProps> = ({ profile }) => {
                   <Text fw={500}>Время последнего подключения :</Text>
                 </Group>
                 <Text>
-                  {formatDateWithTime(profileHistory.time, {
-                    showTime: true,
-                  })}
+                  {formatDateWithTime(profileHistory.time)}
                 </Text>
               </Group>
 

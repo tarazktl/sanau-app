@@ -21,7 +21,7 @@ export const useDefaultColumns = () => {
       title: "Дата и время",
       render: ({ fixedAt }) => (
         <Text size="xs">
-          {formatDateWithTime(fixedAt, { showTime: true }) ?? "-"}
+          {formatDateWithTime(fixedAt) ?? "-"}
         </Text>
       ),
     },

@@ -156,9 +156,7 @@ export const MetersTable: TReactFC = () => {
               return (
                 <Text size="xs">
                   {record[column.accessor] &&
-                    formatDateWithTime(record[column.accessor], {
-                      showTime: true,
-                    })}
+                    formatDateWithTime(record[column.accessor])}
                 </Text>
               );
             }
