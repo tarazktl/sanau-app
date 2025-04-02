@@ -24,7 +24,7 @@ export const DynamicReportSelect: TReactFC<DynamicReportSelectProps> = ({
   const { meterType } = useParams();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["reports"],
+    queryKey: ["dynamic-report-types", meterType],
     queryFn: () => getReportTypesByMeterType(meterType as string),
     enabled: !!meterType,
   });
@@ -48,10 +48,10 @@ export const DynamicReportSelect: TReactFC<DynamicReportSelectProps> = ({
   return (
     <Select
       //variant="filled"
-      data={data?.map((report) => ({
+      data={data ? data?.map((report) => ({
         value: report.recordId,
         label: report.description,
-      }))}
+      })) : []}
       placeholder="Выберите тип отчета"
       nothingFoundMessage="Нет доступных отчетов"
       leftSection={
