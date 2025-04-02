@@ -19,6 +19,8 @@ import "./layout.css";
 import { AppProvider } from "@/application/providers/app.provider";
 import React, { FC, Ref } from "react";
 
+import favicon from "../../public/favicon.ico";
+
 export default function RootLayout({
   children,
 }: {
@@ -32,6 +34,8 @@ export default function RootLayout({
           name="viewport"
           content="minimum-scale=1, initial-scale=1, width=device-width, user-scalable=no"
         />
+        <link rel="icon" href={favicon.src} type="image/x-icon" />
+
       </head>
       <body>
         <AppProvider>{children}</AppProvider>
