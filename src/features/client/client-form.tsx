@@ -5,6 +5,7 @@ import { useForm, zodResolver } from "@mantine/form";
 import { IMaskInput } from "react-imask";
 import { getValidationSchema } from "./lib/validation-schema";
 import { Client } from "@/entities/client/types/client-types";
+import { convertToMyPhoneNumberType } from "@/shared/utils/convertPhoneNumber";
 
 interface IClientFormProps {
   clientType: "yl" | "fl";
@@ -25,7 +26,9 @@ export const ClientForm: TReactFC<IClientFormProps> = ({
       organization: client?.organization || "",
       position: client?.position || "",
       personalAccountNumber: client?.personalAccountNumber || "",
-      phoneNumber: client?.phoneNumber || "",
+      phoneNumber: client?.phoneNumber
+        ? convertToMyPhoneNumberType(client?.phoneNumber)
+        : "",
       email: client?.email || "",
     },
     validate: zodResolver(getValidationSchema(clientType)),
