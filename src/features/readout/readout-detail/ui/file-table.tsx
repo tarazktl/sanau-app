@@ -45,7 +45,6 @@ export const DocumentTable: TReactFC = () => {
     <>
       <StyledDataTable
         page={page + 1}
-        //setPage={setPage}
         recordsPerPage={PAGE_SIZE}
         onPageChange={(page) => setPage(page - 1)}
         totalRecords={data?.totalElements}

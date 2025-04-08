@@ -5,7 +5,12 @@ interface DrawerState {
   type: "img" | "document";
   open: () => void;
   close: () => void;
+  
   setType: (type: "img" | "document") => void;
+
+  eventDrawerOpened: boolean;
+  openEventDrawer: () => void;
+  closeEventDrawer: () => void;
 }
 
 export const useDrawerStore = create<DrawerState>((set) => ({
@@ -15,4 +20,8 @@ export const useDrawerStore = create<DrawerState>((set) => ({
   close: () => set({ opened: false }),
 
   setType: (type) => set({ type }),
+
+  eventDrawerOpened: false,
+  openEventDrawer: () => set({ eventDrawerOpened: true }),
+  closeEventDrawer: () => set({ eventDrawerOpened: false }),
 }));

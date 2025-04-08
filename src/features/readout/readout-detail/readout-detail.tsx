@@ -31,6 +31,8 @@ import { MeterSelect, ReadoutDetailTable } from "./ui";
 import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
 import { Chart } from "./ui/chart";
 import { ReleSwitch } from "./ui/rele-switch";
+import { IconLogs } from "@tabler/icons-react";
+import { EventDrawer } from "./ui/event-drawer";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -54,7 +56,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     parseAsBoolean.withDefault(false)
   );
 
-  const { open } = useDrawerStore();
+  const { open, openEventDrawer } = useDrawerStore();
 
   const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
     ACTIVE_SELECTED_METER_ID,
@@ -187,6 +189,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                 }
               >
                 <MeterAttachmentDrawer />
+                <EventDrawer />
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Text fz={13}>Название прибора учета:</Text>
@@ -239,13 +242,24 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                     </Text>
                   </Group>
                 </Stack>
-                <Group justify="center">
+                <Group wrap="nowrap" gap="xs">
+                <Button
+                    variant="light"
+                    color="green"
+                    fullWidth
+                    onClick={openEventDrawer}
+                    leftSection={<IconLogs size={18} />}
+                  >
+                    Журнал событий
+                  </Button>
                   <Button
                     variant="light"
+                    color="blue"
+                    fullWidth
                     onClick={open}
-                    leftSection={<IconDocument />}
+                    leftSection={<IconDocument  />}
                   >
-                    Посмотреть приложенные документы
+                    Документы
                   </Button>
                 </Group>
               </Fieldset>
