@@ -7,14 +7,17 @@ import { useQuery } from "@tanstack/react-query";
 import { useMeterEventColumn } from "../lib/use-meter-event-column";
 
 
-export const EventDrawer: TReactFC = () => {
+interface EventDrawerProps {
+  deviceType: string;
+  
+}   
+
+export const EventDrawer: TReactFC<EventDrawerProps> = ({ deviceType }) => {
   const {  eventDrawerOpened, closeEventDrawer } = useDrawerStore();
 
   const [queryParams, setQueryParams] = useQueryStates({
-    deviceType: parseAsString,
     activeSelectedMeterId: parseAsString,
     meterEventPage: parseAsInteger.withDefault(0),
-  
   });
 
 
@@ -26,7 +29,7 @@ export const EventDrawer: TReactFC = () => {
     queryFn: () => getMeterEvent({
       size: PAGE_SIZE,
       meterId: queryParams.activeSelectedMeterId ?? "",
-      deviceType: queryParams.deviceType ?? "",
+      deviceType: deviceType,
       page: queryParams.meterEventPage ?? 0,
     }),
   });

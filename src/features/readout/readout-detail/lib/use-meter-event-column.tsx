@@ -4,10 +4,9 @@ import { Text } from "@mantine/core";
 import dayjs from "dayjs";
 import { useQueryState } from "nuqs";
 import { MeterEvent } from "@/entities/meter-event/types/meter-event.type";
-import { CustomBadge } from "@/shared";
+import { CustomBadge, formatDateWithTime } from "@/shared";
 
 export const useMeterEventColumn = (): DataTableColumn<MeterEvent>[] => {
-  const [period] = useQueryState("period");
 
   return [
     {
@@ -15,7 +14,7 @@ export const useMeterEventColumn = (): DataTableColumn<MeterEvent>[] => {
       title: "Имя устройства",
       textAlign: "center",
       render: (record) => {
-        return <Text>{record.deviceName}</Text>;
+        return <Text size="sm">{record.deviceName}</Text>;
       },
     },
     {
@@ -24,9 +23,7 @@ export const useMeterEventColumn = (): DataTableColumn<MeterEvent>[] => {
       textAlign: "center",
       render: (record) => (
         <>
-          {period === "HOURLY"
-            ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
-            : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+          {record.deviceType}
         </>
       ),
     },
@@ -42,15 +39,14 @@ export const useMeterEventColumn = (): DataTableColumn<MeterEvent>[] => {
       textAlign: "center",
       render: (record) => (
         <>
-          {period === "HOURLY"
-            ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
-            : dayjs(record.fixedAt).format("DD.MM.YYYY")}
+          {formatDateWithTime(record.fixedAt)}
         </>
       ),
     },
     {
       accessor: "status",
       title: "Статус",
+      width: 120,
       textAlign: "center",
       render: (record) =>   <CustomBadge
             boxColor={record.status ? "#58A337" : "#FF4243"}

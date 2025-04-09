@@ -193,7 +193,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                 }
               >
                 <MeterAttachmentDrawer />
-                <EventDrawer />
+                <EventDrawer deviceType={deviceType} />
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Text fz={13}>Название прибора учета:</Text>
