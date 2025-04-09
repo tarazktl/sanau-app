@@ -72,6 +72,10 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     defaultValue: deviceTypesInfo[0].deviceType,
   });
 
+
+  console.log("deviceType = ", deviceType);
+
+
   // const { data: metersInfo } = useQuery({
   //   queryKey: ["meters-info", selectedStructures],
   //   queryFn: () => getMeterInfoByMeterIds(selectedStructures as string),
@@ -206,7 +210,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                       }
                     </Text>
                   </Group>
-                  <ReleSwitch />
+                  <ReleSwitch deviceType={deviceType} activeSelectedMeterId={activeSelectedMeterId}/>
 
                   <Group justify="space-between">
                     <Text fz={13}>Тип прибора учета:</Text>

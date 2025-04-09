@@ -3,6 +3,7 @@ import { getReleInfoById } from "@/entities/rele/api/rele-api";
 import {
   ACIVE_METER_DEVICE_TYPE,
   ACTIVE_SELECTED_METER_ID,
+  DEVICE_TYPE,
   IS_SELECTED_ALL,
   TElectricDeviceType,
   TReactFC,
@@ -10,16 +11,19 @@ import {
 } from "@/shared";
 import { Box, Group, Loader, Switch, Text } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useQueryState, parseAsBoolean } from "nuqs";
+import { useQueryState, parseAsBoolean, parseAsString } from "nuqs";
 import { useMemo } from "react";
 
-export const ReleSwitch: TReactFC = () => {
-  const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID) ?? "";
-  const activeMeterDeviceType = useQueryParam(
-    ACIVE_METER_DEVICE_TYPE
-  ) as TElectricDeviceType;
 
-  console.log(activeMeterDeviceType);
+interface ReleSwitchProps {
+  deviceType: string;
+  activeSelectedMeterId: string;
+}
+
+export const ReleSwitch: TReactFC<ReleSwitchProps> = ({ deviceType, activeSelectedMeterId }) => {
+
+
+  console.log('activeMeterDeviceType = ', deviceType);
   console.log(activeSelectedMeterId);
 
   const [isSelectAll] = useQueryState(
@@ -32,9 +36,9 @@ export const ReleSwitch: TReactFC = () => {
     queryFn: () =>
       getReleInfoById(
         activeSelectedMeterId,
-        activeMeterDeviceType === "uspdMeter" ? "uspd" : activeMeterDeviceType
+        deviceType === "uspdMeter" ? "uspd" : deviceType as unknown as TElectricDeviceType
       ),
-    enabled: !!activeSelectedMeterId || !!activeMeterDeviceType,
+    enabled: !!activeSelectedMeterId || !!deviceType,
   });
 
   const { data: metersInfo, isLoading } = useQuery({
