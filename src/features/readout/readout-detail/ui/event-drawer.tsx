@@ -22,7 +22,7 @@ export const EventDrawer: TReactFC = () => {
   const columns = useMeterEventColumn();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["meter-event", queryParams],
+    queryKey: ["meter-event", ...Object.values(queryParams)],
     queryFn: () => getMeterEvent({
       size: PAGE_SIZE,
       meterId: queryParams.activeSelectedMeterId ?? "",
