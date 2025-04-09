@@ -346,3 +346,23 @@ export const getConcentratorInfoTableData = async (params: {
     },
   });
 };
+
+
+//upload/group/by/excel?groupId=id form-data:file
+export const uploadGroupByExcel = async (params: {
+  groupId: string;
+  file: File;
+}): Promise<void> => {
+  const baseApi = await getBaseApi();
+
+  const body = new FormData();
+  body.append("file", params.file);
+
+  return baseApi("upload/group/by/excel", {
+    method: "POST",
+    body,
+    params: {
+      groupId: params.groupId,
+    },
+  });
+};
