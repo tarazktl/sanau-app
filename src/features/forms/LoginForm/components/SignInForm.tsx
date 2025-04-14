@@ -29,7 +29,7 @@ import Link from "next/link";
 import { setCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
 import classes from "../styles/auth.module.css";
-import { IconAt, IconLock } from "@tabler/icons-react";
+import { IconAt, IconEye, IconEyeOff, IconLock } from "@tabler/icons-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { loginUser } from "@/entities/auth";
@@ -132,9 +132,22 @@ export const SignInForm: TReactFC = () => {
         <PasswordInput
           mb={20}
           placeholder="Пароль"
-          rightSection={<></>}
+          //rightSection={<></>}
           radius={20}
-          visible={false}
+          visibilityToggleIcon={({ reveal }) => (
+            reveal ? (
+              <IconEye
+                style={{ width: rem(40), height: rem(40), color: "#000" }}
+                stroke={2}
+               
+              />
+            ) : (
+              <IconEyeOff
+                style={{ width: rem(40), height: rem(40), color: "#000" }}
+                stroke={2}
+              />
+            )
+          )}
           disabled={isPending}
           {...form.getInputProps("password")}
           leftSection={icon}

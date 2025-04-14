@@ -1,31 +1,37 @@
 .textInput {
-  border: none;
-  height: 70px;
-  font-size: 20px;
-  border-radius: 20px;
-  padding-left: 110px;
+    border: none;
+    height: 70px;
+    font-size: 20px;
+    border-radius: 20px;
+    padding-left: 110px;
 }
 
 .textInputInner {
-  padding-left: 110px;
+    padding-left: 110px;
 }
 
 .textInputSection[data-position="left"] {
-  position: absolute;
-  left: 40px;
+    position: absolute;
+    left: 40px;
+}
+
+.textInputSection[data-position="right"] {
+    position: absolute;
+    right: 20px;
 }
 
 .textInput:focus {
-  border: none;
+    border: none;
 }
 
 .button {
-  height: 70px;
-  font-size: 20px;
-  border-radius: 20px;
-  background-color: var(--mantine-color-pastelBlack-7);
-  color: white;
+    height: 70px;
+    font-size: 20px;
+    border-radius: 20px;
+    background-color: var(--mantine-color-pastelBlack-7);
+    color: white;
 }
+
 .button:hover {
-  background-color: var(--mantine-color-pastelBlack-8);
+    background-color: var(--mantine-color-pastelBlack-8);
 }
