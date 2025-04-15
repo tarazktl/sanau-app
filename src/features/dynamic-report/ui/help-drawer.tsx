@@ -38,41 +38,49 @@ export const HelpDrawer: TReactFC = () => {
 
   const data = [
     {
+      id: 1,
       operator: "=",
       description: "Показывает записи, где значение точно совпадает",
       example: "Город = Алматы покажет только те записи, где город строго равен Алматы.",
     },
     {
+      id: 2,
       operator: "!=",
       description: "Показывает записи, где значение не совпадает",
       example: "Статус != Активен — все записи, кроме активных.",
     },
     {
+      id: 3,
       operator: ">",
       description: "Показывает записи, где значение больше",
       example: "Сумма > 10000 — все суммы больше 10 000.",
     },
     {
+      id: 4,
       operator: ">=",
       description: "Больше или равно",
       example: "Баллы >= 80 — начиная с 80 и выше.",
     },
     {
+      id: 5,
       operator: "<",
       description: "Меньше",
       example: "Возраст < 30 — только пользователи младше 30 лет.",
     },
     {
+      id: 6,
       operator: "<=",
       description: "Меньше или равно",
       example: "Срок <= 12 — значения до 12 включительно.",
     },
     {
+      id: 7,
       operator: "==",
       description: "Частичное совпадение (поиск по подстроке)",
       example: "ФИО == Иван — найдёт 'Иванов', 'Иванченко', 'Сергеев Иван'.",
     },
     {
+      id: 8,
       operator: "!=",
       description: "Показывает записи, где значение не совпадает",
       example: "Статус != Активен — все записи, кроме активных.",
@@ -99,7 +107,7 @@ export const HelpDrawer: TReactFC = () => {
           fetching={false}
           withBorder
           highlightOnHover
-          
+          withColumnBorders
           style={{
             height: 'auto',
           }}
