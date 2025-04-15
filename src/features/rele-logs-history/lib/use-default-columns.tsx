@@ -1,10 +1,10 @@
 import { DataTableColumn } from "mantine-datatable";
 import { Text } from "@mantine/core";
-import { IReleLogsHistory } from "@/entities/rele-logs-history/types/rele-logs-history-types";
+import { IRelayLogsHistory } from "@/entities/rele-logs-history/types/rele-logs-history-types";
 import { formatDateWithTime } from "@/shared";
 
 export const useDefaultColumns = () => {
-  const columns: DataTableColumn<IReleLogsHistory>[] = [
+  const columns: DataTableColumn<IRelayLogsHistory>[] = [
     {
       accessor: "deviceName",
       title: "Устройства",

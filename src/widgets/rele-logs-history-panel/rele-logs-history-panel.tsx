@@ -5,7 +5,7 @@ import { RelayLogsHistory } from "@/features/rele-logs-history/rele-logs-history
 import { HeaderTitle, TReactFC } from "@/shared";
 import { Group } from "@mantine/core";
 
-export const ReleLogsHistoryPanel: TReactFC = () => {
+export const RelayLogsHistoryPanel: TReactFC = () => {
   return (
     <>
       <AdminLayoutHeaderPortal>

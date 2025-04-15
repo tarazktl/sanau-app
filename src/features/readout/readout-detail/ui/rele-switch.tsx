@@ -1,5 +1,5 @@
 import { getMeterInfoByMeterIds } from "@/entities/readout/api";
-import { getReleInfoById } from "@/entities/rele/api/rele-api";
+import { getRelayInfoById } from "@/entities/rele/api/rele-api";
 import {
   ACIVE_METER_DEVICE_TYPE,
   ACTIVE_SELECTED_METER_ID,
@@ -15,12 +15,12 @@ import { useQueryState, parseAsBoolean, parseAsString } from "nuqs";
 import { useMemo } from "react";
 
 
-interface ReleSwitchProps {
+interface RelaySwitchProps {
   deviceType: string;
   activeSelectedMeterId: string;
 }
 
-export const ReleSwitch: TReactFC<ReleSwitchProps> = ({ deviceType, activeSelectedMeterId }) => {
+export const RelaySwitch: TReactFC<RelaySwitchProps> = ({ deviceType, activeSelectedMeterId }) => {
 
 
   console.log('activeMeterDeviceType = ', deviceType);
@@ -34,7 +34,7 @@ export const ReleSwitch: TReactFC<ReleSwitchProps> = ({ deviceType, activeSelect
   const { data } = useQuery({
     queryKey: ["rele-switch", activeSelectedMeterId],
     queryFn: () =>
-      getReleInfoById(
+      getRelayInfoById(
         activeSelectedMeterId,
         deviceType === "uspdMeter" ? "uspd" : deviceType as unknown as TElectricDeviceType
       ),

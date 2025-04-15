@@ -3,7 +3,7 @@ import { getPageMetadataResolver } from "@/shared";
 import { AdminLayoutBodyContainer } from "@/entities/admin-layout";
 import { Suspense } from "react";
 import { Box } from "@mantine/core";
-import { ReleLogsHistoryPanel } from "@/widgets/rele-logs-history-panel/rele-logs-history-panel";
+import { RelayLogsHistoryPanel } from "@/widgets/rele-logs-history-panel/rele-logs-history-panel";
 
 export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   /**
@@ -14,14 +14,14 @@ export const generateMetadata = getPageMetadataResolver(({ pageProps }) => {
   };
 });
 
-const LogsRele: NextPage = () => {
+const LogsRelay: NextPage = () => {
   return (
     <AdminLayoutBodyContainer withPadding>
       <Suspense fallback={<Box>Loading...</Box>}>
-        <ReleLogsHistoryPanel />
+        <RelayLogsHistoryPanel />
       </Suspense>
     </AdminLayoutBodyContainer>
   );
 };
 
-export default LogsRele;
+export default LogsRelay;

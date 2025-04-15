@@ -4,7 +4,7 @@ import { OpenContextModal } from "@/shared/types";
 
 import { styles } from "./modal-styles";
 import { RelayHistoryModal } from "@/widgets/modals/relay-history-modal/relay-history-modal";
-import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
+import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadRelayTemlate";
 import { ConfigSettingsModal } from "@/widgets/modals/settings-config-modal/settings-config-modal";
 import { EditConfigStructureModal } from "@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal";
 import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-folder-modal";

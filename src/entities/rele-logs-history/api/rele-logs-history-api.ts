@@ -1,7 +1,7 @@
 import { getBaseApi } from "@/shared";
-import { IReleLogsHistory } from "../types/rele-logs-history-types";
+import { IRelayLogsHistory } from "../types/rele-logs-history-types";
 
-export const getReleLogsHistory = async (): Promise<IReleLogsHistory[]> => {
+export const getRelayLogsHistory = async (): Promise<IRelayLogsHistory[]> => {
   const baseApi = await getBaseApi();
   return baseApi(`lorawan-electric/rele/history`, {
     method: "GET",

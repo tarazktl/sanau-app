@@ -1,10 +1,10 @@
 import { getBaseApi, TElectricDeviceType } from "@/shared";
-import { Rele } from "../types/rele-types";
+import { Relay } from "../types/rele-types";
 
-export const getReleInfoById = async (
+export const getRelayInfoById = async (
   id: string,
   type: TElectricDeviceType
-): Promise<Rele> => {
+): Promise<Relay> => {
   const baseApi = await getBaseApi();
   return baseApi(`relay`, {
     method: "GET",
@@ -15,7 +15,7 @@ export const getReleInfoById = async (
   });
 };
 
-export const confirmReleUpdateAction = async (
+export const confirmRelayUpdateAction = async (
   id: string,
   type: TElectricDeviceType,
   password: string

@@ -30,7 +30,7 @@ import { useDrawerStore } from "./lib/drawer-store";
 import { MeterSelect, ReadoutDetailTable } from "./ui";
 import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
 import { Chart } from "./ui/chart";
-import { ReleSwitch } from "./ui/rele-switch";
+import { RelaySwitch } from "./ui/rele-switch";
 import { IconLogs } from "@tabler/icons-react";
 import { EventDrawer } from "./ui/event-drawer";
 
@@ -210,7 +210,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                       }
                     </Text>
                   </Group>
-                  <ReleSwitch deviceType={deviceType} activeSelectedMeterId={activeSelectedMeterId}/>
+                  <RelaySwitch deviceType={deviceType} activeSelectedMeterId={activeSelectedMeterId}/>
 
                   <Group justify="space-between">
                     <Text fz={13}>Тип прибора учета:</Text>

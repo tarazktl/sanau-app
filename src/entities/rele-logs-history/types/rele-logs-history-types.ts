@@ -1,4 +1,4 @@
-export interface IReleLogsHistory {
+export interface IRelayLogsHistory {
   id: string | number;
   action: string;
   deviceName: string | number;
