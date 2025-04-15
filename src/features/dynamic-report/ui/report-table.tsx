@@ -28,6 +28,7 @@ import {
   IconCheck,
   IconCircleCheck,
   IconCircleX,
+  IconMinus,
   IconPlus,
   IconRefresh,
   IconTrash,
@@ -50,6 +51,7 @@ type DynamicReportTableProps = {
     title: string;
     type: "string" | "number" | "boolean" | "date";
   }[];
+  onClearFilter: (key: string) => void;
 };
 
 export const DynamicReportTable: TReactFC<DynamicReportTableProps> = ({
@@ -59,6 +61,7 @@ export const DynamicReportTable: TReactFC<DynamicReportTableProps> = ({
   onSortChange,
   columns,
   isColumnsLoading,
+  onClearFilter,
 }) => {
   const { data: reportData, isLoading } = useQuery({
     queryKey: ["report", queryParams],
@@ -76,6 +79,13 @@ export const DynamicReportTable: TReactFC<DynamicReportTableProps> = ({
     columnAccessor: columns?.[0]?.accessor ?? "",
     direction: queryParams.sort.split(":").at(1) === "asc" ? "asc" : "desc",
   });
+
+  const onApplyFilter = (filter: string, key: string) => {
+      const newFilter = queryParams.filter
+      .split(",")
+    .filter((f) => f.trim() && !f.includes(key))
+     onFilterChange([...newFilter, filter].join(","));
+  };
 
   return (
     <StyledDataTable
@@ -122,6 +132,8 @@ export const DynamicReportTable: TReactFC<DynamicReportTableProps> = ({
 
         filter: (
           <FilterBox
+            onApplyFilter={onApplyFilter}
+            onClearFilter={onClearFilter}
             columnAccessor={column.accessor}
             filter={queryParams.filter}
             onChange={onFilterChange}
@@ -136,27 +148,37 @@ const FilterBox: TReactFC<{
   columnAccessor: string;
   filter: string;
   onChange: (filter: string) => void;
-}> = ({ columnAccessor, filter, onChange }) => {
+  onClearFilter: (key: string) => void;
+  onApplyFilter: (filter: string, key: string) => void;
+}> = ({ columnAccessor, filter, onChange, onClearFilter, onApplyFilter }) => {
   const form = useForm({
     initialValues: {
       values: filter
-        .split(",")
-        .filter((value) => value.includes(columnAccessor)),
+        ? filter
+            .split(",")
+            .filter((value) => value.includes(columnAccessor))
+            .map((value) => value.replace(`${columnAccessor}`, ''))
+        : [''],
     },
   });
+
+  console.log(form.values.values);
 
   return (
     <Box
       component="form"
       onSubmit={form.onSubmit((values) => {
-        onChange(
-          values.values.map((value) => `${columnAccessor}${value}`).join(",")
+        onApplyFilter(
+          values.values.map((value) => `${columnAccessor}${value}`).join(","),
+          columnAccessor
         );
       })}
     >
       <Stack align="flex-end" gap={4} mb="md">
         {form.values.values.map((value, index) => (
+          <Group key={index} wrap="nowrap" gap={4}>
           <TextInput
+            w={'100%'}
             key={index}
             placeholder="Введите значение"
             value={value}
@@ -164,6 +186,15 @@ const FilterBox: TReactFC<{
               form.setFieldValue(`values.${index}`, e.target.value)
             }
           />
+          <ActionIcon
+            variant="light"
+            color="gray"
+            size="sm"
+            onClick={() => form.removeListItem("values", index)}
+          >
+              <IconMinus size={16} />
+            </ActionIcon>
+          </Group>
         ))}
         <ActionIcon
           color="blue"
@@ -175,12 +206,16 @@ const FilterBox: TReactFC<{
       </Stack>
 
       <Group justify="flex-end" gap={4}>
-        <ActionIcon color="gray" size="sm" onClick={() => form.reset()}>
-          <IconTrash size={16} />
-        </ActionIcon>
-        <ActionIcon color="green" size="sm" type="submit">
-          <IconCheck size={16} />
-        </ActionIcon>
+        <Button  variant="light"  color="gray" size="xs" onClick={() => {
+            onClearFilter(columnAccessor);
+            form.reset();
+          }}
+        >
+          Очистить
+        </Button>
+        <Button variant="light" color="green" size="xs" type="submit">
+          Применить
+        </Button>
       </Group>
     </Box>
   );

@@ -48,7 +48,7 @@ export const DynamicReportTableContainer: TReactFC = () => {
   };
 
   const onFilterChange = (filter: string) => {
-    setQueryParams({ filter: `${queryParams.filter},${filter}` });
+    setQueryParams({ filter });
   };
 
   const onSortChange = (direction: string, columnAccessor: string) => {
@@ -64,6 +64,11 @@ export const DynamicReportTableContainer: TReactFC = () => {
   const onClearFilters = () => {
     setQueryParams({ filter: null });
     setQueryParams({ sort: null });
+  };
+
+  const onClearFilter = (key: string) => {
+    const filter = queryParams.filter.split(",").filter((f) => !f.includes(key));
+    setQueryParams({ filter: filter.join(",") });
   };
 
   return (
@@ -101,6 +106,7 @@ export const DynamicReportTableContainer: TReactFC = () => {
       {queryParams.reportId ? (
         <>
           <DynamicReportTable
+            onClearFilter={onClearFilter}
             isColumnsLoading={isColumnsLoading}
             columns={columns ?? []}
             queryParams={queryParams}
