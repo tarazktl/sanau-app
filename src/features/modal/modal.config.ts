@@ -4,7 +4,6 @@ import { OpenContextModal } from "@/shared/types";
 
 import { styles } from "./modal-styles";
 import { RelayHistoryModal } from "@/widgets/modals/relay-history-modal/relay-history-modal";
-import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadRelayTemlate";
 import { ConfigSettingsModal } from "@/widgets/modals/settings-config-modal/settings-config-modal";
 import { EditConfigStructureModal } from "@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal";
 import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-folder-modal";
@@ -13,6 +12,7 @@ import { CreateMeterModal } from "@/widgets/modals/create-meter-modal/create-met
 import { CoefTransformModal } from "@/widgets/modals/coef-transform-modal/coef-transform-modal";
 import { BillingModal } from "@/widgets/modals/billing-modal/billing-modal";
 import { ExportModal } from "@/widgets/modals/export-report-modal/export-report-modal";
+import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
   [RelayHistoryModal.id]: RelayHistoryModal.Component,
