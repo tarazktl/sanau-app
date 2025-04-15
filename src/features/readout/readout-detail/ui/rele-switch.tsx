@@ -75,7 +75,7 @@ export const ReleSwitch: TReactFC<ReleSwitchProps> = ({ deviceType, activeSelect
   return (
     <Group justify="space-between">
       <Text fz={13}>Состояние реле:</Text>
-      <Switch color="green" disabled={isSelectAll} checked={data?.relay} />
+      <Switch color="green" disabled={isSelectAll} checked={data?.relay} label={<Text fz={13} c='dimmed'>{data?.relay ? "Включено" : "Выключено"}</Text>} />
     </Group>
   );
 };
