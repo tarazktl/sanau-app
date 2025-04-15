@@ -16,15 +16,17 @@ import {
   getDynamicReportColumns
 } from "@/entities/report/api/report-api";
 import { MODAL_ID_EXPORT_REPORT } from "@/shared/global-id/modal-id.constants";
-import { IconFileExport, IconFilterOff } from "@tabler/icons-react";
+import { IconFileExport, IconFilterOff, IconHelp } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { openAppModal } from "../modal/open-app-modal";
 import { DynamicReportTable } from "./ui/report-table";
-
+import { HelpDrawer } from "./ui/help-drawer";
+import { useHelpDrawerStore } from "./lib/drawer-store";
 export const DynamicReportTableContainer: TReactFC = () => {
   const { meterType } = useParams();
+  const { open } = useHelpDrawerStore();
 
   const [queryParams, setQueryParams] = useQueryStates({
     reportId: parseAsString.withDefault(""),
@@ -90,6 +92,19 @@ export const DynamicReportTableContainer: TReactFC = () => {
           </Button>
         </Grid.Col>
         <Grid.Col span="content">
+          <Button
+            
+            color="blue"
+            leftSection={<IconHelp size={16} />}
+            disabled={!queryParams.reportId}
+            onClick={open}
+            >
+              Как это работает?
+            </Button>
+         
+        </Grid.Col>
+    
+        <Grid.Col span="content">
           {(queryParams.filter || queryParams.sort) && (
             <Button
               leftSection={<IconFilterOff size={16} />}
@@ -102,6 +117,7 @@ export const DynamicReportTableContainer: TReactFC = () => {
         </Grid.Col>
       </Grid>
 
+      <HelpDrawer />
       <Space h="xs" />
       {queryParams.reportId ? (
         <>
