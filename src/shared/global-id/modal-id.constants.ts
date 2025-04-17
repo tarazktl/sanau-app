@@ -9,3 +9,4 @@ export const MODAL_ID_UPDATE_METER = "modal-id-update-meter";
 export const MODAL_ID_COEF_TRANSFORM = "modal-id-coef-transform";
 export const MODAL_ID_BILLING = "modal-id-billing";
 export const MODAL_ID_EXPORT_REPORT = "modal-id-export-report";
+export const MODAL_ID_RELAY_UPDATE = "modal-id-relay-update";

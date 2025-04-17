@@ -1,5 +1,6 @@
 import { getMeterInfoByMeterIds } from "@/entities/readout/api";
 import { getRelayInfoById } from "@/entities/rele/api/rele-api";
+import { openAppModal } from "@/features/modal/open-app-modal";
 import {
   ACIVE_METER_DEVICE_TYPE,
   ACTIVE_SELECTED_METER_ID,
@@ -9,6 +10,7 @@ import {
   TReactFC,
   useQueryParam,
 } from "@/shared";
+import { MODAL_ID_RELAY_UPDATE } from "@/shared/global-id/modal-id.constants";
 import { Box, Group, Loader, Switch, Text } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useQueryState, parseAsBoolean, parseAsString } from "nuqs";
@@ -62,6 +64,17 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({ deviceType, activeSele
     );
   }, [activeSelectedMeterId, metersInfo]);
 
+  const updateRelay = () => {
+    openAppModal(MODAL_ID_RELAY_UPDATE, {
+      title: "Подтверждение обновления реле",
+      innerProps: {
+        id: activeSelectedMeterId,
+        deviceType: deviceType,
+        type: data?.relay ? "relayOff" : "relayOn",
+      },
+    });
+  };
+
   if (isLoading)
     return (
       <Group justify="space-between">
@@ -75,7 +88,9 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({ deviceType, activeSele
   return (
     <Group justify="space-between">
       <Text fz={13}>Состояние реле:</Text>
-      <Switch color="green" disabled={isSelectAll} checked={data?.relay} label={<Text fz={13} c='dimmed'>{data?.relay ? "Включено" : "Выключено"}</Text>} />
+      <Switch color="green"
+        onClick={updateRelay}
+      disabled={isSelectAll}  checked={data?.relay} label={<Text fz={13} c='dimmed'>{data?.relay ? "Включено" : "Выключено"}</Text>}  />
     </Group>
   );
 };

@@ -13,6 +13,7 @@ import { CoefTransformModal } from "@/widgets/modals/coef-transform-modal/coef-t
 import { BillingModal } from "@/widgets/modals/billing-modal/billing-modal";
 import { ExportModal } from "@/widgets/modals/export-report-modal/export-report-modal";
 import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
+import { RelayUpdateModal } from "@/widgets/modals/update-relay-modal/update-relay.modal";
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
   [RelayHistoryModal.id]: RelayHistoryModal.Component,
@@ -25,6 +26,7 @@ export const globalModalList = {
   [CoefTransformModal.id]: CoefTransformModal.Component,
   [BillingModal.id]: BillingModal.Component,
   [ExportModal.id]: ExportModal.Component,
+  [RelayUpdateModal.id]: RelayUpdateModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -59,6 +61,7 @@ type ModalDict = {
   >["innerProps"];
   [BillingModal.id]: React.ComponentProps<typeof BillingModal.Component>["innerProps"];
   [ExportModal.id]: React.ComponentProps<typeof ExportModal.Component>["innerProps"];
+  [RelayUpdateModal.id]: React.ComponentProps<typeof RelayUpdateModal.Component>["innerProps"];
 };
 
 export type ModalInnerProps<T extends AppModals> = ModalDict[T];
@@ -68,6 +71,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
 } = {
   [UploadAttachmentModal.id]: {
     modal: UploadAttachmentModal.id,
+    size: 480,
+    styles,
+  },
+  [RelayUpdateModal.id]: {
+    modal: RelayUpdateModal.id,
     size: 480,
     styles,
   },
@@ -137,4 +145,9 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [CoefTransformModal.id]: {},
   [BillingModal.id]: {},
   [ExportModal.id]: {},
+  [RelayUpdateModal.id]: {
+    id: "",
+    deviceType: "",
+    type: "relayOn" as "relayOn" | "relayOff",
+  },
 } as const;
