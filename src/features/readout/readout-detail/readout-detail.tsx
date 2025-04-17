@@ -1,4 +1,4 @@
-import { getMeterInfo } from "@/entities/readout/api";
+import { getMeterInfo, getReadoutExcel } from "@/entities/readout/api";
 import { IReadoutFilterToken } from "@/entities/readout/types";
 import {
   ACTIVE_SELECTED_METER_ID,
@@ -6,8 +6,12 @@ import {
   formatDateWithTime,
   IconDocument,
   IS_SELECTED_ALL,
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
   TElectricDeviceType,
-  TReactFC
+  TReactFC,
+  useQueryParam
 } from "@/shared";
 import { HintPopover } from "@/shared/components/hint-popover";
 import {
@@ -22,8 +26,8 @@ import {
   Stack,
   Text
 } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
-import { parseAsBoolean, useQueryState } from "nuqs";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { parseAsBoolean, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { match } from "ts-pattern";
 import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
 import { useDrawerStore } from "./lib/drawer-store";
@@ -31,8 +35,9 @@ import { MeterSelect, ReadoutDetailTable } from "./ui";
 import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
 import { Chart } from "./ui/chart";
 import { RelaySwitch } from "./ui/rele-switch";
-import { IconLogs } from "@tabler/icons-react";
+import { IconFileExcel, IconLogs } from "@tabler/icons-react";
 import { EventDrawer } from "./ui/event-drawer";
+import { useParams } from "next/navigation";
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -56,6 +61,16 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     parseAsBoolean.withDefault(false)
   );
 
+  const [queryParams, setQueryParams] = useQueryStates({
+    dateFrom: parseAsString,
+    dateTo: parseAsString,
+    timeType: parseAsString,  
+    token: parseAsString,
+  })
+  const period = useQueryParam("period") ?? "DAILY";
+
+
+  const {meterType} = useParams();
   const { open, openEventDrawer } = useDrawerStore();
 
   const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
@@ -107,6 +122,68 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
       ),
     enabled: !!deviceType && !isSelectAll,
   });
+
+  const {mutate: exportExcel, isPending: isExporting} = useMutation({
+    mutationFn: getReadoutExcel,
+    onSuccess: (file) => {
+      console.log("success", file);
+      const blob = new Blob([file]);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+
+      link.download = `Выгрузка отчета ${queryParams.dateFrom} - ${queryParams.dateTo}.xlsx`;
+
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      showSuccessNotification({
+        updateId: "export-excel",
+        notificationProps:{
+          title: "Экспорт в Excel",
+          message: "Пожалуйста, подождите...",
+        }
+      })
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "export-excel",
+        notificationProps:{
+          title: "Экспорт в Excel",
+          message: error.message ?? "Ошибка при экспорте в Excel",
+        }
+      })
+    }
+  })
+
+  const handleExportExcel = () => {
+
+    showLoadingNotification({
+      notificationProps:{
+        id: "export-excel",
+        title: "Экспорт в Excel",
+        message: "Пожалуйста, подождите...",
+       
+      }
+    })
+
+    const meterIds = isSelectAll
+    ? deviceTypesInfo.flatMap(d => d.meterIds.map(m => m.meterId))
+    : [activeSelectedMeterId];
+
+    
+    exportExcel({
+      meterType: meterType as string,
+      dateFrom: queryParams.dateFrom ?? "",
+      dateTo: queryParams.dateTo ?? "",
+      timeType: period ?? "",
+      token: queryParams.token ?? "",
+      meterIds: meterIds,
+    });
+  }
 
   return (
     <Box>
@@ -323,6 +400,18 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
           isLoading={isLoading || isFetchingNextPage}
           readoutData={infiniteReadoutData ?? []}
         />
+        <Group justify="end" mt="md">
+          <Button
+            variant="light"
+            loading={isExporting}
+            disabled={isExporting || infiniteReadoutData?.length === 0}
+            color="blue"
+            leftSection={<IconFileExcel />}
+            onClick={handleExportExcel}
+          >
+            Экспорт в Excel
+          </Button>
+        </Group>
       </Paper>
     </Box>
   );

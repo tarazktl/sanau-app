@@ -210,3 +210,35 @@ export const getPieGraph = async ({
     },
   });
 };
+
+
+
+
+export const getReadoutExcel = async ({
+  meterType,
+  dateFrom,
+  dateTo,
+  timeType,
+  token,
+  meterIds,
+}: {
+  meterType: string;
+  dateFrom: string;
+  dateTo: string;
+  timeType: string;
+  token: string;
+  meterIds: string[];
+}): Promise<Blob> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`readout/${meterType}/excel`, {
+    method: "POST",
+    responseType: "blob",
+    body: {
+      dateFrom,
+      dateTo,
+      timeType,
+      token,
+      meterIds,
+    },
+  });
+};
