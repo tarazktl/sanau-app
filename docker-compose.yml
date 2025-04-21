@@ -1,0 +1,12 @@
+version: '3'
+services:
+  admin-new:
+    container_name: docker_new
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - "30011:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://89.218.1.74:9085/api/v1/
+    restart: always
