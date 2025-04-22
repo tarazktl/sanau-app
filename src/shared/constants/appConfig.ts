@@ -1,5 +1,5 @@
 export const URL_ADDRESSES = {
-  BASE_API_URL_IP: "89.218.1.74",
+  BASE_API_URL_IP: process.env.NEXT_PUBLIC_BASE_API_URL_IP,
   DEFAULT_PORT: "9085",
   HTTP: "http://",
   HTTPS: "https://",
