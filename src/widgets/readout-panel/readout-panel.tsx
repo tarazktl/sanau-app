@@ -128,8 +128,10 @@ export const ReadoutPanel: TReactFC = () => {
         },
       });
 
+      const isSelectMoreThanOneMeter = selectedMeterIds.length > 0;
+
       push(
-        `/readout/${meterType}/detail?token=${token}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
+        `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${isSelectMoreThanOneMeter ? selectedMeterIds[0] : ''}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
       );
     },
     onError: (error) => {

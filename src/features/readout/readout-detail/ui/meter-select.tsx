@@ -28,26 +28,31 @@ export const MeterSelect: TReactFC<MeterSelectProps> = ({
   const [value, setValue] = useState("");
 
   console.log("meterIds = ", meterIds);
+  console.log("defaultValue = ", defaultValue);
 
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),
   });
-
-  const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
-    ACTIVE_SELECTED_METER_ID,
-    {
-      defaultValue: "",
-    }
-  );
+  
   const [deviceType] = useQueryState(DEVICE_TYPE, {
     defaultValue: "",
   });
+  const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
+    ACTIVE_SELECTED_METER_ID,
+    {
+      defaultValue: ''
+    }
+  );
+
+  console.log("activeSelectedMeterId = ", activeSelectedMeterId);
+
   const [isSelectAll] = useQueryState(
     IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
 
   console.log("deviceType = ", deviceType);
+
 
   // const [selectedStructures] = useQueryState(SELECTED_METERS, {
   //   defaultValue: "",
@@ -144,7 +149,7 @@ export const MeterSelect: TReactFC<MeterSelectProps> = ({
         label: meter.title,
       }))}
       disabled={disabled}
-      value={!isSelectAll ? activeSelectedMeterId ?? defaultValue : undefined}
+      value={deviceType !== "all" ? activeSelectedMeterId ?? defaultValue ?? meterIds[0].meterId : undefined}
       onChange={(val) => setActiveSelectedMeterId(val)}
     />
   );

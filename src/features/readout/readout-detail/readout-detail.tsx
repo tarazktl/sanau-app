@@ -61,6 +61,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
     parseAsBoolean.withDefault(false)
   );
 
+  console.log("isSelectAll = ", isSelectAll);
+  console.log("deviceTypesInfo = ", deviceTypesInfo);
+  console.log("deviceType = ", infiniteReadoutData);
+  
+
   const [queryParams, setQueryParams] = useQueryStates({
     dateFrom: parseAsString,
     dateTo: parseAsString,
@@ -83,12 +88,18 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   //   defaultValue: "",
   // });
 
+  console.log("deviceTypeIII = ", deviceTypesInfo[0].deviceType);
+
   const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
     defaultValue: deviceTypesInfo[0].deviceType,
   });
 
+  console.log("deviceTypeEEE = ", deviceType);
 
-  console.log("deviceType = ", deviceType);
+
+
+
+  
 
 
   // const { data: metersInfo } = useQuery({
@@ -199,7 +210,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
       </Paper>
 
       <Paper p="sm" mb="md">
-        <Group align="center" gap="xs" mb="md">
+        {/* <Group align="center" gap="xs" mb="md">
           <Checkbox
             checked={isSelectAll}
             onChange={(event) => {
@@ -212,9 +223,38 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
             text="При выборе этой опции будут показаны показания со всех выбранных счетчиков и вы не можете управлять реле "
             openPopover="hover"
           />
-        </Group>
+        </Group> */}
         <Grid>
-          <Grid.Col span="auto">
+        <Grid.Col span="auto">
+            <Stack>
+              <Select
+                value={deviceType}
+                onChange={(val) => {
+                  if (val === "all") {
+                    setIsSelectAll(true);
+                  } else {   
+                    setIsSelectAll(false);
+                  }
+                  setDeviceType(val);
+                  setActiveSelectedMeterId(null);
+                }}
+                data={[
+                  // {
+                  //   value: "all",
+                  //   label: "Все типы приборов учета",
+                  // },
+                  ...deviceTypesInfo.map((deviceTypeInfo) => ({
+                    value: deviceTypeInfo.deviceType,
+                    label: deviceTypeInfo.deviceTypeName,
+                  })),
+                ]}
+                //disabled={isSelectAll}
+                label="Тип прибора учета"
+                placeholder="Выберите тип прибора учета"
+              />
+            </Stack>
+          </Grid.Col>
+          {/* <Grid.Col span="auto">
             <Stack>
               <Select
                 value={deviceType}
@@ -231,13 +271,13 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                 placeholder="Выберите тип прибора учета"
               />
             </Stack>
-          </Grid.Col>
+          </Grid.Col> */}
           <Grid.Col span="auto">
             <Stack>
               <MeterSelect
-                disabled={isSelectAll || deviceType.length === 0}
+                disabled={deviceType === "all"}
                 defaultValue={
-                  isSelectAll
+                  deviceType === "all"
                     ? ""
                     : deviceTypesInfo
                         .find(
@@ -258,7 +298,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
           </Grid.Col>
         </Grid>
 
-        {!isSelectAll && (
+        {deviceType !== "all" && (
           <Grid>
             <Grid.Col span={6}>
               <Fieldset
