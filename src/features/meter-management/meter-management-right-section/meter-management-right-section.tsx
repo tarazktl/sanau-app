@@ -90,7 +90,8 @@ export const MeterManagementRightSection: TReactFC = () => {
         <Grid.Col span="content">
           <MeterSearchTypeSelect />
         </Grid.Col>
-        <Grid.Col span="content">
+        {
+          deviceType === 'uspd' || deviceType === 'uspd-meter' ? null :  <Grid.Col span="content">
           <Button
             disabled={!deviceType || !selectedStructure}
             onClick={handleSubmit}
@@ -99,6 +100,8 @@ export const MeterManagementRightSection: TReactFC = () => {
             Добавить ПУ
           </Button>
         </Grid.Col>
+        }
+       
       </Grid>
       <MeterInfoDrawer
         
