@@ -29,7 +29,7 @@ import {
 } from "@/shared";
 import { IconFileText, IconUpload, IconX } from "@tabler/icons-react";
 import { IMaskInput } from "react-imask";
-import { useQueryState } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
 import { ChangeEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -58,8 +58,15 @@ function EditDeviceIpModalComponent({
   innerProps
 }: ContextModalProps<EditDeviceIpModalProps>) {
   const closeModal = () => context.closeModal(modalId);
-
+  const queryClient = useQueryClient();
   const {deviceId, deviceType, oldIp} = innerProps?.formProps || {};
+
+  const [queryParams] = useQueryStates({
+    pageNumber: parseAsInteger,
+    searchValue: parseAsString,
+    selectedStructure: parseAsString,
+    searchType: parseAsString,
+  })
 
   const {mutate: editDeviceIp} = useMutation({
     mutationFn: editDeviceIpGroup,
@@ -72,6 +79,13 @@ function EditDeviceIpModalComponent({
         }
       })
       closeModal();
+      queryClient.invalidateQueries({ queryKey: ['meter-table-data', 
+        deviceType, 
+        queryParams.selectedStructure,
+        queryParams.searchValue, 
+        queryParams.searchType, 
+        queryParams.pageNumber
+      ] });
     },
     onError: (error) => {
       showErrorNotification({
@@ -100,6 +114,14 @@ function EditDeviceIpModalComponent({
   };
 
   const onSubmit = form.onSubmit((values) => {
+    showLoadingNotification({
+     
+      notificationProps:{
+        id: 'update-device-ip',
+        title: 'Изменение IP',
+        message: 'Изменение IP',
+      }
+    })
     editDeviceIp({
       id: deviceId || '',
       ip: values.ip,
