@@ -78,7 +78,6 @@ function EditDeviceIpModalComponent({
           message: 'IP успешно изменен',
         }
       })
-      closeModal();
       queryClient.invalidateQueries({ queryKey: ['meter-table-data', 
         deviceType, 
         queryParams.selectedStructure,
@@ -86,6 +85,8 @@ function EditDeviceIpModalComponent({
         queryParams.searchType, 
         queryParams.pageNumber
       ] });
+      closeModal();
+      
     },
     onError: (error) => {
       showErrorNotification({
