@@ -272,8 +272,8 @@ export const CreateMeterModalForm: TReactFC<{
         )}
         {deviceId && (
           <TextInput
-            label="Идентификатор счетчика"
-            placeholder="Введите идентификатор счетчика"
+            label={deviceTypeCode === "gprs" ? "Серийный номер счетчика " : "Идентификатор устройства"}
+            placeholder={deviceTypeCode === "gprs" ? "Введите серийный номер счетчика" : "Введите идентификатор устройства"}
             {...form.getInputProps("deviceId")}
           />
         )}
