@@ -14,6 +14,7 @@ import { BillingModal } from "@/widgets/modals/billing-modal/billing-modal";
 import { ExportModal } from "@/widgets/modals/export-report-modal/export-report-modal";
 import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
 import { RelayUpdateModal } from "@/widgets/modals/update-relay-modal/update-relay.modal";
+import { EditDeviceIpModal } from "@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal";
 export const globalModalList = {
   [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
   [RelayHistoryModal.id]: RelayHistoryModal.Component,
@@ -27,6 +28,7 @@ export const globalModalList = {
   [BillingModal.id]: BillingModal.Component,
   [ExportModal.id]: ExportModal.Component,
   [RelayUpdateModal.id]: RelayUpdateModal.Component,
+  [EditDeviceIpModal.id]: EditDeviceIpModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -62,6 +64,7 @@ type ModalDict = {
   [BillingModal.id]: React.ComponentProps<typeof BillingModal.Component>["innerProps"];
   [ExportModal.id]: React.ComponentProps<typeof ExportModal.Component>["innerProps"];
   [RelayUpdateModal.id]: React.ComponentProps<typeof RelayUpdateModal.Component>["innerProps"];
+  [EditDeviceIpModal.id]: React.ComponentProps<typeof EditDeviceIpModal.Component>["innerProps"];
 };
 
 export type ModalInnerProps<T extends AppModals> = ModalDict[T];
@@ -101,6 +104,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
   },
   [CreateFolderModal.id]: {
     modal: CreateFolderModal.id,
+    size: 480,
+    styles,
+  },
+  [EditDeviceIpModal.id]: {
+    modal: EditDeviceIpModal.id,
     size: 480,
     styles,
   },
@@ -145,6 +153,7 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
   [CoefTransformModal.id]: {},
   [BillingModal.id]: {},
   [ExportModal.id]: {},
+  [EditDeviceIpModal.id]: {},
   [RelayUpdateModal.id]: {
     id: "",
     deviceType: "",

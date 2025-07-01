@@ -30,6 +30,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useMeterStore } from "../lib/meter-store";
+import { EditDeviceIpModal } from "@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal";
 
 export const MetersTable: TReactFC = () => {
   const key = "meters-table-columns";
@@ -141,6 +142,15 @@ export const MetersTable: TReactFC = () => {
     await toggleMeterMutation({ id, active });
   };
 
+  const handleEditDeviceIp = async (id: string, oldIp: string) => {
+    openAppModal(EditDeviceIpModal.id, {
+      title: "Изменение IP",
+      innerProps: {
+        formProps: { deviceId: id, deviceType: deviceType as "uspd" | "alpha" | "gprs", oldIp },
+      },
+    });
+  };
+
   return (
     <StyledDataTable
       storeColumnsKey={key}
@@ -217,7 +227,7 @@ export const MetersTable: TReactFC = () => {
         {
           accessor: "actions-menu",
           title: "Действия",
-          render: ({ id, active }) => {
+          render: ({ id, active, ip }) => {
             return (
               <OptionsMenuButton
                 menuItems={
@@ -248,6 +258,18 @@ export const MetersTable: TReactFC = () => {
                     >
                       Редактировать
                     </Menu.Item>
+                    {
+                        deviceType === 'uspd' || deviceType === 'alpha' || deviceType === 'gprs' ? <>
+                      
+                      <Menu.Item
+                      key="activate-meter"
+                      leftSection={<IconEdit size={18} />}
+                      onClick={() => handleEditDeviceIp(id, ip)}
+                    >
+                      Редактировать IP
+                    </Menu.Item>
+                       </> : null
+                    }
                     <Menu.Item
                       key="activate-meter"
                       disabled={active}

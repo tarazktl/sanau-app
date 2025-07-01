@@ -265,3 +265,25 @@ export const updateCoefTransform = async ({
     },
   });
 };
+
+
+
+export const editDeviceIpGroup = async ({
+  id,
+  ip,
+  deviceType,
+}: {
+  id: string;
+  ip: string;
+  deviceType: "uspd" | "alpha" | "gprs";
+}): Promise<any> => {
+  const baseApi = await getBaseApi();
+  return baseApi(`meter/change/ip`, {
+    method: "POST",
+    body: {
+      id,
+      newIp: ip,
+      deviceType
+    },
+  });
+};
