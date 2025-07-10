@@ -4,16 +4,23 @@ import { IReadoutMeter } from "@/entities/readout/types/readout-meter-type";
 import {
   CustomBadge,
   SELECTED_METERS,
+  showErrorNotification,
+  showLoadingNotification,
+  showSuccessNotification,
   TMeterType
 } from "@/shared";
-import { Text } from "@mantine/core";
+import { Anchor, Text } from "@mantine/core";
 import {
   DataTableColumn
 } from "mantine-datatable";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useBaseColumns } from "./use-base-columns";
+import Link from "next/link";
+import { getMeterIdsToken } from "@/entities/readout/api";
+import { useMutation } from "@tanstack/react-query";
+import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
 
 export const useDefaultColumns = () => {
   const baseColumns = useBaseColumns();
@@ -42,6 +49,56 @@ export const useDefaultColumns = () => {
     defaultValue: periodSelectData[meterType as TMeterType][0].value,
   });
 
+
+  const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
+  const {
+    selectedMeterIds,
+  } = useSelectedMetersStore((state) => state);
+
+  const { push } = useRouter();
+
+  const {
+    mutate: getMeterIdsTokenMutate,
+    isPending: isGetMeterIdsTokenPending,
+  } = useMutation({
+    mutationKey: ["get-meter-ids-token"],
+    mutationFn: getMeterIdsToken,
+    onSuccess: ({ token }) => {
+      showSuccessNotification({
+        updateId: "get-meter-ids-token",
+        notificationProps: {
+          title: "Считывание показаний",
+        },
+      });
+
+      push(
+        `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${selectedMeterId}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
+      );
+    },
+    onError: (error) => {
+      showErrorNotification({
+        updateId: "get-meter-ids-token",
+        notificationProps: {
+          title: "Ошибка считывания показаний",
+          message: error.message,
+        },
+      });
+    },
+  });
+
+  const handleGetMeterIdsToken = async (meterId: string) => {
+    showLoadingNotification({
+      notificationProps: {
+        id: "get-meter-ids-token",
+        title: "Считывание показаний",
+        message: "Пожалуйста, подождите...",
+      },
+    });
+    await getMeterIdsTokenMutate({
+      meterIds: [meterId],
+    });
+  };
+
   const columns = useMemo(() => {
     return [
       {
@@ -50,19 +107,24 @@ export const useDefaultColumns = () => {
         draggable: true,
         toggleable: true,
         render: ({ serialNumber, title, id }) => {
-          // if (querySelectedRecords.length === 0) {
-          //   return (
-          //     <Anchor
-          //       c="blue.9"
-          //       underline="always"
-          //       component={Link}
-          //       passHref
-          //       href={`/readout/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedStructures=${id}`}
-          //     >
-          //       <Text fz={13}>{serialNumber ?? title}</Text>
-          //     </Anchor>
-          //   );
-          // }
+          if (selectedMeterIds.length === 0) {
+            return (
+              <Anchor
+                c="blue.9"
+                underline="always"
+                // component={Link}
+                // passHref
+                // href={`/readout/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedStructures=${id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedMeterId(id);
+                  handleGetMeterIdsToken(id);
+                }}
+              >
+                <Text fz={13}>{serialNumber ?? title}</Text>
+              </Anchor>
+            );
+          }
           return <Text fz={13}>{serialNumber ?? title}</Text>;
         },
       },
