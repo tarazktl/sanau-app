@@ -3,7 +3,7 @@
 import { useTreeStore } from "@/entities/meter-structure/lib/use-tree-rc-store";
 import { RCStructureTree } from "@/entities/meter-structure/structure-tree";
 import { DateFilter } from "@/entities/readout/ui";
-import { downloadReport, getReports } from "@/entities/report/api/report-api";
+import { downloadReport, getConcentrators, getReports } from "@/entities/report/api/report-api";
 import {
   IReportType
 } from "@/entities/report/types/report-type";
@@ -11,6 +11,7 @@ import {
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
+  TMeterType,
   TReactFC
 } from "@/shared";
 import {
@@ -28,6 +29,7 @@ import { ReportSelect } from "./ui/report-select";
 import { ReportTable } from "./ui/report-table";
 import { StructureTreeSearchBar } from "@/entities/meter-structure/ui/structure-tree-search-bar.ui";
 import { useViewportSize } from "@mantine/hooks";
+import { useRootStructureMeters } from "@/entities/meter-structure/lib/use-structure-api";
 
 export const Report: TReactFC = () => {
   const { meterType } = useParams();
@@ -123,6 +125,47 @@ export const Report: TReactFC = () => {
     });
   };
 
+  const { data: concentrators, isLoading: isLoadingConcentrators } = useQuery({
+    queryKey: ["report-concentrator"],
+    queryFn: () => getConcentrators(),
+  });
+
+  const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
+    meterType as TMeterType,
+    "ALL",
+    ""
+  );
+
+  const handleDownloadReportForAll = async () => {
+
+    let concentratorsIds: string[] = [];
+
+    if(report?.meterType === "GPRS"){
+      concentratorsIds = concentrators?.map((item) => item.id) ?? [];
+    } else {
+      concentratorsIds = rootData?.map((item) => item.key) ?? [];
+    }
+
+    showLoadingNotification({
+      notificationProps: {
+        id: "download-report-for-all",
+        title: "Сформирование отчета",
+      },
+    });
+
+    await mutate({
+      from: dateFrom ?? "",
+      to: dateTo ?? "",
+      meters: concentratorsIds,
+      type: report.type,
+      meterType: report.meterType,
+      timeType: report.timeType,
+      parameter: report.parameter,
+      recordId: report.value,
+    });
+
+  };
+
   return (
     <Paper
       p="md"
@@ -159,6 +202,14 @@ export const Report: TReactFC = () => {
             onClick={handleDownloadReport}
           >
             Сформировать
+          </Button>
+        </Grid.Col>
+        <Grid.Col span="content">
+          <Button
+            disabled={reportType === null}
+            onClick={handleDownloadReportForAll}
+          >
+            Сформировать для всех
           </Button>
         </Grid.Col>
       </Grid>
