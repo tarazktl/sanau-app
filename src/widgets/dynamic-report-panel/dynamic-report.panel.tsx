@@ -12,7 +12,7 @@ export const DynamicReportPanel: TReactFC = () => {
           <HeaderTitle title="Динамичные отчеты" />
         </Group>
       </AdminLayoutHeaderPortal>
-      <MeterTypeTabs path="report" />
+      <MeterTypeTabs path="report/dynamic" />
       <DynamicReportTableContainer />
     </>
   );

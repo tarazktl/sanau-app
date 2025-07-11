@@ -101,6 +101,11 @@ export const ServiceButton: TReactFC<IServiceButtonProps> = ({ service }) => {
           color="green"
           size="sm"
           checked={service.active}
+          styles={{
+            track: {
+              backgroundColor: service.active ? theme.colors.green[7] : theme.colors.gray[5],
+            },
+          }}
           labelPosition="left"
           onClick={onOpenConfirmModal}
         />

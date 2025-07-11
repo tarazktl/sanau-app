@@ -62,7 +62,7 @@ export const MeterCountDonutChart: TReactFC<IMetersDashboardInfo> = ({
       <Divider mb={10} mt={10} />
       <Stack gap="xs" align="center">
         <DonutChart
-          size={140}
+          size={150}
           chartLabel="Электроэнергия"
           thickness={20}
           paddingAngle={4}
