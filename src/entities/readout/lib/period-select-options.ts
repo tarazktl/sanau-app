@@ -9,7 +9,7 @@ import {
 } from "../types/filter-types";
 
 export const defaultPeriodOptions: {
-  value: Exclude<DatePeriodType, "QUARTERLY">;
+  value: DatePeriodType;
   label: string;
 }[] = [
   {
@@ -27,6 +27,10 @@ export const defaultPeriodOptions: {
   {
     value: "CURRENT",
     label: "Мгновенные показания",
+  },
+  {
+    value: "QUARTERLY",
+    label: "15-минутные показания",
   },
 ];
 
