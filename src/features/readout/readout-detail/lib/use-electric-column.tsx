@@ -26,7 +26,7 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
         render: (record: IElectricReadout) => {
           return (
             <>
-              {period === "HOURLY"
+              {period === "HOURLY" || period === "QUARTERLY"
                 ? dayjs(record.fixedAt).format("DD.MM.YYYY HH:mm")
                 : dayjs(record.fixedAt).format("DD.MM.YYYY")}
             </>
