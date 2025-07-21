@@ -48,6 +48,7 @@ export type IReadoutMeter = {
   waterPipeInstallationPositionReverseAlarm: null | string;
   waterPipeLeakageFaultAlarm: null | boolean;
   relay: boolean | null;
+  svr: number | null
 };
 
 export type DetailMeterInfo = {

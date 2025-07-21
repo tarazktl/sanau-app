@@ -129,6 +129,15 @@ export const useDefaultColumns = () => {
         },
       },
       {
+        accessor: "svr",
+        title: "Номер",
+        draggable: true,
+        toggleable: true,
+        render: ({ svr }) => {
+          return <Text fz={13}>{svr}</Text>;
+        },
+      },
+      {
         accessor: "ip",
         title: "IP адрес",
         draggable: true,
