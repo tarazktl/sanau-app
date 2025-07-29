@@ -11,7 +11,7 @@ export const ReportPanel: TReactFC = () => {
           <HeaderTitle title="Отчеты" />
         </Group>
       </AdminLayoutHeaderPortal>
-      <MeterTypeTabs path="report" />
+      <MeterTypeTabs path="report/static" />
       <Report />
     </>
   );

@@ -22,7 +22,7 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
       <StructureTreeSearchBar />
 
       <ScrollAreaAutosize
-        h={"calc(100vh - 270px)"}
+        h={"calc(100vh - 290px)"}
         scrollbarSize={10}
         scrollHideDelay={0}
       >
