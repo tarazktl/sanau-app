@@ -6,20 +6,29 @@ import { IconCircleFilled } from "@tabler/icons-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useQuery } from "@tanstack/react-query";
 import { getMetersCount } from "@/entities/service/api/service-api";
+import { useParams } from "next/navigation";
 
 export const StructureTreeStatusFilterBar: TReactFC = () => {
   const [queryParams, setQueryParams] = useQueryStates({
     meterStatus: parseAsString.withDefault("ALL"),
   });
 
+  const {meterType} = useParams()
+
   const { data: meterData } = useQuery({
     queryKey: ["meter-count"],
     queryFn: getMetersCount,
   });
 
-  const total = meterData?.totalCount?.reduce((sum, item) => sum + item.total, 0) || 0;
-  const active = meterData?.totalCount?.reduce((sum, item) => sum + item.active, 0) || 0;
-  const inactive = meterData?.totalCount?.reduce((sum, item) => sum + item.inactive, 0) || 0;
+   // Фильтрация данных по meterType из useParams
+   const filtered = meterData?.totalCount?.filter(
+    (item) => item.commonType === meterType
+  ) || [];
+
+  // Подсчёты только по отфильтрованному типу
+  const total = filtered.reduce((sum, item) => sum + item.total, 0);
+  const active = filtered.reduce((sum, item) => sum + item.active, 0);
+  const inactive = filtered.reduce((sum, item) => sum + item.inactive, 0);
 
   const meterStatusOptions = [
     {
