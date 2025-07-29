@@ -94,10 +94,34 @@ export const useDefaultColumns = () => {
         message: "Пожалуйста, подождите...",
       },
     });
+  
     await getMeterIdsTokenMutate({
       meterIds: [meterId],
+    }, {
+      onSuccess: ({ token }) => {
+        showSuccessNotification({
+          updateId: "get-meter-ids-token",
+          notificationProps: {
+            title: "Считывание показаний",
+          },
+        });
+  
+        push(
+          `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${meterId}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
+        );
+      },
+      onError: (error) => {
+        showErrorNotification({
+          updateId: "get-meter-ids-token",
+          notificationProps: {
+            title: "Ошибка считывания показаний",
+            message: error.message,
+          },
+        });
+      },
     });
   };
+  
 
   const columns = useMemo(() => {
     return [
@@ -117,8 +141,7 @@ export const useDefaultColumns = () => {
                 // href={`/readout/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedStructures=${id}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedMeterId(id);
-                  handleGetMeterIdsToken(id);
+                  handleGetMeterIdsToken(id); // <-- убрали setSelectedMeterId
                 }}
               >
                 <Text fz={13}>{serialNumber ?? title}</Text>
