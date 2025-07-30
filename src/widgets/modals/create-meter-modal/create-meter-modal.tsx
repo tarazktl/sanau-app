@@ -303,7 +303,7 @@ export const CreateMeterModalForm: TReactFC<{
         )}
         {type && (
           <Select
-            label="Тип счетчика"
+            label="Тип счетчика по фазе"
             placeholder="Выберите тип счетчика"
             data={[
               {
@@ -320,7 +320,7 @@ export const CreateMeterModalForm: TReactFC<{
         )}
         {alphaType && (
           <Select
-            label="Тип счетчика"
+            label="Тип счетчика Alpha "
             placeholder="Выберите тип счетчика"
             data={alphaMeterTypes?.types.map((type) => ({
               label: type,
@@ -333,10 +333,10 @@ export const CreateMeterModalForm: TReactFC<{
           <Select
             label="Тип соединения"
             placeholder="Выберите тип соединения"
-            data={connectionTypes?.types.map((type) => ({
+            data={connectionTypes?.types ? connectionTypes?.types.map((type) => ({
               label: type,
               value: type,
-            }))}
+            })) : []}
             {...form.getInputProps("connectionType")}
           />
         )}
