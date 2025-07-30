@@ -6,15 +6,16 @@ import {
 } from "../api/structure-api";
 import { TMeterStatus } from "../types/structureType";
 
-export const useRootStructureMeters = (
+export const  useRootStructureMeters = (
   type: TMeterType,
   status: TMeterStatus,
-  search: string
+  search: string,
+  withMeters: boolean
 ) => {
 
   const query = useQuery({
     queryKey: ["rootStructureMeters", type, status],
-    queryFn: () => getRootStructureMeters({ type, status }),
+    queryFn: () => getRootStructureMeters({ type, status, withMeters }),
    // enabled: !!search,
   });
 

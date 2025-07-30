@@ -21,7 +21,7 @@ import { useTreeStore } from "./lib/use-tree-rc-store";
 import { IStructure, TMeterStatus } from "./types/structureType";
 import { StructureTreeItem } from "./ui/structure-tree-item";
 
-const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus) => {
+const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus, withMeters: boolean) => {
   const { refetch, data: childrenData, isLoading: childrenLoading } = useQuery({
     queryKey: ["children-structure", meterStructureId, meterStatus],
    
@@ -32,6 +32,7 @@ const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus) =
       getStructureChildren({
         meterStructureId,
         status: meterStatus,
+        withMeters: withMeters,
       }),
   });
   return { refetch, data: childrenData, isLoading: childrenLoading };
@@ -61,21 +62,23 @@ const buildTreeFromFlat = (nodes: IStructure[]): IStructure[] => {
   return roots;
 };
 
-const useGetStructureBySearch = ({
+const   useGetStructureBySearch = ({
   search,
   status,
   type,
   field,
+  withMeters = true,
 }: {
   search: string;
   status: TMeterStatus;
   type: TMeterType;
   field: "personalAccountNumber" | "title" | "fio";
+  withMeters?: boolean;
 }) => {
   const { refetch, isLoading, data: searchData } = useQuery({
     queryKey: ["structure-by-search", search, status, type, field],
     queryFn: () =>
-      getStructureMetersBySearch({ search, status, type, field, groupIds: [] }),
+      getStructureMetersBySearch({ search, status, type, field, groupIds: [], withMeters: withMeters }),
     enabled: !!search && search.length >= 4,
     select: (data) => buildTreeFromFlat(data),
   });
@@ -86,11 +89,13 @@ export const RCStructureTree = ({
   isEditable,
   checkable = false,
   defaultCheckedKeys,
+  withMeters = true,
   height = 200,
 }: {
   isEditable: boolean;
   checkable?: boolean;
   defaultCheckedKeys?: string[];
+  withMeters?: boolean;
   height?: number;
 }) => {
   // Все хуки должны вызываться всегда в одном и том же порядке
@@ -118,7 +123,8 @@ export const RCStructureTree = ({
   const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
     meterType as TMeterType,
     queryParams.meterStatus as TMeterStatus,
-    queryParams.searchQueryText
+    queryParams.searchQueryText,
+    withMeters
   );
 
   const { data: searchData, isLoading: searchLoading } = useGetStructureBySearch({
@@ -126,11 +132,13 @@ export const RCStructureTree = ({
     status: queryParams.meterStatus as TMeterStatus,
     type: meterType as TMeterType,
     field: queryParams.searchQueryField as "personalAccountNumber" | "title" | "fio",
+    withMeters: withMeters,
   });
 
   const { refetch: refetchChildren, isLoading: childrenLoading, data: childrenData } = useChildrenQuery(
     activeKey as string,
-    queryParams.meterStatus as TMeterStatus
+    queryParams.meterStatus as TMeterStatus,
+    withMeters
   );
 
   // Выбираем, какое дерево отображать

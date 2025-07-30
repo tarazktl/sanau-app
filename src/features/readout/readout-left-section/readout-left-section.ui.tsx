@@ -27,10 +27,9 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
         scrollHideDelay={0}
       >
         <RCStructureTree 
-        
-        
-        isEditable={isEditable} 
-        height={height - 270}
+          withMeters={false}
+          isEditable={isEditable} 
+          height={height - 270}
         />
       </ScrollAreaAutosize>
     </Paper>
