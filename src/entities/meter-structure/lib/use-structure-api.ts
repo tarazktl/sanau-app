@@ -14,7 +14,7 @@ export const  useRootStructureMeters = (
 ) => {
 
   const query = useQuery({
-    queryKey: ["rootStructureMeters", type, status],
+    queryKey: ["rootStructureMeters", type, status, withMeters  ],
     queryFn: () => getRootStructureMeters({ type, status, withMeters }),
    // enabled: !!search,
   });

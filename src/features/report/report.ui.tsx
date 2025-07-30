@@ -138,7 +138,8 @@ export const Report: TReactFC = () => {
   const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
     meterType as TMeterType,
     "ALL",
-    ""
+    "",
+    true
   );
 
   const handleDownloadReportForAll = async () => {
