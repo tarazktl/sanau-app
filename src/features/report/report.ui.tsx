@@ -44,25 +44,30 @@ export const Report: TReactFC = () => {
   });
 
   const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
-  );
+  const dateToDefault = new Date(currentDate); // сегодня
+  const dateFromDefault = new Date(currentDate);
+  dateFromDefault.setMonth(dateFromDefault.getMonth() - 1); // месяц назад
+  
+  // Обработка случаев, когда например 31 июня → 31 мая не существует
+  if (dateFromDefault.getDate() !== dateToDefault.getDate()) {
+    dateFromDefault.setDate(1); // чтобы не было переполнения месяца
+  }
 
   const [reportType] = useQueryState(REPORT_TYPE);
   console.log("report type", reportType);
 
-  const disabledDates = {
-    to: new Date(),
-    from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
-  };
+  // const disabledDates = {
+  //   to: new Date(),
+  //   from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
+  // };
 
   const [dateFrom] = useQueryState(REPORT_DATE_FROM, {
-    defaultValue: previousMonthDate.toISOString(),
+    defaultValue: dateFromDefault.toISOString(),
   });
   const [dateTo] = useQueryState(REPORT_DATE_TO, {
-    defaultValue: currentDate.toISOString(),
+    defaultValue: dateToDefault.toISOString(),
   });
-
+  
 
 
   const { checkedKeys, setCheckedKeys } = useTreeStore();
@@ -166,6 +171,9 @@ export const Report: TReactFC = () => {
 
   };
 
+  const parsedDateFrom = dateFrom ? new Date(dateFrom) : undefined;
+const parsedDateTo = dateTo ? new Date(dateTo) : undefined;
+
   return (
     <Paper
       p="md"
@@ -179,21 +187,21 @@ export const Report: TReactFC = () => {
           <ReportSelect />
         </Grid.Col>
         <Grid.Col span="content">
-          <DateFilter
-            defaultValue={previousMonthDate.toISOString()}
+        <DateFilter
+            defaultValue={dateFrom ?? dateFromDefault.toISOString()}
             queryKey={REPORT_DATE_FROM}
             label="Дата от"
-            minDate={disabledDates.from}
-            maxDate={disabledDates.to}
+            minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
+            maxDate={parsedDateTo}
           />
         </Grid.Col>
         <Grid.Col span="content">
-          <DateFilter
-            defaultValue={new Date().toISOString()}
+        <DateFilter
+            defaultValue={dateTo ?? dateToDefault.toISOString()}
             queryKey={REPORT_DATE_TO}
             label="Дата до"
-            maxDate={disabledDates.to}
-            minDate={dateFrom ? new Date(dateFrom) : disabledDates.from}
+            minDate={parsedDateFrom}
+            maxDate={parsedDateFrom ? new Date(new Date(parsedDateFrom).setMonth(parsedDateFrom.getMonth() + 1)) : undefined}
           />
         </Grid.Col>
         <Grid.Col span="content">

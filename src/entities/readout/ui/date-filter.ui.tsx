@@ -13,7 +13,7 @@ import { match } from "ts-pattern";
 interface DateFilterProps {
   label: string;
   queryKey: string;
-  defaultValue: string;
+  defaultValue: string | null;
   minDate?: Date;
   maxDate?: Date;
 }
@@ -31,16 +31,15 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
   });
 
   const [queryParam, setQueryParam] = useQueryState(queryKey, {
-    defaultValue: defaultValue,
-  });
+    defaultValue: defaultValue ?? "",
+  }); 
   const onChange = (value: DateValue) => {
     if (value) {
       setQueryParam(value.toISOString());
     } else {
-      setQueryParam(null);
+      setQueryParam("");
     }
   };
-
 
 
   return (
