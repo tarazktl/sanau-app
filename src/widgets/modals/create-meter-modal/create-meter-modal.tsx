@@ -152,9 +152,9 @@ export const CreateMeterModalForm: TReactFC<{
   const queryClient = useQueryClient();
 
   const { data: connectionTypes } = useQuery({
-    queryKey: ["connectionTypes"],
+    queryKey: ["connectionTypes", form.values.alphaType],
     queryFn: () => getConnectionTypes({ alphaType: form.values.alphaType }),
-    enabled: form.values.alphaType === "AS220",
+    //enabled: form.values.alphaType === "AS220",
   });
 
   const {
@@ -333,9 +333,9 @@ export const CreateMeterModalForm: TReactFC<{
           <Select
             label="Тип соединения"
             placeholder="Выберите тип соединения"
-            data={connectionTypes?.types ? connectionTypes?.types.map((type) => ({
-              label: type,
-              value: type,
+            data={connectionTypes?.connectionTypes ? connectionTypes?.connectionTypes.map((type) => ({
+              label: type.text,
+              value: type.name,
             })) : []}
             {...form.getInputProps("connectionType")}
           />

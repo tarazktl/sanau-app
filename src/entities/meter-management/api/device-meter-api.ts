@@ -233,7 +233,7 @@ export const getConnectionTypes = async ({
   alphaType,
 }: {
   alphaType: string;
-}): Promise<{ types: string[] }> => {
+}): Promise<{ connectionTypes: { name: string; text: string }[] }> => {
   const baseApi = await getBaseApi();
   return baseApi(`connection-type`, {
     method: "GET",
