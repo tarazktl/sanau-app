@@ -228,6 +228,7 @@ const parsedDateTo = dateTo ? new Date(dateTo) : undefined;
         .otherwise(() => (
           // <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 100px)"}>
             <RCStructureTree
+              withMeters={true}
               isEditable={false}
               checkable={reportType !== null}
               height={height - 300}
