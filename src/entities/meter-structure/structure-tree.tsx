@@ -23,7 +23,7 @@ import { StructureTreeItem } from "./ui/structure-tree-item";
 
 const useChildrenQuery = (meterStructureId: string, meterStatus: TMeterStatus, withMeters: boolean) => {
   const { refetch, data: childrenData, isLoading: childrenLoading } = useQuery({
-    queryKey: ["children-structure", meterStructureId, meterStatus],
+    queryKey: ["children-structure", meterStructureId, meterStatus, withMeters  ],
    
     enabled: !!meterStructureId,
     //retry: 0, // не повторять запрос при ошибке
@@ -209,7 +209,7 @@ export const RCStructureTree = ({
     if (children.length > 0) {
       const parentKey = treeNode.key.toString();
       queryClient.setQueryData(
-        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus],
+        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus, withMeters  ],
         (oldData: IStructure[] | undefined) => {
           if (!oldData) return oldData;
           const updateTree = (nodes: IStructure[]): IStructure[] =>
@@ -237,7 +237,7 @@ export const RCStructureTree = ({
     if (childrenData && childrenData.length > 0) {
       const parentKey = childrenData[0]?.parentKey;
       queryClient.setQueryData(
-        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus],
+        ["rootStructureMeters", meterType as TMeterType, queryParams.meterStatus, withMeters      ],
         (oldData: IStructure[] | undefined) => {
           if (!oldData) return oldData;
           const updateTree = (nodes: IStructure[]): IStructure[] =>
