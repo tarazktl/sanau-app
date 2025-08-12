@@ -1,7 +1,8 @@
 "use client";
+
+import { useMemo, useCallback } from "react";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
 import { postMonitoringToken } from "@/entities/monitoring/api/monitoring-api";
-import { paramSelectData } from "@/entities/readout/lib";
 import { periodSelectData } from "@/entities/readout/lib/period-select-options";
 import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
@@ -14,43 +15,90 @@ import {
   showLoadingNotification,
   showSuccessNotification,
   TMeterType,
-  TReactFC
+  TReactFC,
 } from "@/shared";
 import { Button, Grid, Group } from "@mantine/core";
-import {
-  IconArrowMoveRightFilled
-} from "@tabler/icons-react";
+import { IconArrowMoveRightFilled } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 
-export const MonitoringPanel: TReactFC = () => {
-  const { meterType } = useParams();
+// ── helpers: безопасные даты
+const isValidIso = (v?: string | null) =>
+  !!v && !Number.isNaN(new Date(v).getTime());
 
+const monthAgo = (base = new Date()) => {
+  const d = new Date(base);
+  d.setMonth(d.getMonth() - 1);
+  return d;
+};
+
+const toIsoStartOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x.toISOString();
+};
+const toIsoEndOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x.toISOString();
+};
+
+const normalizeRange = (
+  period: string,
+  rawFrom?: string | null,
+  rawTo?: string | null
+) => {
+  const defTo = new Date();
+  const defFrom = monthAgo(defTo);
+
+  const baseFrom = isValidIso(rawFrom) ? new Date(rawFrom as string) : defFrom;
+  const baseTo = isValidIso(rawTo) ? new Date(rawTo as string) : defTo;
+
+  const from = baseFrom.getTime() <= baseTo.getTime() ? baseFrom : baseTo;
+  const to = baseFrom.getTime() <= baseTo.getTime() ? baseTo : baseFrom;
+
+  if (period === "HOURLY" || period === "QUARTERLY") {
+    return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
+  }
+  return { dateFrom: toIsoStartOfDay(from), dateTo: toIsoEndOfDay(to) };
+};
+
+export const MonitoringPanel: TReactFC = () => {
+  const { meterType } = useParams<{ meterType: TMeterType }>();
   const { push } = useRouter();
 
-  const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
+  const now = new Date();
+  const monthEarlier = monthAgo(now);
+
+  // only IDs from store
+  const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
+
+  const [dateFromRaw] = useQueryState("dateFrom", {
+    defaultValue: monthEarlier.toISOString(),
+  });
+  const [dateToRaw] = useQueryState("dateTo", {
+    defaultValue: now.toISOString(),
+  });
+
+  const [period] = useQueryState("period", {
+    defaultValue: periodSelectData[meterType][0].value,
+  });
+
+  // гарантированно валидные ISO для запроса и URL
+  const { dateFrom, dateTo } = useMemo(
+    () => normalizeRange(period, dateFromRaw, dateToRaw),
+    [period, dateFromRaw, dateToRaw]
   );
 
-  const {
-    setSelectedMeters,
-    setSelectedMeterIds,
-    selectedStructures,
-    selectedMeterIds,
-  } = useSelectedMetersStore((state) => state);
-
-  const params = useSearchParams();
-
-  const { mutate } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: postMonitoringToken,
-    onError: (error) => {
+    onError: (error: any) => {
       showErrorNotification({
         updateId: "getMonitoringToken",
         notificationProps: {
           title: "Ошибка",
-          message: error.message ?? "Не удалось получить токен",
+          message: error?.message ?? "Не удалось получить токен",
         },
       });
     },
@@ -63,41 +111,30 @@ export const MonitoringPanel: TReactFC = () => {
         },
       });
 
-      push(
-        `/monitoring/${meterType}/detail/${token}?dateFrom=${dateFrom}&dateTo=${dateTo}`
-      );
+      // кладём нормализованные даты в URL
+      push(`/monitoring/${meterType}/detail/${token}?dateFrom=${dateFrom}&dateTo=${dateTo}`);
     },
   });
 
-
- 
-  const [dateFrom] = useQueryState("dateFrom", {
-    defaultValue: previousMonthDate.toISOString(),
-  });
-  const [dateTo] = useQueryState("dateTo", {
-    defaultValue: new Date().toISOString(),
-  });
- 
-  const [period] = useQueryState("period", {
-    defaultValue: periodSelectData[meterType as TMeterType][0].value,
-  });
-
-  const onGetToken = async () => {
+  const onGetToken = useCallback(() => {
     showLoadingNotification({
       notificationProps: {
         id: "getMonitoringToken",
         title: "Получение токена",
+        message: "Пожалуйста, подождите...",
       },
     });
 
     mutate({
       type: period as "DAILY" | "HOURLY",
-      from: dateFrom as string,
-      to: dateTo as string,
+      from: dateFrom,
+      to: dateTo,
       meterIds: selectedMeterIds,
-      meterType: meterType as string,
+      meterType,
     });
-  };
+  }, [mutate, period, dateFrom, dateTo, selectedMeterIds, meterType]);
+
+  const disableShow = isPending || selectedMeterIds.length === 0;
 
   return (
     <>
@@ -106,11 +143,8 @@ export const MonitoringPanel: TReactFC = () => {
           <HeaderTitle title="Мониторинг показаний" />
           <Group>
             <Button
-              // component={Link}
-              // passHref
               onClick={onGetToken}
-              //href={`/monitoring/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&selectedStructures=${querySelectedRecords.split(",")}`}
-              disabled={selectedMeterIds.length === 0}
+              disabled={disableShow}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
             >
               Показать

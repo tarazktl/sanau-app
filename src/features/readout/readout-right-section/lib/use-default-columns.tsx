@@ -52,7 +52,7 @@ const normalizeRange = (period: string, rawFrom?: string | null, rawTo?: string 
   const from = baseFrom.getTime() <= baseTo.getTime() ? baseFrom : baseTo;
   const to   = baseFrom.getTime() <= baseTo.getTime() ? baseTo   : baseFrom;
 
-  if (period === "HOURLY") {
+  if (period === "HOURLY" || period === "QUARTERLY") {
     return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
   }
   return { dateFrom: toIsoStartOfDay(from), dateTo: toIsoEndOfDay(to) };

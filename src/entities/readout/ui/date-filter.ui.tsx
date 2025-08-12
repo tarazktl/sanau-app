@@ -15,7 +15,7 @@ function addMonthsClamped(d: Date, months: number) {
   return date;
 }
 
-type DateKey = "dateFrom" | "dateTo";
+type DateKey = "dateFrom" | "dateTo" | "meterAttachmentDateFrom" | "meterAttachmentDateTo" |"reportDateFrom" | "reportDateTo";
 
 interface DateFilterProps {
   label: string;
