@@ -1,5 +1,10 @@
-import { TReactFC, useCreateQueryParam, useQueryParam } from "@/shared";
-import {
+"use client";
+
+import { useMemo } from "react";
+import { Select } from "@mantine/core";
+import { useQueryState } from "nuqs";
+import type { TReactFC } from "@/shared";
+import type {
   DatePeriodType,
   ElectricParamType,
   GasParamType,
@@ -8,17 +13,12 @@ import {
   WarmParamType,
   WaterParamType,
 } from "../types/filter-types";
-import { useSearchParams } from "next/navigation";
-import { Select } from "@mantine/core";
-import { useQueryState } from "nuqs";
 
 interface SelectFilterProps {
   label?: string;
   queryKey: string;
   selectData: SelectOption<
-    | OptionParamType<
-        WarmParamType | ElectricParamType | WaterParamType | GasParamType
-      >
+    | OptionParamType<WarmParamType | ElectricParamType | WaterParamType | GasParamType>
     | DatePeriodType
   >[];
   defaultValue: string;
@@ -30,17 +30,42 @@ export const SelectFilter: TReactFC<SelectFilterProps> = ({
   selectData,
   defaultValue,
 }) => {
-  const [param, setChartSegmentValue] = useQueryState(queryKey, {
-    defaultValue: defaultValue,
-  });
+  const [value, setValue] = useQueryState(queryKey, { defaultValue });
+
+  const options = useMemo(
+    () => selectData.map((o) => ({ value: String(o.value), label: String(o.label ?? o.value) })),
+    [selectData]
+  );
+
+  const allowed = useMemo(() => new Set(options.map((o) => o.value)), [options]);
+  const optionsKey = useMemo(
+    () => `${queryKey}:${options.map((o) => o.value).join("|")}`,
+    [queryKey, options]
+  );
+
+  // никакой автозаписи в URL — только безопасный рендер
+  const safeValue =
+    value && allowed.has(value)
+      ? value
+      : allowed.has(defaultValue)
+      ? defaultValue
+      : options[0]?.value ?? undefined;
 
   return (
     <Select
+      key={optionsKey}
       variant="filled"
-      data={selectData}
-      value={param}
-      onChange={(value) => value && setChartSegmentValue(value)}
+      data={options}
+      value={safeValue}
+      onChange={(val) => {
+        if (!val) return;
+        if (!allowed.has(val)) return;
+        setValue(val);
+      }}
       placeholder={label}
+      searchable
+      nothingFoundMessage="Ничего не найдено"
+      allowDeselect={false}
     />
   );
 };

@@ -13,4 +13,5 @@ export type TElectricDeviceType =
   | "alpha-meter"
   //old
   | "gprsMeter"
-  | "uspdMeter";
+  | "uspdMeter"
+  | "network";

@@ -1,9 +1,10 @@
 "use client";
+
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
 import {
   getReadout,
   getReadoutFilterToken,
-  getReadoutIntegration
+  getReadoutIntegration,
 } from "@/entities/readout/api";
 import {
   IElectricReadout,
@@ -11,7 +12,6 @@ import {
   IWarmReadout,
   IWaterReadout,
 } from "@/entities/readout/types";
-import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 import { ReadoutDetail } from "@/features/readout/readout-detail/readout-detail";
 import {
   ACTIVE_SELECTED_METER_ID,
@@ -25,17 +25,10 @@ import {
   showSuccessNotification,
   TMeterType,
   TReactFC,
-  useQueryParam
+  useQueryParam,
 } from "@/shared";
-import {
-  Box,
-  Button,
-  Group,
-  LoadingOverlay
-} from "@mantine/core";
-import {
-  IconSettingsAutomation
-} from "@tabler/icons-react";
+import { Box, Button, Group, LoadingOverlay } from "@mantine/core";
+import { IconSettingsAutomation } from "@tabler/icons-react";
 import {
   useInfiniteQuery,
   useMutation,
@@ -44,16 +37,79 @@ import {
 } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { parseAsBoolean, useQueryState } from "nuqs";
+import { useEffect, useMemo } from "react";
+import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 
 export const ReadoutDetailPanel: TReactFC = () => {
   const { meterType } = useParams();
-
   const queryClient = useQueryClient();
 
-  const { mutateAsync, isPending, isError, isSuccess } = useMutation({
+  // из таблицы выделенные id (zustand)
+  const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
+
+  // query-параметры
+  const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
+  const selectedStructure = useQueryParam(SELECTED_METER);
+  const dateFrom = useQueryParam("dateFrom");
+  const dateTo = useQueryParam("dateTo");
+  const token = useQueryParam("token");
+  const period = useQueryParam("period") ?? "DAILY";
+  const param = useQueryParam("param") ?? "ALL";
+
+  const [isSelectAll] = useQueryState(
+    IS_SELECTED_ALL,
+    parseAsBoolean.withDefault(false)
+  );
+  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
+    defaultValue: "",
+  });
+
+  // токены по типам
+  const { data: tokenData } = useQuery({
+    queryKey: ["token", token],
+    queryFn: () => getReadoutFilterToken({ meterIdsToken: token as string }),
+    enabled: !!token,
+  });
+
+  // первичная инициализация deviceType (если "все" не выбрано)
+  useEffect(() => {
+    if (!deviceType && tokenData?.data?.length && !isSelectAll) {
+      setDeviceType(tokenData.data[0].deviceType);
+    }
+  }, [deviceType, isSelectAll, tokenData, setDeviceType]);
+
+  // эффективный тип только для API (URL не трогаем)
+  const effectiveDeviceType =
+    deviceType === "all"
+      ? tokenData?.data?.[0]?.deviceType ?? ""
+      : deviceType;
+
+  // все id из tokenData (fallback для режима "Все")
+  const allIdsFromToken = useMemo(
+    () =>
+      tokenData?.data?.flatMap((d) =>
+        d.meterIds.map((m) => m.meterId)
+      ) ?? [],
+    [tokenData]
+  );
+
+  // итоговые meterIds для интеграции
+  const meterIdsToReadout = useMemo(() => {
+    const fromActive = activeSelectedMeterId ? [activeSelectedMeterId] : [];
+    const fromTable = selectedMeterIds ?? [];
+
+    if (isSelectAll) {
+      const src = fromTable.length ? fromTable : allIdsFromToken;
+      return Array.from(new Set(src));
+    }
+    return fromActive.length ? fromActive : Array.from(new Set(fromTable));
+  }, [isSelectAll, activeSelectedMeterId, selectedMeterIds, allIdsFromToken]);
+
+  // интеграция считывания
+  const { mutateAsync, isPending } = useMutation({
     mutationKey: ["readout-integration"],
     mutationFn: getReadoutIntegration,
-    onSuccess: ({ token }) => {
+    onSuccess: () => {
       showSuccessNotification({
         updateId: "readout-integration",
         notificationProps: {
@@ -69,75 +125,81 @@ export const ReadoutDetailPanel: TReactFC = () => {
           dateTo,
           period,
           isSelectAll,
+          effectiveDeviceType,
+          param,
         ],
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       showErrorNotification({
         updateId: "readout-integration",
         notificationProps: {
           title: "Ошибка считывания показаний",
-          message: error.message ?? "Не удалось считать показания",
+          message: error?.message ?? "Не удалось считать показания",
         },
       });
     },
   });
 
-  const {
-    setSelectedMeters,
-    setSelectedMeterIds,
-    selectedStructures,
-    selectedMeterIds,
-  } = useSelectedMetersStore((state) => state);
+  const handleReadoutIntegration = async () => {
+    if (!dateFrom || !dateTo) {
+      showErrorNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Считывание показаний",
+          message: "Заполните даты",
+        },
+      });
+      return;
+    }
+    if (!meterIdsToReadout.length) {
+      showErrorNotification({
+        updateId: "readout-integration",
+        notificationProps: {
+          title: "Считывание показаний",
+          message: "Не выбраны счётчики",
+        },
+      });
+      return;
+    }
 
-  const activeSelectedMeterId = useQueryParam(ACTIVE_SELECTED_METER_ID);
-  const selectedStructure = useQueryParam(SELECTED_METER);
-  const dateFrom = useQueryParam("dateFrom");
-  const dateTo = useQueryParam("dateTo");
-  const token = useQueryParam("token");
-  const period = useQueryParam("period") ?? "DAILY";
-  const param = useQueryParam("param") ?? "ALL";
+    showLoadingNotification({
+      notificationProps: {
+        id: "readout-integration",
+        title: "Считывание показаний",
+        message: "Пожалуйста, подождите...",
+      },
+    });
 
-  const [isSelectAll, setIsSelectAll] = useQueryState(
-    IS_SELECTED_ALL,
-    parseAsBoolean.withDefault(false)
-  );
+    await mutateAsync({
+      dateFrom,
+      dateTo,
+      timeType: period,
+      meterIds: meterIdsToReadout,
+      meterType: meterType as TMeterType,
+      parameterValue: param,
+    });
+  };
 
-  const { data: tokenData } = useQuery({
-    queryKey: ["token", token],
-    queryFn: () => getReadoutFilterToken({ meterIdsToken: token as string }),
-    enabled: !!token,
-  });
+  console.log("tokenData", tokenData);
 
-  console.log("tokenData = ", tokenData?.data);
+  console.log("isSelectAll", (tokenData?.data.find(
+    (item) => item.deviceType === effectiveDeviceType
+  )?.token as string));
 
-  /* TODO: activeSelectedMeterId надо заменять на selectedStructures  */
-  // const { data: metersInfo } = useQuery({
-  //   queryKey: ["meter-info", activeSelectedMeterId],
-  //   queryFn: () => getMeterInfoByMeterIds(selectedMeterIds),
-  //   enabled: !!selectedStructures,
-  // });
-
-  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
-    defaultValue: tokenData?.data[0].deviceType ?? "",
-  });
-
-  const getInfiniteReadout = ({ pageParam }: { pageParam: number }) => {
-    return getReadout({
-      token: isSelectAll
-        ? (tokenData?.data.find((item) => item.deviceType === deviceType)
-            ?.token as string)
-        : "",
+  // чтение (инфинити)
+  const getInfiniteReadout = ({ pageParam }: { pageParam: number }) =>
+    getReadout({
+      token: isSelectAll ? token as string : "",
       dateFrom: dateFrom as string,
       dateTo: dateTo as string,
       meterType: meterType as TMeterType,
       page: pageParam,
-      parameterValue: param, //по дефолту бэкка осылай жибермеиз
+      parameterValue: param,
       timeType: period,
-      deviceType: deviceType,
+      deviceType: effectiveDeviceType,
       meterId: isSelectAll ? null : activeSelectedMeterId,
     });
-  };
 
   const {
     data: readoutData,
@@ -152,46 +214,24 @@ export const ReadoutDetailPanel: TReactFC = () => {
       dateTo,
       period,
       isSelectAll,
+      effectiveDeviceType,
+      param,
     ],
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      return allPages.length * 1;
-    },
+    getNextPageParam: (_lastPage, allPages) => allPages.length * 1,
     queryFn: getInfiniteReadout,
-    enabled: !!tokenData?.data,
+    enabled: !!dateFrom && !!dateTo,
   });
 
-  const infiniteReadoutData = readoutData?.pages.reduce<
-    (IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout)[]
-  >((acc, page) => {
-    if (!page.data) {
-      return acc;
-    }
-
-    return acc.concat(page.data);
-  }, []);
+  const infiniteReadoutData =
+    readoutData?.pages.reduce<
+      (IElectricReadout | IWarmReadout | IWaterReadout | IGasReadout)[]
+    >((acc, page) => {
+      if (!page.data) return acc;
+      return acc.concat(page.data);
+    }, []) ?? [];
 
   const totalElements = readoutData?.pages[0]?.elementsSize ?? 0;
-
-  const handleReadoutIntegration = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "readout-integration",
-        title: "Считывание показаний",
-        message: "Пожалуйста, подождите...",
-      },
-    });
-    await mutateAsync({
-      dateFrom: dateFrom as string,
-      dateTo: dateTo as string,
-      timeType: period,
-      meterIds: isSelectAll
-        ? selectedMeterIds
-        : (activeSelectedMeterId as string).split(","),
-      meterType: meterType as TMeterType,
-      parameterValue: param,
-    });
-  };
 
   return (
     <Box pos="relative">
@@ -203,7 +243,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
           />
           <Group>
             <Button
-              disabled={isPending}
+              disabled={isPending || !dateFrom || !dateTo}
               onClick={handleReadoutIntegration}
               leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
             >
@@ -214,7 +254,6 @@ export const ReadoutDetailPanel: TReactFC = () => {
       </AdminLayoutHeaderPortal>
 
       <LoadingOverlay
-        // h="100vh"
         visible={isPending}
         zIndex={10}
         overlayProps={{ radius: "sm", blur: 2 }}
@@ -222,12 +261,18 @@ export const ReadoutDetailPanel: TReactFC = () => {
 
       {tokenData?.data && (
         <ReadoutDetail
+          queryParams={{
+            dateFrom: dateFrom as string,
+            dateTo: dateTo as string,
+            timeType: period,
+            token: isSelectAll ? token as string : "",
+          }}
           infiniteReadoutData={infiniteReadoutData}
           fetchNextPage={fetchNextPage}
           totalElements={totalElements}
           isLoading={isLoading}
           isFetchingNextPage={isFetchingNextPage}
-          deviceTypesInfo={tokenData?.data}
+          deviceTypesInfo={tokenData.data}
         />
       )}
     </Box>

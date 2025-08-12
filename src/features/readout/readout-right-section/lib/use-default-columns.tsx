@@ -1,164 +1,169 @@
-import { paramSelectData } from "@/entities/readout/lib";
-import { periodSelectData } from "@/entities/readout/lib/period-select-options";
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+"use client";
+
+import { useMemo, useCallback } from "react";
+import { Anchor, Text } from "@mantine/core";
+import { DataTableColumn } from "mantine-datatable";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+
 import { IReadoutMeter } from "@/entities/readout/types/readout-meter-type";
+import { useBaseColumns } from "./use-base-columns";
+import { getMeterIdsToken } from "@/entities/readout/api";
 import {
   CustomBadge,
-  SELECTED_METERS,
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  TMeterType
+  TMeterType,
 } from "@/shared";
-import { Anchor, Text } from "@mantine/core";
-import {
-  DataTableColumn
-} from "mantine-datatable";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useQueryState } from "nuqs";
-import { useMemo, useState } from "react";
-import { useBaseColumns } from "./use-base-columns";
-import Link from "next/link";
-import { getMeterIdsToken } from "@/entities/readout/api";
-import { useMutation } from "@tanstack/react-query";
+
 import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
+import { useReadoutQuery } from "@/features/readout/hooks/useReadoutQuery";
+
+// ── утилиты для безопасного диапазона
+const isValidIso = (v?: string | null) =>
+  !!v && !Number.isNaN(new Date(v).getTime());
+
+const monthAgo = (base = new Date()) => {
+  const d = new Date(base);
+  d.setMonth(d.getMonth() - 1);
+  return d;
+};
+
+const toIsoStartOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x.toISOString();
+};
+const toIsoEndOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x.toISOString();
+};
+
+const normalizeRange = (period: string, rawFrom?: string | null, rawTo?: string | null) => {
+  const defTo = new Date();
+  const defFrom = monthAgo(defTo);
+
+  const baseFrom = isValidIso(rawFrom) ? new Date(rawFrom as string) : defFrom;
+  const baseTo   = isValidIso(rawTo)   ? new Date(rawTo as string)   : defTo;
+
+  const from = baseFrom.getTime() <= baseTo.getTime() ? baseFrom : baseTo;
+  const to   = baseFrom.getTime() <= baseTo.getTime() ? baseTo   : baseFrom;
+
+  if (period === "HOURLY") {
+    return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
+  }
+  return { dateFrom: toIsoStartOfDay(from), dateTo: toIsoEndOfDay(to) };
+};
 
 export const useDefaultColumns = () => {
   const baseColumns = useBaseColumns();
   const params = useSearchParams();
-  const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
-  );
-  const [querySelectedRecords] = useQueryState(SELECTED_METERS, {
-    defaultValue: "",
-  });
-  const { meterType } = useParams();
-  const meterStatus = params.get("meterStatus") || "ALL";
-  const selectedMeterIdFromStructure = params.get("selectedStructure");
-
-  const [dateFrom] = useQueryState("dateFrom", {
-    defaultValue: previousMonthDate.toISOString(),
-  });
-  const [dateTo] = useQueryState("dateTo", {
-    defaultValue: new Date().toISOString(),
-  });
-  const [param] = useQueryState("param", {
-    defaultValue: paramSelectData[meterType as TMeterType][0].value,
-  });
-  const [period] = useQueryState("period", {
-    defaultValue: periodSelectData[meterType as TMeterType][0].value,
-  });
-
-
-  const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
-  const {
-    selectedMeterIds,
-  } = useSelectedMetersStore((state) => state);
-
+  const { meterType } = useParams<{ meterType: TMeterType }>();
   const { push } = useRouter();
 
-  const {
-    mutate: getMeterIdsTokenMutate,
-    isPending: isGetMeterIdsTokenPending,
-  } = useMutation({
+  // единый источник query-значений
+  const { values } = useReadoutQuery({
+    period: "DAILY",
+    param: "ALL",
+  });
+
+  // безопасные даты (всегда валидные ISO)
+  const safeDates = useMemo(
+    () => normalizeRange(values.period, values.dateFrom, values.dateTo),
+    [values.period, values.dateFrom, values.dateTo]
+  );
+
+  const meterStatus = params.get("meterStatus") || "ALL";
+  const selectedStructure = params.get("selectedStructure") || "";
+
+  // выбранные ID из стора
+  const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
+  const hasSelection = selectedMeterIds.length > 0;
+
+  // получить токен и перейти на деталь по одному счётчику
+  const { mutate: getMeterIdsTokenMutate, isPending: isGetTokenPending } = useMutation({
     mutationKey: ["get-meter-ids-token"],
     mutationFn: getMeterIdsToken,
     onSuccess: ({ token }) => {
       showSuccessNotification({
         updateId: "get-meter-ids-token",
-        notificationProps: {
-          title: "Считывание показаний",
-        },
+        notificationProps: { title: "Считывание показаний" },
       });
 
-      push(
-        `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${selectedMeterId}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
-      );
+      const sp = new URLSearchParams({
+        token,
+        activeSelectedMeterId: "", // в режиме "все" не навязываем активный
+        selectedStructure,
+        meterStatus,
+        period: values.period,
+        param: values.param ?? "ALL",
+        dateFrom: safeDates.dateFrom,
+        dateTo: safeDates.dateTo,
+        page: "0",
+        isSelectAll: "true", // смарт-логика на детале сама подстроится при одном счётчике
+      });
+
+      push(`/readout/${meterType}/detail?${sp.toString()}`);
     },
-    onError: (error) => {
+    onError: (error: any) => {
       showErrorNotification({
         updateId: "get-meter-ids-token",
         notificationProps: {
           title: "Ошибка считывания показаний",
-          message: error.message,
+          message: error?.message ?? "Не удалось получить токен",
         },
       });
     },
   });
 
-  const handleGetMeterIdsToken = async (meterId: string) => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "get-meter-ids-token",
-        title: "Считывание показаний",
-        message: "Пожалуйста, подождите...",
-      },
-    });
-  
-    await getMeterIdsTokenMutate({
-      meterIds: [meterId],
-    }, {
-      onSuccess: ({ token }) => {
-        showSuccessNotification({
-          updateId: "get-meter-ids-token",
-          notificationProps: {
-            title: "Считывание показаний",
-          },
-        });
-  
-        push(
-          `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${meterId}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
-        );
-      },
-      onError: (error) => {
-        showErrorNotification({
-          updateId: "get-meter-ids-token",
-          notificationProps: {
-            title: "Ошибка считывания показаний",
-            message: error.message,
-          },
-        });
-      },
-    });
-  };
-  
+  const handleOpenOne = useCallback(
+    (meterId: string) => {
+      showLoadingNotification({
+        notificationProps: {
+          id: "get-meter-ids-token",
+          title: "Считывание показаний",
+          message: "Пожалуйста, подождите...",
+        },
+      });
 
-  const columns = useMemo(() => {
+      // токен для ОДНОГО счётчика
+      getMeterIdsTokenMutate({ meterIds: [meterId] });
+    },
+    [getMeterIdsTokenMutate]
+  );
+
+  const columns = useMemo<DataTableColumn<IReadoutMeter>[]>(() => {
     return [
       {
         accessor: "serialNumber",
         title: "Серийный номер",
         draggable: true,
         toggleable: true,
-        render: ({ serialNumber, title, id }) => {
-          if (selectedMeterIds.length === 0) {
-            return (
-              <Anchor
-                c="blue.9"
-                underline="always"
-                // component={Link}
-                // passHref
-                // href={`/readout/${meterType}/detail?selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${id}&selectedStructures=${id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleGetMeterIdsToken(id); // <-- убрали setSelectedMeterId
-                }}
-              >
-                <Text fz={13}>{serialNumber ?? title}</Text>
-              </Anchor>
-            );
-          }
-          return <Text fz={13}>{serialNumber ?? title}</Text>;
-        },
+        render: ({ serialNumber, title, id }) =>
+          hasSelection ? (
+            <Text fz={13}>{serialNumber ?? title}</Text>
+          ) : (
+            <Anchor
+              c="blue.9"
+              underline="always"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isGetTokenPending) handleOpenOne(id);
+              }}
+            >
+              <Text fz={13}>{serialNumber ?? title}</Text>
+            </Anchor>
+          ),
       },
       {
         accessor: "svr",
         title: "Номер",
         draggable: true,
         toggleable: true,
-        render: ({ svr }) => {
-          return <Text fz={13}>{svr}</Text>;
-        },
+        render: ({ svr }) => <Text fz={13}>{svr}</Text>,
       },
       {
         accessor: "ip",
@@ -172,19 +177,17 @@ export const useDefaultColumns = () => {
         draggable: true,
         toggleable: true,
         width: 150,
-        render: ({ relay }) => {
-          return (
-            <CustomBadge
-              label={relay ? "Включено" : "Отключено"}
-              color={relay ? "#CCF4B8" : "#FFE8E4"}
-              boxColor={relay ? "#58A337" : "#FF4243"}
-            />
-          );
-        },
+        render: ({ relay }) => (
+          <CustomBadge
+            label={relay ? "Включено" : "Отключено"}
+            color={relay ? "#CCF4B8" : "#FFE8E4"}
+            boxColor={relay ? "#58A337" : "#FF4243"}
+          />
+        ),
       },
       ...baseColumns,
-    ] as DataTableColumn<IReadoutMeter>[];
-  }, [querySelectedRecords]);
+    ];
+  }, [baseColumns, hasSelection, isGetTokenPending, handleOpenOne]);
 
   return columns;
 };

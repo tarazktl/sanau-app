@@ -1,43 +1,60 @@
-import { getMeterInfo, getReadoutExcel } from "@/entities/readout/api";
-import { IReadoutFilterToken } from "@/entities/readout/types";
-import {
-  ACTIVE_SELECTED_METER_ID,
-  DEVICE_TYPE,
-  formatDateWithTime,
-  IconDocument,
-  IS_SELECTED_ALL,
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-  TElectricDeviceType,
-  TReactFC,
-  useQueryParam
-} from "@/shared";
-import { HintPopover } from "@/shared/components/hint-popover";
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Box,
   Button,
-  Checkbox,
   Fieldset,
   Grid,
   Group,
   Paper,
   Select,
   Stack,
-  Text
+  Text,
 } from "@mantine/core";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { parseAsBoolean, parseAsString, useQueryState, useQueryStates } from "nuqs";
-import { match } from "ts-pattern";
-import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
-import { useDrawerStore } from "./lib/drawer-store";
-import { MeterSelect, ReadoutDetailTable } from "./ui";
+import { IconFileExcel, IconLogs } from "@tabler/icons-react";
+import { useParams } from "next/navigation";
+import {
+  parseAsBoolean,
+  parseAsString,
+  useQueryState,
+  useQueryStates,
+} from "nuqs";
+
+import { getMeterInfo, getReadoutExcel } from "@/entities/readout/api";
+import { IReadoutFilterToken } from "@/entities/readout/types";
 import { MeterAttachmentDrawer } from "./ui/attachment-drawer";
+import { EventDrawer } from "./ui/event-drawer";
+import { MeterSelect, ReadoutDetailTable } from "./ui";
 import { Chart } from "./ui/chart";
 import { RelaySwitch } from "./ui/rele-switch";
-import { IconFileExcel, IconLogs } from "@tabler/icons-react";
-import { EventDrawer } from "./ui/event-drawer";
-import { useParams } from "next/navigation";
+import { ReadoutFilterList } from "../readout-right-section/ui/filter-list";
+import { useDrawerStore } from "./lib/drawer-store";
+import {
+  ACTIVE_SELECTED_METER_ID,
+  DEVICE_TYPE,
+  IconDocument,
+  IS_SELECTED_ALL,
+  TReactFC,
+  TElectricDeviceType,
+  formatDateWithTime,
+  useQueryParam,
+} from "@/shared";
+import { useLastMeterByTypeStore } from "@/features/readout/hooks/useLastMeterByType.store";
+
+const DEVICE_TYPE_MAP: Record<string, TElectricDeviceType> = {
+  network: "network",
+  gprs: "gprsMeter",
+  uspd: "uspdMeter",
+  otan: "otan",
+  dinrail: "dinrail",
+  lorawan: "lorawan",
+  bluetooth: "bluetooth",
+  "alpha-meter": "alpha-meter",
+  "dlms-otan": "dlms-otan",
+  "dlms-uspd": "dlms-uspd",
+};
 
 interface ReadoutDetailProps {
   infiniteReadoutData: any;
@@ -46,6 +63,12 @@ interface ReadoutDetailProps {
   isLoading: boolean;
   isFetchingNextPage: boolean;
   deviceTypesInfo: IReadoutFilterToken[];
+  queryParams: {
+    dateFrom: string;
+    dateTo: string;
+    timeType: string;
+    token: string;
+  };
 }
 
 export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
@@ -55,146 +78,212 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
   isLoading,
   isFetchingNextPage,
   deviceTypesInfo,
+  queryParams,
 }) => {
+  const { open, openEventDrawer } = useDrawerStore();
+  const { meterType } = useParams();
+
   const [isSelectAll, setIsSelectAll] = useQueryState(
     IS_SELECTED_ALL,
     parseAsBoolean.withDefault(false)
   );
-
-  console.log("isSelectAll = ", isSelectAll);
-  console.log("deviceTypesInfo = ", deviceTypesInfo);
-  console.log("deviceType = ", infiniteReadoutData);
-  
-
-  const [queryParams, setQueryParams] = useQueryStates({
-    dateFrom: parseAsString,
-    dateTo: parseAsString,
-    timeType: parseAsString,  
-    token: parseAsString,
-  })
-  const period = useQueryParam("period") ?? "DAILY";
-
-
-  const {meterType} = useParams();
-  const { open, openEventDrawer } = useDrawerStore();
-
+  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
+    defaultValue: "all",
+  });
   const [activeSelectedMeterId, setActiveSelectedMeterId] = useQueryState(
     ACTIVE_SELECTED_METER_ID,
-    {
-      defaultValue: "",
-    }
+    { defaultValue: "" }
   );
-  // const [selectedStructures] = useQueryState(SELECTED_METERS, {
-  //   defaultValue: "",
-  // });
 
-  console.log("deviceTypeIII = ", deviceTypesInfo[0].deviceType);
+  const period = useQueryParam("period") ?? "DAILY";
 
-  const [deviceType, setDeviceType] = useQueryState(DEVICE_TYPE, {
-    defaultValue: deviceTypesInfo[0].deviceType,
-  });
+  console.log("queryParams", queryParams);
 
-  console.log("deviceTypeEEE = ", deviceType);
+  // агрегированная форма по данным типов/счетчиков
+  const shape = useMemo(() => {
+    const nonEmpty = deviceTypesInfo.filter(
+      (d) => (d.meterIds?.length ?? 0) > 0
+    );
+    const typeCount = nonEmpty.length;
+    const totalMeters = nonEmpty.reduce(
+      (acc, d) => acc + d.meterIds.length,
+      0
+    );
 
+    const firstType = nonEmpty[0]?.deviceType ?? "";
+    const firstMeterId = nonEmpty[0]?.meterIds?.[0]?.meterId ?? "";
 
+    const byType = Object.fromEntries(
+      nonEmpty.map((d) => [d.deviceType, d.meterIds.map((m) => m.meterId)])
+    ) as Record<string, string[]>;
 
+    const allIds = nonEmpty.flatMap((d) =>
+      d.meterIds.map((m) => m.meterId)
+    );
 
-  
+    return {
+      typeCount,
+      totalMeters,
+      isSingleType: typeCount === 1,
+      isSingleMeter: totalMeters === 1,
+      firstType,
+      firstMeterId,
+      byType,
+      allIds,
+    };
+  }, [deviceTypesInfo]);
 
+  // опции типа (если один тип, но много счётчиков — показываем "Все счётчики")
+  const deviceTypeOptions = useMemo(() => {
+    const base = deviceTypesInfo.map((d) => ({
+      value: d.deviceType,
+      label: d.deviceTypeName,
+    }));
 
-  // const { data: metersInfo } = useQuery({
-  //   queryKey: ["meters-info", selectedStructures],
-  //   queryFn: () => getMeterInfoByMeterIds(selectedStructures as string),
-  //   enabled: !!selectedStructures,
-  // });
+    const shouldShowAll =
+      shape.typeCount > 1 || (shape.typeCount === 1 && shape.totalMeters > 1);
 
-  // const activeMeterInfo = useMemo(() => {
-  //   return metersInfo?.find((meter) => meter.id === activeSelectedMeterId);
-  // }, [activeSelectedMeterId, metersInfo]);
+    const allLabel =
+      shape.typeCount > 1 ? "Все типы приборов учета" : "Все счётчики";
 
-  //TODO: Переделать на более универсальный вариант
+    return shouldShowAll ? [{ value: "all", label: allLabel }, ...base] : base;
+  }, [deviceTypesInfo, shape.typeCount, shape.totalMeters]);
+
+  // список счетчиков для текущего типа
+  const currentDeviceMeters = useMemo(
+    () =>
+      deviceType === "all"
+        ? []
+        : deviceTypesInfo.find((d) => d.deviceType === deviceType)?.meterIds ??
+          [],
+    [deviceTypesInfo, deviceType]
+  );
+
+  const { getLast, setLast } = useLastMeterByTypeStore();
+
+  // авто-инициализация: ровно один счётчик — выберем его (и отключим "Все")
+  useEffect(() => {
+    if (shape.isSingleMeter) {
+      if (deviceType !== shape.firstType) setDeviceType(shape.firstType);
+      if (activeSelectedMeterId !== shape.firstMeterId)
+        setActiveSelectedMeterId(shape.firstMeterId);
+      if (isSelectAll) setIsSelectAll(false);
+      if (shape.firstType && shape.firstMeterId)
+        setLast(shape.firstType, shape.firstMeterId);
+      return;
+    }
+
+    // один тип, много счётчиков — если тип не выбран и не "все", установим тип
+    if (shape.typeCount === 1 && !deviceType && !isSelectAll) {
+      setDeviceType(shape.firstType);
+      setIsSelectAll(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    shape.isSingleMeter,
+    shape.typeCount,
+    shape.firstType,
+    shape.firstMeterId,
+    deviceType,
+    activeSelectedMeterId,
+    isSelectAll,
+    setDeviceType,
+    setActiveSelectedMeterId,
+    setIsSelectAll,
+    setLast,
+  ]);
+
+  // идемпотентное восстановление выбранного счётчика при смене типа/списка
+  const reconciledKeyRef = useRef<string>("");
+  useEffect(() => {
+    if (!deviceType || deviceType === "all") {
+      reconciledKeyRef.current = "";
+      return;
+    }
+
+    const key = `${deviceType}:${currentDeviceMeters
+      .map((m) => m.meterId)
+      .join(",")}`;
+    if (reconciledKeyRef.current === key) return;
+
+    const hasCurrent =
+      !!activeSelectedMeterId &&
+      currentDeviceMeters.some((m) => m.meterId === activeSelectedMeterId);
+
+    if (hasCurrent) {
+      reconciledKeyRef.current = key;
+      return;
+    }
+
+    const last = getLast(deviceType);
+    let nextId = "";
+    if (last && currentDeviceMeters.some((m) => m.meterId === last)) {
+      nextId = last;
+    } else {
+      nextId = "";
+    }
+
+    if (nextId !== (activeSelectedMeterId ?? "")) {
+      setActiveSelectedMeterId(nextId);
+      if (nextId) setLast(deviceType, nextId);
+    }
+    reconciledKeyRef.current = key;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deviceType, currentDeviceMeters]);
+
+  // детали прибора (только когда не "все" и есть выбранный)
   const { data: detailMeterInfo } = useQuery({
-    queryKey: ["detail-meter-info", activeSelectedMeterId],
-    queryFn: () =>
-      getMeterInfo(
-        activeSelectedMeterId as string,
-        match(deviceType)
-          .with("network", () => "network")
-          .with("gprs", () => "gprsMeter")
-          .with("uspd", () => "uspdMeter")
-          .with("otan", () => "otan")
-          .with("dinrail", () => "dinrail")
-          .with("lorawan", () => "lorawan")
-          .with("bluetooth", () => "bluetooth")
-          .with("alpha-meter", () => "alpha-meter")
-          .with("dlms-otan", () => "dlms-otan")
-          .with("dlms-uspd", () => "dlms-uspd")
-          .otherwise(() => "network") as TElectricDeviceType
-      ),
-    enabled: !!deviceType && !isSelectAll,
+    queryKey: ["detail-meter-info", activeSelectedMeterId, deviceType],
+    queryFn: () => {
+      const key = DEVICE_TYPE_MAP[deviceType as string] ?? "network";
+      return getMeterInfo(activeSelectedMeterId as string, key);
+    },
+    enabled:
+      !!deviceType &&
+      deviceType !== "all" &&
+      !!activeSelectedMeterId &&
+      !isSelectAll,
   });
 
-  const {mutate: exportExcel, isPending: isExporting} = useMutation({
+  // экспорт
+  const { mutate: exportExcel, isPending: isExporting } = useMutation({
     mutationFn: getReadoutExcel,
     onSuccess: (file) => {
-      console.log("success", file);
       const blob = new Blob([file]);
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-
-      link.download = `Выгрузка отчета ${queryParams.dateFrom} - ${queryParams.dateTo}.xlsx`;
-
+      const df = queryParams.dateFrom?.slice(0, 10) ?? "";
+      const dt = queryParams.dateTo?.slice(0, 10) ?? "";
+      link.download = `Считывание_${String(meterType ?? "meter")}_${df}_${dt}.xlsx`;
       document.body.appendChild(link);
       link.click();
-
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      showSuccessNotification({
-        updateId: "export-excel",
-        notificationProps:{
-          title: "Экспорт в Excel",
-          message: "Пожалуйста, подождите...",
-        }
-      })
+      URL.revokeObjectURL(url);
     },
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "export-excel",
-        notificationProps:{
-          title: "Экспорт в Excel",
-          message: error.message ?? "Ошибка при экспорте в Excel",
-        }
-      })
-    }
-  })
+    onError: (error: any) => {
+      console.error("Export error:", error?.message ?? error);
+    },
+  });
 
   const handleExportExcel = () => {
+    const meterIds =
+      isSelectAll || deviceType === "all"
+        ? deviceTypesInfo.flatMap((d) => d.meterIds.map((m) => m.meterId))
+        : activeSelectedMeterId
+        ? [activeSelectedMeterId]
+        : [];
+    if (meterIds.length === 0) return;
 
-    showLoadingNotification({
-      notificationProps:{
-        id: "export-excel",
-        title: "Экспорт в Excel",
-        message: "Пожалуйста, подождите...",
-       
-      }
-    })
-
-    const meterIds = isSelectAll
-    ? deviceTypesInfo.flatMap(d => d.meterIds.map(m => m.meterId))
-    : [activeSelectedMeterId];
-
-    
     exportExcel({
-      meterType: meterType as string,
+      meterType: String(meterType ?? ""),
       dateFrom: queryParams.dateFrom ?? "",
       dateTo: queryParams.dateTo ?? "",
       timeType: period ?? "",
       token: queryParams.token ?? "",
-      meterIds: meterIds,
+      meterIds,
     });
-  }
+  };
 
   return (
     <Box>
@@ -204,110 +293,66 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
         pos="sticky"
         top={0}
         bg="#fff"
-        style={{ zIndex: 100, boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.05)" }}
+        style={{ zIndex: 100, boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}
       >
         <ReadoutFilterList />
       </Paper>
 
       <Paper p="sm" mb="md">
-        {/* <Group align="center" gap="xs" mb="md">
-          <Checkbox
-            checked={isSelectAll}
-            onChange={(event) => {
-              setIsSelectAll(event.currentTarget.checked);
-              setActiveSelectedMeterId(null);
-            }}
-            label="Считать показания со всех счетчиков (для выбранного типа прибора учета)"
-          />
-          <HintPopover
-            text="При выборе этой опции будут показаны показания со всех выбранных счетчиков и вы не можете управлять реле "
-            openPopover="hover"
-          />
-        </Group> */}
         <Grid>
-        <Grid.Col span="auto">
+          <Grid.Col span="auto">
             <Stack>
               <Select
-                value={deviceType}
+                value={deviceType || null}
                 onChange={(val) => {
-                  if (val === "all") {
+                  const next = val ?? "";
+                  if (next === "all") {
                     setIsSelectAll(true);
-                  } else {   
+                    setDeviceType("all");
+                    setActiveSelectedMeterId("");
+                  } else {
                     setIsSelectAll(false);
+                    setDeviceType(next);
+                    setActiveSelectedMeterId("");
                   }
-                  setDeviceType(val);
-                  setActiveSelectedMeterId(null);
                 }}
-                data={[
-                  // {
-                  //   value: "all",
-                  //   label: "Все типы приборов учета",
-                  // },
-                  ...deviceTypesInfo.map((deviceTypeInfo) => ({
-                    value: deviceTypeInfo.deviceType,
-                    label: deviceTypeInfo.deviceTypeName,
-                  })),
-                ]}
-                //disabled={isSelectAll}
+                data={deviceTypeOptions}
                 label="Тип прибора учета"
                 placeholder="Выберите тип прибора учета"
               />
             </Stack>
           </Grid.Col>
-          {/* <Grid.Col span="auto">
-            <Stack>
-              <Select
-                value={deviceType}
-                onChange={(val) => {
-                  setDeviceType(val);
-                  setActiveSelectedMeterId(null);
-                }}
-                data={deviceTypesInfo.map((deviceTypeInfo) => ({
-                  value: deviceTypeInfo.deviceType,
-                  label: deviceTypeInfo.deviceTypeName,
-                }))}
-                //disabled={isSelectAll}
-                label="Тип прибора учета"
-                placeholder="Выберите тип прибора учета"
-              />
-            </Stack>
-          </Grid.Col> */}
+
           <Grid.Col span="auto">
             <Stack>
               <MeterSelect
-                disabled={deviceType === "all"}
+                disabled={isSelectAll || deviceType === "all" || !deviceType}
                 defaultValue={
-                  deviceType === "all"
+                  isSelectAll || deviceType === "all"
                     ? ""
-                    : deviceTypesInfo
-                        .find(
-                          (deviceTypeInfo) =>
-                            deviceTypeInfo.deviceType === deviceType
-                        )
-                        ?.meterIds.find(
-                          (meter) => meter.meterId === activeSelectedMeterId
-                        )?.meterId ?? ""
+                    : currentDeviceMeters.find(
+                        (m) => m.meterId === activeSelectedMeterId
+                      )?.meterId ?? ""
                 }
-                meterIds={
-                  deviceTypesInfo.find(
-                    (deviceTypeInfo) => deviceTypeInfo.deviceType === deviceType
-                  )?.meterIds ?? []
-                }
+                meterIds={currentDeviceMeters}
+                onChange={(val) => {
+                  const v = val ?? "";
+                  setActiveSelectedMeterId(v);
+                  if (deviceType && deviceType !== "all" && v) {
+                    setLast(String(deviceType), v);
+                  }
+                }}
               />
             </Stack>
           </Grid.Col>
         </Grid>
 
-        {deviceType !== "all" && (
-          <Grid>
+        {!isSelectAll && deviceType && deviceType !== "all" && (
+          <Grid mt="sm">
             <Grid.Col span={6}>
               <Fieldset
                 h={"100%"}
-                legend={
-                  <Text fw={600} fz={13}>
-                    Прибор учета
-                  </Text>
-                }
+                legend={<Text fw={600} fz={13}>Прибор учета</Text>}
               >
                 <MeterAttachmentDrawer />
                 <EventDrawer deviceType={deviceType} />
@@ -316,55 +361,56 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                     <Text fz={13}>Название прибора учета:</Text>
                     <Text c="dimmed" fz={13}>
                       {
-                        deviceTypesInfo
-                          .find(
-                            (deviceTypeInfo) =>
-                              deviceTypeInfo.deviceType === deviceType
-                          )
-                          ?.meterIds.find(
-                            (meter) => meter.meterId === activeSelectedMeterId
-                          )?.title
+                        currentDeviceMeters.find(
+                          (m) => m.meterId === activeSelectedMeterId
+                        )?.title ?? "-"
                       }
                     </Text>
                   </Group>
-                  <RelaySwitch deviceType={deviceType} activeSelectedMeterId={activeSelectedMeterId}/>
+
+                  <RelaySwitch
+                    deviceType={deviceType}
+                    activeSelectedMeterId={activeSelectedMeterId}
+                  />
 
                   <Group justify="space-between">
                     <Text fz={13}>Тип прибора учета:</Text>
                     <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.type}
+                      {detailMeterInfo?.type ?? "-"}
                     </Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Дата поверки:</Text>
                     <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.checkTime &&
-                        formatDateWithTime(detailMeterInfo?.checkTime)}
+                      {detailMeterInfo?.checkTime
+                        ? formatDateWithTime(detailMeterInfo.checkTime)
+                        : "-"}
                     </Text>
                   </Group>
-
                   <Group justify="space-between">
                     <Text fz={13}>Начало эксплуатации:</Text>
                     <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.startTime &&
-                        formatDateWithTime(detailMeterInfo?.startTime)}
+                      {detailMeterInfo?.startTime
+                        ? formatDateWithTime(detailMeterInfo.startTime)
+                        : "-"}
                     </Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Автосчитывание:</Text>
                     <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.avtoCounter}
+                      {detailMeterInfo?.avtoCounter ?? "-"}
                     </Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Изготовитель:</Text>
                     <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.manufacturer}
+                      {detailMeterInfo?.manufacturer ?? "-"}
                     </Text>
                   </Group>
                 </Stack>
-                <Group wrap="nowrap" gap="xs">
-                <Button
+
+                <Group wrap="nowrap" gap="xs" mt="xs">
+                  <Button
                     variant="light"
                     color="green"
                     fullWidth
@@ -378,52 +424,39 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
                     color="blue"
                     fullWidth
                     onClick={open}
-                    leftSection={<IconDocument  />}
+                    leftSection={<IconDocument />}
                   >
                     Документы
                   </Button>
                 </Group>
               </Fieldset>
             </Grid.Col>
+
             <Grid.Col span={6}>
               <Fieldset
                 h={"100%"}
-                legend={
-                  <Text fw={600} fz={13}>
-                    Контрагент
-                  </Text>
-                }
+                legend={<Text fw={600} fz={13}>Контрагент</Text>}
               >
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Text fz={13}>Вид:</Text>
-                    <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.vid ?? "-"}
-                    </Text>
+                    <Text c="dimmed" fz={13}>{detailMeterInfo?.vid ?? "-"}</Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>ФИО:</Text>
-                    <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.fio ?? "-"}
-                    </Text>
+                    <Text c="dimmed" fz={13}>{detailMeterInfo?.fio ?? "-"}</Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Адрес:</Text>
-                    <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.address ?? "-"}
-                    </Text>
+                    <Text c="dimmed" fz={13}>{detailMeterInfo?.address ?? "-"}</Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Организация:</Text>
-                    <Text c="dimmed" fz={13}>
-                      -
-                    </Text>
+                    <Text c="dimmed" fz={13}>-</Text>
                   </Group>
                   <Group justify="space-between">
                     <Text fz={13}>Лицевой счет:</Text>
-                    <Text c="dimmed" fz={13}>
-                      {detailMeterInfo?.personalAccountNumber ?? "-"}
-                    </Text>
+                    <Text c="dimmed" fz={13}>{detailMeterInfo?.personalAccountNumber ?? "-"}</Text>
                   </Group>
                 </Stack>
               </Fieldset>
@@ -433,6 +466,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
       </Paper>
 
       <Chart readoutData={infiniteReadoutData as any} isLoading={isLoading} />
+
       <Paper p="sm">
         <ReadoutDetailTable
           fetchNextPage={fetchNextPage}
@@ -444,7 +478,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
           <Button
             variant="light"
             loading={isExporting}
-            disabled={isExporting || infiniteReadoutData?.length === 0}
+            disabled={isExporting || (infiniteReadoutData?.length ?? 0) === 0}
             color="blue"
             leftSection={<IconFileExcel />}
             onClick={handleExportExcel}

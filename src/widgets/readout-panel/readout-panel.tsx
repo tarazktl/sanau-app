@@ -1,15 +1,8 @@
 "use client";
 
+import { useCallback, useMemo, useTransition } from "react";
+import { Box, Button, Grid, Group, LoadingOverlay } from "@mantine/core";
 import { AdminLayoutHeaderPortal } from "@/entities/admin-layout";
-import {
-  getMeterIdsToken,
-  getReadoutIntegration,
-} from "@/entities/readout/api";
-import { paramSelectData } from "@/entities/readout/lib";
-import { periodSelectData } from "@/entities/readout/lib/period-select-options";
-import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
-import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
-import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
 import {
   HeaderTitle,
   ICON_SIZE,
@@ -17,52 +10,132 @@ import {
   showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
+  TReactFC,
   TMeterType,
-  TReactFC
 } from "@/shared";
-import { Box, Button, Grid, Group, LoadingOverlay } from "@mantine/core";
-import {
-  IconArrowMoveRightFilled,
-  IconSettingsAutomation
-} from "@tabler/icons-react";
+import { IconArrowMoveRightFilled, IconSettingsAutomation } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useQueryState } from "nuqs";
+import { useRouter } from "next/navigation";
+import { ReadoutLeftSection } from "@/features/readout/readout-left-section/readout-left-section.ui";
+import { ReadoutRightSection } from "@/features/readout/readout-right-section/readout-right-section";
+import { getMeterIdsToken, getReadoutIntegration } from "@/entities/readout/api";
+import { useReadoutQuery } from "@/features/readout/hooks/useReadoutQuery";
+import { useSelectedMetersStore } from "@/features/readout/readout-detail/lib/selected-meters-store";
 
 export const ReadoutPanel: TReactFC = () => {
-  const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
-  );
+  // 1) Единый источник query-значений + дефолты
+  const { values } = useReadoutQuery({
+    period: "DAILY",
+    param: "ALL",
+    // dateFrom/dateTo дефолтятся внутри хука (см. реализацию из прошлой ветки),
+    // если хочешь — передай здесь ISO-строки "месяц назад" и "сейчас".
+  });
 
-  const {
-    setSelectedMeters,
-    setSelectedMeterIds,
-    selectedStructures,
-    selectedMeterIds,
-  } = useSelectedMetersStore((state) => state);
+  // 2) Выбранные ID из стора (селекторы + shallow, чтобы не ререндерить лишний раз)
+  const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
 
-  const params = useSearchParams();
+  const hasSelection = selectedMeterIds.length > 0;
+  const firstSelectedId = selectedMeterIds[0];
+
   const { push } = useRouter();
+  const [isNavigating, startTransition] = useTransition();
 
-  const { meterType } = useParams();
-  const meterStatus = params.get("meterStatus") || "ALL";
-  const selectedMeterIdFromStructure = params.get("selectedStructure");
+  const clampDatesForPeriod = (
+    period: string,
+    fromISO: string,
+    toISO: string
+  ) => {
+    if (period === "HOURLY") {
+      return { dateFrom: fromISO, dateTo: toISO };
+    }
+    const from = new Date(fromISO);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(toISO);
+    to.setHours(23, 59, 59, 999);
+    return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
+  };
 
-  const [dateFrom] = useQueryState("dateFrom", {
-    defaultValue: previousMonthDate.toISOString(),
-  });
-  const [dateTo] = useQueryState("dateTo", {
-    defaultValue: new Date().toISOString(),
-  });
-  const [param] = useQueryState("param", {
-    defaultValue: paramSelectData[meterType as TMeterType][0].value,
-  });
-  const [period] = useQueryState("period", {
-    defaultValue: periodSelectData[meterType as TMeterType][0].value,
-  });
+  // ReadoutPanel.tsx — добавь над компонентом или в utils
+const isValidIso = (v?: string | null) =>
+  !!v && !Number.isNaN(new Date(v).getTime());
 
-  const { mutateAsync, isPending, isError, isSuccess } = useMutation({
+const monthAgo = (base = new Date()) => {
+  const d = new Date(base);
+  d.setMonth(d.getMonth() - 1);
+  return d;
+};
+
+const toIsoStartOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x.toISOString();
+};
+const toIsoEndOfDay = (d: Date) => {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x.toISOString();
+};
+
+const normalizeRange = (period: string, rawFrom?: string | null, rawTo?: string | null) => {
+  // дефолты
+  const defTo = new Date();
+  const defFrom = monthAgo(defTo);
+
+  // берём валидные ISO или дефолты
+  const baseFrom = isValidIso(rawFrom) ? new Date(rawFrom as string) : defFrom;
+  const baseTo   = isValidIso(rawTo)   ? new Date(rawTo as string)   : defTo;
+
+  // порядок (на всякий случай)
+  const from = baseFrom.getTime() <= baseTo.getTime() ? baseFrom : baseTo;
+  const to   = baseFrom.getTime() <= baseTo.getTime() ? baseTo   : baseFrom;
+
+  // для не-часовых — схлопываем до границ суток
+  if (period === "HOURLY") {
+    return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
+  }
+  return { dateFrom: toIsoStartOfDay(from), dateTo: toIsoEndOfDay(to) };
+};
+
+
+  // Утилита сборки URL (мемоизирована)
+  const buildDetailUrl = useCallback(
+    (patch: Record<string, string>) => {
+      const { dateFrom, dateTo } = normalizeRange(values.period, values.dateFrom, values.dateTo);
+  
+      const base = {
+        selectedStructure: values.selectedStructure ?? "",
+        meterStatus: values.meterStatus,
+        period: values.period,
+        param: values.param,
+        dateFrom,          // 👈 всегда валидные ISO
+        dateTo,            // 👈 всегда валидные ISO
+        page: "0",
+        ...patch,
+      };
+  
+      const sp = new URLSearchParams();
+      Object.entries(base).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+      });
+      return `/readout/${values.meterType}/detail?${sp.toString()}`;
+    },
+    [
+      values.selectedStructure,
+      values.meterStatus,
+      values.period,
+      values.param,
+      values.dateFrom,
+      values.dateTo,
+      values.meterType,
+    ]
+  );
+  
+
+  // 3) Мутация: Считать показания
+  const {
+    mutateAsync: readoutMutateAsync,
+    isPending: isReadoutPending,
+  } = useMutation({
     mutationKey: ["readout-integration"],
     mutationFn: getReadoutIntegration,
     onSuccess: ({ token }) => {
@@ -73,24 +146,29 @@ export const ReadoutPanel: TReactFC = () => {
           message: "Показания успешно считаны",
         },
       });
-      push(
-        `/readout/${meterType}/detail?token=${token}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-          selectedMeterIds[0]
-        }`
-      );
+
+      const url = buildDetailUrl({
+        token,
+        isSelectAll: "true",
+        ...(hasSelection ? { activeSelectedMeterId: firstSelectedId } : {}),
+      });
+    
+      startTransition(() => push(url));
     },
-    onError: (error) => {
+    onError: (error: any) => {
       showErrorNotification({
         updateId: "readout-integration",
         notificationProps: {
           title: "Ошибка считывания показаний",
-          message: error.message ?? "Не удалось считать показания",
+          message: error?.message ?? "Не удалось считать показания",
         },
       });
     },
   });
 
-  const handleReadoutIntegration = async () => {
+  const handleReadoutIntegration = useCallback(async () => {
+    const { dateFrom, dateTo } = normalizeRange(values.period, values.dateFrom, values.dateTo);
+
     showLoadingNotification({
       notificationProps: {
         id: "readout-integration",
@@ -99,54 +177,57 @@ export const ReadoutPanel: TReactFC = () => {
       },
     });
 
-    {
-      /* TODO: Переделать на более универсальный вариант */
-      /* TODO: meterType надо переделывать */
-    }
-
-    await mutateAsync({
-      dateFrom: dateFrom as string,
-      dateTo: dateTo as string,
-      timeType: period,
+    await readoutMutateAsync({
+      dateFrom,
+      dateTo,
+      timeType: values.period,
       meterIds: selectedMeterIds,
-      meterType: meterType as TMeterType,
-      parameterValue: param ?? "ALL",
+      meterType: values.meterType as TMeterType,
+      parameterValue: values.param ?? "ALL",
     });
-  };
+  }, [
+    readoutMutateAsync,
+    selectedMeterIds,
+    values.dateFrom,
+    values.dateTo,
+    values.period,
+    values.meterType,
+    values.param,
+  ]);
 
+  // 4) Мутация: Получить токен по списку ID
   const {
     mutate: getMeterIdsTokenMutate,
-    isPending: isGetMeterIdsTokenPending,
+    isPending: isGetTokenPending,
   } = useMutation({
     mutationKey: ["get-meter-ids-token"],
     mutationFn: getMeterIdsToken,
     onSuccess: ({ token }) => {
       showSuccessNotification({
         updateId: "get-meter-ids-token",
-        notificationProps: {
-          title: "Считывание показаний",
-        },
+        notificationProps: { title: "Считывание показаний" },
       });
 
-      const isSelectMoreThanOneMeter = selectedMeterIds.length > 0;
+      const url = buildDetailUrl({
+        token,
+        isSelectAll: "true",
+        ...(hasSelection ? { activeSelectedMeterId: firstSelectedId } : {}),
+      });
 
-      push(
-        `/readout/${meterType}/detail?token=${token}&activeSelectedMeterId=${isSelectMoreThanOneMeter ? selectedMeterIds[0] : ''}&selectedStructure=${selectedMeterIdFromStructure}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&isSelectAll=true`
-      );
+      startTransition(() => push(url));
     },
-    onError: (error) => {
+    onError: (error: any) => {
       showErrorNotification({
         updateId: "get-meter-ids-token",
         notificationProps: {
           title: "Ошибка считывания показаний",
-          message: error.message,
+          message: error?.message ?? "Не удалось получить токен",
         },
       });
     },
   });
 
-
-  const handleGetMeterIdsToken = async () => {
+  const handleGetMeterIdsToken = useCallback(async () => {
     showLoadingNotification({
       notificationProps: {
         id: "get-meter-ids-token",
@@ -154,15 +235,24 @@ export const ReadoutPanel: TReactFC = () => {
         message: "Пожалуйста, подождите...",
       },
     });
-    await getMeterIdsTokenMutate({
-      meterIds: selectedMeterIds,
-    });
-  };
+
+    getMeterIdsTokenMutate({ meterIds: selectedMeterIds });
+  }, [getMeterIdsTokenMutate, selectedMeterIds]);
+
+  // 5) Кнопочные стейты (мемо)
+  const disableShow = useMemo(
+    () => !hasSelection || isGetTokenPending,
+    [hasSelection, isGetTokenPending]
+  );
+  const disableRead = useMemo(
+    () => !hasSelection || isReadoutPending,
+    [hasSelection, isReadoutPending]
+  );
 
   return (
     <Box pos="relative">
       <LoadingOverlay
-        visible={isPending}
+        visible={isReadoutPending || isNavigating}
         zIndex={10}
         overlayProps={{ radius: "sm", blur: 2 }}
       />
@@ -172,20 +262,14 @@ export const ReadoutPanel: TReactFC = () => {
           <HeaderTitle title="Считывание показаний" />
           <Group>
             <Button
-              disabled={
-                !selectedMeterIds ||
-                isGetMeterIdsTokenPending ||
-                selectedMeterIds.length === 0
-              }
+              disabled={disableShow}
               leftSection={<IconArrowMoveRightFilled size={ICON_SIZE} />}
               onClick={handleGetMeterIdsToken}
             >
               Показать
             </Button>
             <Button
-              disabled={
-                !selectedMeterIds || isPending || selectedMeterIds.length === 0
-              }
+              disabled={disableRead}
               leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
               onClick={handleReadoutIntegration}
             >
@@ -194,7 +278,9 @@ export const ReadoutPanel: TReactFC = () => {
           </Group>
         </Group>
       </AdminLayoutHeaderPortal>
+
       <MeterTypeTabs path="readout" />
+
       <Grid columns={13}>
         <Grid.Col span={4}>
           <ReadoutLeftSection />

@@ -1,22 +1,15 @@
 "use client";
 
 import { TMeterStatus } from "@/entities/meter-structure/types/structureType";
-import {
-  getAllReadoutMeterIds,
-  getReadoutMeters,
-} from "@/entities/readout/api";
+import { getAllReadoutMeterIds, getReadoutMeters } from "@/entities/readout/api";
 import { IReadoutMeter, SearchField } from "@/entities/readout/types";
 import { MeterDetailDrawer } from "@/entities/readout/ui/meter-detail-drawer";
-import {
-  PAGE_SIZE,
-  StyledDataTable,
-  TReactFC
-} from "@/shared";
+import { PAGE_SIZE, StyledDataTable, TReactFC } from "@/shared";
 import { IconColumnRemove, IconColumns3 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useContextMenu } from "mantine-contextmenu";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSelectedMetersStore } from "../../readout-detail/lib/selected-meters-store";
 import { useColumns } from "../lib/use-columns.ui";
 
@@ -26,30 +19,19 @@ export const ReadoutMeterTable: TReactFC = () => {
   const params = useSearchParams();
   const { meterType } = useParams();
   const key = `dynamic-${meterType}-columns`;
-  const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
-  );
-
-  const { setSelectedMeters, setSelectedMeterIds, selectedStructures } =
-    useSelectedMetersStore((state) => state);
 
   const selectedMeterIdFromStructure = params.get("selectedStructure");
-  const meterStatus = params.get("meterStatus") || "ALL";
+  const meterStatus = (params.get("meterStatus") || "ALL") as TMeterStatus;
 
   const searchText = params.get("searchText") || "";
-  const searchField = params.get("searchField") || "serialNumber";
-  const pageFromQuery = params.get("page") || 1;
+  const searchField = (params.get("searchField") || "serialNumber") as SearchField;
+  const pageFromQuery = Number(params.get("page") || 1);
 
   const { columns, resetColumnsOrder, resetColumnsToggle } = useColumns(key);
 
-  const [allRecordsSelected, setAllRecordsSelected] = useState(false);
+  const [page, setPage] = useState(pageFromQuery);
 
-  const [unselectedRecords, setUnselectedRecords] = useState<IReadoutMeter[]>(
-    []
-  );
-  const [page, setPage] = useState(pageFromQuery ? Number(pageFromQuery) : 1);
-
+  // ---- ЗАПРОСЫ ----
   const { data, isLoading } = useQuery({
     queryKey: [
       "readout-meters",
@@ -59,69 +41,100 @@ export const ReadoutMeterTable: TReactFC = () => {
       getReadoutMeters({
         meterId: selectedMeterIdFromStructure || "",
         searchText,
-        searchField: searchField as SearchField,
-        meterStatus: meterStatus as TMeterStatus,
+        searchField,
+        meterStatus,
         page,
       }),
   });
 
-  const { data: allMeterIds } = useQuery({
+  const { data: allMeterIds = [] } = useQuery({
     queryKey: ["all-meter-ids", selectedMeterIdFromStructure, meterStatus],
     queryFn: () =>
       getAllReadoutMeterIds({
         meterId: selectedMeterIdFromStructure || "",
-        status: meterStatus as TMeterStatus,
+        status: meterStatus,
       }),
   });
 
+  // ---- STORE: только IDs ----
+  // const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
+  // const { replace, selectMany, remove, clear } = useSelectedMetersStore((s) => ({
+  //   replace: s.replace,
+  //   selectMany: s.selectMany,
+  //   remove: s.remove,
+  //   clear: s.clear,
+  // }));
+  const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
+  const replace     = useSelectedMetersStore((s) => s.replace);
+  const selectMany  = useSelectedMetersStore((s) => s.selectMany);
+  const remove      = useSelectedMetersStore((s) => s.remove);
+  const clear       = useSelectedMetersStore((s) => s.clear);
+
+  // ---- ВЫЧИСЛЕНИЯ ДЛЯ UI ----
+  const selectedSet = useMemo(() => new Set(selectedMeterIds), [selectedMeterIds]);
+  const pageRecords: IReadoutMeter[] = data?.data || [];
+
+  // какие записи текущей страницы отмечены
+  const selectedRecordsOnPage = useMemo(
+    () => pageRecords.filter((r) => selectedSet.has(r.id)),
+    [pageRecords, selectedSet]
+  );
+
+  // “выбраны все” (глобально)
+  const isAllSelected = allMeterIds.length > 0 && selectedMeterIds.length === allMeterIds.length;
+
+  // indeterminate, если есть выбор, но не все
+  const isIndeterminate =
+    selectedMeterIds.length > 0 && selectedMeterIds.length < allMeterIds.length;
+
+  // для подписи чекбокса: сколько не выбрано
+  const unselectedCount = Math.max(allMeterIds.length - selectedMeterIds.length, 0);
+
+  // ---- ОБРАБОТЧИКИ ВЫБОРА ----
+
+  // смена выделения на текущей странице (DataTable отдаёт массив объектов)
   const handleSelectedRecordsChange = (newSelectedRecords: IReadoutMeter[]) => {
-    setSelectedMeters(newSelectedRecords);
-    setSelectedMeterIds(newSelectedRecords.map((record) => record.id));
+    // просто заменяем выбор на сумму всех выбранных ID на странице
+    const pageSelectedIds = newSelectedRecords.map((r) => r.id);
+    // оставим выбор с других страниц нетронутым:
+    // 1) удалим из текущего selected все id, которые были на этой странице
+    const rest = selectedMeterIds.filter((id) => !pageRecords.some((r) => r.id === id));
+    // 2) прибавим актуальный выбор со страницы
+    replace([...rest, ...pageSelectedIds]);
   };
 
+  // чекбокс “выбрать все”
   const handleAllRecordsSelectionCheckboxChange = () => {
-    if (allRecordsSelected) {
-      setAllRecordsSelected(false);
-      setSelectedMeters([]);
-      setSelectedMeterIds([]);
+    if (isAllSelected) {
+      clear();
     } else {
-      setAllRecordsSelected(true);
-      setSelectedMeters(data?.data || []);
-      setSelectedMeterIds(allMeterIds || []);
+      // выбираем сразу все id из API
+      replace(allMeterIds);
     }
   };
 
+  // если мы на “выбраны все”, а allMeterIds обновились — синхронизируем
   useEffect(() => {
-    if (allRecordsSelected) {
-      setSelectedMeters(data?.data || []);
-      setSelectedMeterIds(allMeterIds || []);
-    } else {
-      setSelectedMeters([]);
-      setSelectedMeterIds([]);
+    if (isAllSelected && allMeterIds.length && selectedMeterIds.length !== allMeterIds.length) {
+      replace(allMeterIds);
     }
-  }, [data?.data, allRecordsSelected, allMeterIds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allMeterIds]);
 
+  // ---- ДЕТАЛИ ----
   const [openedMeterDetailDrawer, setOpenedMeterDetailDrawer] = useState(false);
-
   const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
 
-  const openMeterDetailDrawer = () => {
-    setOpenedMeterDetailDrawer(true);
-  };
-
-  const closeMeterDetailDrawer = () => {
-    setOpenedMeterDetailDrawer(false);
-  };
+  const openMeterDetailDrawer = () => setOpenedMeterDetailDrawer(true);
+  const closeMeterDetailDrawer = () => setOpenedMeterDetailDrawer(false);
 
   return (
     <>
       <StyledDataTable
         columns={columns}
-        records={data?.data || []}
+        records={pageRecords}
         borderRadius="xs"
-        style={{
-          height: "calc(100vh - 290px)",
-        }}
+        style={{ height: "calc(100vh - 290px)" }}
         totalRecords={data?.elementsSize || 0}
         withBorder
         page={page}
@@ -129,31 +142,23 @@ export const ReadoutMeterTable: TReactFC = () => {
         onPageChange={(p) => setPage(p)}
         recordsPerPage={PAGE_SIZE}
         paginationText={() =>
-          `Всего: ${data?.elementsSize} - Выбрано: ${selectedStructures?.length}`
+          `Всего: ${data?.elementsSize ?? 0} — Выбрано: ${selectedMeterIds.length}`
         }
         fetching={isLoading}
         highlightOnHover
         storeColumnsKey={key}
-        selectedRecords={selectedStructures}
+        // теперь контролируем выбранные записи по объектам ТЕКУЩЕЙ СТРАНИЦЫ
+        selectedRecords={selectedRecordsOnPage}
         onSelectedRecordsChange={handleSelectedRecordsChange}
         allRecordsSelectionCheckboxProps={{
-          indeterminate: allRecordsSelected && !!unselectedRecords.length,
-          checked: allRecordsSelected,
+          indeterminate: isIndeterminate,
+          checked: isAllSelected,
           onChange: handleAllRecordsSelectionCheckboxChange,
-          title: allRecordsSelected
-            ? `Снять выделение (${unselectedRecords.length})`
-            : `Выбрать все (${unselectedRecords.length})`,
+          title: isAllSelected
+            ? `Снять выделение (${unselectedCount})`
+            : `Выбрать все (${unselectedCount})`,
         }}
         onRowClick={({ record }) => {
-          // if (querySelectedRecords.length === 0) {
-          //   setQuerySelectedRecords(record.id);
-          // }
-          // const querySelectedRecordsIds = querySelectedRecords.split(",");
-          // push(
-          //   `/readout/${meterType}/detail?selectedStructure=${selectedMeterId}&meterStatus=${meterStatus}&period=${period}&param=${param}&dateFrom=${dateFrom}&dateTo=${dateTo}&page=${0}&activeSelectedMeterId=${
-          //     querySelectedRecordsIds[0]
-          //   }&selectedStructures=${querySelectedRecordsIds}`
-          // );
           setSelectedMeterId(record.id);
           openMeterDetailDrawer();
         }}
@@ -170,9 +175,7 @@ export const ReadoutMeterTable: TReactFC = () => {
               onClick: resetColumnsToggle,
             },
             {
-              style: {
-                padding: "8px 12px",
-              },
+              style: { padding: "8px 12px" },
               key: "reset-columns-order",
               title: "Сбросить порядок колонок",
               icon: <IconColumns3 size={16} />,
@@ -181,6 +184,7 @@ export const ReadoutMeterTable: TReactFC = () => {
           ])(event)
         }
       />
+
       <MeterDetailDrawer
         key={selectedMeterId}
         meterId={selectedMeterId || ""}

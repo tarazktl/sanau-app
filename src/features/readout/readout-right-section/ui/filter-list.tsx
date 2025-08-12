@@ -1,43 +1,36 @@
-import {
-  electricParamOptions,
-  paramSelectData,
-  warmParamOptions,
-  waterParamOptions,
-} from "@/entities/readout/lib";
-import {
-  monitoringOptions,
-  periodSelectData,
-} from "@/entities/readout/lib/period-select-options";
-import {
-  OptionParamType,
-  WarmParamType,
-  ElectricParamType,
-  WaterParamType,
-  DatePeriodType,
-  SelectOption,
-} from "@/entities/readout/types";
-import { DateFilter, SelectFilter } from "@/entities/readout/ui";
-import { TMeterType, TReactFC, useQueryParam } from "@/shared";
+"use client";
+
+import { useMemo } from "react";
 import { Grid } from "@mantine/core";
-import { useParams, usePathname, useSearchParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import { DateFilter } from "@/entities/readout/ui/date-filter.ui";
+import { SelectFilter } from "@/entities/readout/ui/select-filter.ui";
+import { paramSelectData } from "@/entities/readout/lib";
+import { monitoringOptions, periodSelectData } from "@/entities/readout/lib/period-select-options";
+import { TMeterType, TReactFC } from "@/shared";
+
+const now = () => new Date();
+const monthAgo = (base = new Date()) => {
+  const d = new Date(base);
+  d.setMonth(d.getMonth() - 1);
+  return d;
+};
 
 export const ReadoutFilterList: TReactFC = () => {
   const { meterType } = useParams();
-  const currentDate = new Date();
-  const previousMonthDate = new Date(
-    currentDate.setMonth(currentDate.getMonth() - 1)
+  const isMonitoring = usePathname().includes("monitoring");
+
+  const defaultFromISO = useMemo(() => monthAgo().toISOString(), []);
+  const defaultToISO = useMemo(() => now().toISOString(), []);
+
+  const periodOptions = useMemo(
+    () => (isMonitoring ? monitoringOptions : periodSelectData[meterType as TMeterType]),
+    [isMonitoring, meterType]
   );
-
-  const pathName = usePathname();
-
-  const dateFrom = useQueryParam("dateFrom");
-
-  const disabledDates = {
-    to: new Date(),
-    from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
-  };
-
-  const isMonitoring = pathName.includes("monitoring");
+  const paramOptions = useMemo(
+    () => paramSelectData[meterType as TMeterType],
+    [meterType]
+  );
 
   return (
     <Grid>
@@ -45,41 +38,37 @@ export const ReadoutFilterList: TReactFC = () => {
         <SelectFilter
           label="Группировать"
           queryKey="period"
-          selectData={
-            isMonitoring
-              ? (monitoringOptions as any)
-              : periodSelectData[meterType as TMeterType]
-          }
-          defaultValue={periodSelectData[meterType as TMeterType][0].value}
+          selectData={periodOptions as any}
+          defaultValue={periodOptions[0].value}
         />
       </Grid.Col>
+
       {!isMonitoring && (
         <Grid.Col span={3}>
           <SelectFilter
             label="Параметры"
             queryKey="param"
-            selectData={paramSelectData[meterType as TMeterType]}
-            defaultValue={paramSelectData[meterType as TMeterType][0].value}
+            selectData={paramOptions}
+            defaultValue={paramOptions[0].value}
           />
         </Grid.Col>
       )}
 
       <Grid.Col span={3}>
         <DateFilter
-          defaultValue={previousMonthDate.toISOString()}
-          queryKey="dateFrom"
           label="Дата от"
-          minDate={disabledDates.from}
-          maxDate={disabledDates.to}
+          queryKey="dateFrom"
+          defaultValue={defaultFromISO}
+          maxDate={now()} // не в будущее
         />
       </Grid.Col>
+
       <Grid.Col span={3}>
         <DateFilter
-          defaultValue={new Date().toISOString()}
-          queryKey="dateTo"
           label="Дата до"
-          maxDate={disabledDates.to}
-          minDate={dateFrom ? new Date(dateFrom) : disabledDates.from}
+          queryKey="dateTo"
+          defaultValue={defaultToISO}
+          maxDate={now()}
         />
       </Grid.Col>
     </Grid>
