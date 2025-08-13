@@ -16,10 +16,11 @@ export const ChatBotPanel: TReactFC = () => {
         width="100%"
         height={"100%"}
         style={{
-          minHeight: "calc(100vh - 50px)",
+          minHeight: "calc(100vh - 100px)",
           border: "none",
           width: "100%",
           background: "transparent",
+          borderRadius: "10px",
         }}
       ></iframe>
     </>

@@ -192,8 +192,8 @@ const parsedDateTo = dateTo ? new Date(dateTo) : undefined;
             defaultValue={dateFrom ?? dateFromDefault.toISOString()}
             queryKey={REPORT_DATE_FROM}
             label="Дата от"
-            minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
-            maxDate={parsedDateTo}
+            //minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
+            //maxDate={parsedDateTo}
           />
         </Grid.Col>
         <Grid.Col span="content">
@@ -201,8 +201,8 @@ const parsedDateTo = dateTo ? new Date(dateTo) : undefined;
             defaultValue={dateTo ?? dateToDefault.toISOString()}
             queryKey={REPORT_DATE_TO}
             label="Дата до"
-            minDate={parsedDateFrom}
-            maxDate={parsedDateFrom ? new Date(new Date(parsedDateFrom).setMonth(parsedDateFrom.getMonth() + 1)) : undefined}
+            //minDate={parsedDateFrom}
+            //maxDate={parsedDateFrom ? new Date(new Date(parsedDateFrom).setMonth(parsedDateFrom.getMonth() + 1)) : undefined}
           />
         </Grid.Col>
         <Grid.Col span="content">
