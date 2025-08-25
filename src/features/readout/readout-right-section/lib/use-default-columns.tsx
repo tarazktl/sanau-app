@@ -171,20 +171,20 @@ export const useDefaultColumns = () => {
         draggable: true,
         toggleable: true,
       },
-      {
+      ...(meterType === 'electric' ? [{
         accessor: "relayStatus",
         title: "Состояние реле",
         draggable: true,
         toggleable: true,
         width: 150,
-        render: ({ relay }) => (
+        render: ({ relay }: { relay: boolean | null }) => (
           <CustomBadge
-            label={relay ? "Включено" : "Отключено"}
-            color={relay ? "#CCF4B8" : "#FFE8E4"}
-            boxColor={relay ? "#58A337" : "#FF4243"}
+            label={relay === null ? "Неизвестно" : relay === true ? "Включено" : "Отключено"}
+            color={relay === null ? "#f4f4f4" : relay === true ? "#CCF4B8" : "#FFE8E4"}
+            boxColor={relay === null ? "#b8b8b8" : relay === true ? "#58A337" : "#FF4243"}
           />
         ),
-      },
+      }] : []),
       ...baseColumns,
     ];
   }, [baseColumns, hasSelection, isGetTokenPending, handleOpenOne]);
