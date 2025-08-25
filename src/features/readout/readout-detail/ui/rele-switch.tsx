@@ -86,6 +86,8 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({ deviceType, activeSele
 
   if (!showRelaySwitch) return <></>;
 
+  if (data?.relay === null) return <></>;
+
   return (
     <Group justify="space-between">
       <Text fz={13}>Состояние реле:</Text>
