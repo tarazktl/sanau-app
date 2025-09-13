@@ -1,68 +1,115 @@
-"use client";
+'use client';
 
-import { getServiceStatus } from "@/entities/service/api/service-api";
-import { TReactFC } from "@/shared";
-import { Loader, Tabs, Text } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
-import {
-  useParams,
-  useRouter
-} from "next/navigation";
-import { match } from "ts-pattern";
-import { meterTypeTabOptions } from "./lib/meter-type-tab-options";
+import { Carousel } from '@mantine/carousel';
+import { Group, Loader, Tabs, Text, ThemeIcon } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { useQuery } from '@tanstack/react-query';
+import { match } from 'ts-pattern';
+
+import { useParams, useRouter } from 'next/navigation';
+
+import { getServiceStatus } from '@/entities/service/api/service-api';
+
+import { TReactFC } from '@/shared';
+
+import { meterTypeTabOptions } from './lib/meter-type-tab-options';
 
 interface MeterTypeTabsProps {
-  path: string;
+	path: string;
 }
 
 export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({ path }) => {
-  const router = useRouter();
-  const { meterType } = useParams();
+	const router = useRouter();
+	const { meterType } = useParams();
 
-  const { data: serviceData, isLoading } = useQuery({
-    queryKey: ["service-status"],
-    queryFn: getServiceStatus,
-  });
+	const { data: serviceData, isLoading } = useQuery({
+		queryKey: ['service-status'],
+		queryFn: getServiceStatus,
+	});
 
-  const viewedTabs = serviceData?.filter((item) => item.active === true);
+	const viewedTabs = serviceData?.filter((item) => item.active === true);
 
-  const setQueryParamValue = (meterType: string) => {
-    router.push(`/${path}/${meterType}`);
-    //deleteQueryParam(["page", "searchText", "searchField", "selectedStructure"]);
-  };
+	const setQueryParamValue = (meterType: string) => {
+		router.push(`/${path}/${meterType}`);
+		//deleteQueryParam(["page", "searchText", "searchField", "selectedStructure"]);
+	};
 
-  return (
-    <Tabs
-      mb="md"
-      value={meterType as string}
-      onChange={(meterType) => meterType && setQueryParamValue(meterType)}
-    >
-      {match(isLoading)
-        .with(true, () => (
-          <Tabs.Tab
-            leftSection={<Loader size="xs" />}
-            disabled
-            value={"loading"}
-          >
-            <Text size="smx">Загрузка статусов услуг</Text>
-          </Tabs.Tab>
-        ))
-        .otherwise(() => (
-          <Tabs.List>
-            {viewedTabs?.map((item) => {
-              if (item.type === "mobile") {
-                return null;
-              }
+	const isMobile = useMediaQuery('(max-width: 48em)');
 
-              const { icon, label } = meterTypeTabOptions[item.type];
-              return (
-                <Tabs.Tab leftSection={icon} key={item.id} value={item.type}>
-                  <Text size="smx">{label}</Text>
-                </Tabs.Tab>
-              );
-            })}
-          </Tabs.List>
-        ))}
-    </Tabs>
-  );
+	if (isMobile) {
+		return (
+			<Carousel
+				mb="md"
+				withIndicators={false}
+				withControls={false}
+				height={'auto'}
+				slideSize="70%"
+				slideGap="md"
+				emblaOptions={{ loop: false, align: 'start', slidesToScroll: 1 }}
+			>
+				{viewedTabs?.map((item) => {
+					if (item.type === 'mobile') {
+						return null;
+					}
+					const { icon, label } = meterTypeTabOptions[item.type];
+					return (
+						<Carousel.Slide
+							key={item.id}
+							onClick={() => setQueryParamValue(item.type)}
+						>
+							<Group
+								style={{
+									borderRadius: 'var(--mantine-radius-xs)',
+								}}
+								p="xs"
+								bg={meterType === item.type ? 'blue.0' : 'gray.0'}
+								gap="xs"
+								wrap="nowrap"
+								align="center"
+							>
+								<Text size="md" fw={600}>
+									{label}
+								</Text>
+							</Group>
+						</Carousel.Slide>
+					);
+				})}
+			</Carousel>
+		);
+	}
+
+	return (
+		<Tabs
+			mb="md"
+			value={meterType as string}
+			onChange={(meterType) => meterType && setQueryParamValue(meterType)}
+		>
+			{match(isLoading)
+				.with(true, () => (
+					<Tabs.Tab
+						leftSection={<Loader size="xs" />}
+						disabled
+						value={'loading'}
+					>
+						<Text size="smx">Загрузка статусов услуг</Text>
+					</Tabs.Tab>
+				))
+				.otherwise(() => (
+					<Tabs.List>
+						{viewedTabs?.map((item) => {
+							if (item.type === 'mobile') {
+								return null;
+							}
+
+							const { icon, label } = meterTypeTabOptions[item.type];
+							return (
+								<Tabs.Tab leftSection={icon} key={item.id} value={item.type}>
+									<Text size="smx">{label}</Text>
+								</Tabs.Tab>
+							);
+						})}
+					</Tabs.List>
+				))}
+		</Tabs>
+	);
 };

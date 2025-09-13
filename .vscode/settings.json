@@ -1,3 +1,21 @@
 {
-  "exportall.config.folderListener": ["/src/shared/constants"]
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+    "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[javascriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+
+    // просим расширение брать локальный prettier из node_modules,
+    // чтобы оно смогло подхватить плагин сортировки импортов
+    "prettier.prettierPath": "node_modules/prettier",
+
+    // опционально: не даём VS Code сам сортировать импорты (конфликтует с плагином)
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "never"
+    },
+
+    // если хочется, чтобы Prettier запускался только при наличии конфига:
+    "prettier.requireConfig": true
 }

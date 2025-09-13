@@ -1,37 +1,58 @@
 .textInput {
-    border: none;
-    height: 70px;
-    font-size: 20px;
-    border-radius: 20px;
-    padding-left: 110px;
+	border: none;
+	height: 70px;
+	font-size: 20px;
+	border-radius: 20px;
+	padding-left: 110px;
 }
 
 .textInputInner {
-    padding-left: 110px;
+	padding-left: 110px;
 }
 
-.textInputSection[data-position="left"] {
-    position: absolute;
-    left: 40px;
+.textInputSection[data-position='left'] {
+	position: absolute;
+	left: 40px;
 }
 
-.textInputSection[data-position="right"] {
-    position: absolute;
-    right: 20px;
+.textInputSection[data-position='right'] {
+	position: absolute;
+	right: 20px;
 }
 
 .textInput:focus {
-    border: none;
+	border: none;
 }
 
 .button {
-    height: 70px;
-    font-size: 20px;
-    border-radius: 20px;
-    background-color: var(--mantine-color-pastelBlack-7);
-    color: white;
+	height: 70px;
+	font-size: 20px;
+	border-radius: 20px;
+	background-color: var(--mantine-color-pastelBlack-7);
+	color: white;
 }
 
 .button:hover {
-    background-color: var(--mantine-color-pastelBlack-8);
+	background-color: var(--mantine-color-pastelBlack-8);
+}
+
+@media screen and (max-width: 48em) {
+	.textInput {
+		height: 50px;
+		font-size: 16px;
+		padding-left: 50px;
+	}
+	.textInputInner {
+		padding-left: 50px;
+	}
+	.textInputSection[data-position='left'] {
+		left: 10px;
+	}
+	.textInputSection[data-position='right'] {
+		right: 10px;
+	}
+	.button {
+		height: 50px;
+		font-size: 16px;
+	}
 }

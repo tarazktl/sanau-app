@@ -1,12 +1,14 @@
-export const GasMeterIcon = () => {
-    return (
-        <svg
-            width="102"
-            height="102"
-            viewBox="0 0 102 102"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-        >
+import { SvgIconProps } from "./svg-type";
+
+export const GasMeterIcon: React.FC<SvgIconProps> = ({ size = 102, ...props }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 102 102"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
             <path
                 fillRule="evenodd"
                 clipRule="evenodd"
@@ -92,4 +94,4 @@ export const GasMeterIcon = () => {
             />
         </svg>
     );
-};
+

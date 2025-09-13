@@ -1,10 +1,15 @@
-import { BoxComponentProps, Container, ContainerProps } from "@mantine/core";
-import cx from "clsx";
-import classes from "./AdminLayoutBodyContainer.module.css";
-import { TReactFC } from "@/shared";
+'use client';
+
+import classes from './AdminLayoutBodyContainer.module.css';
+
+import { BoxComponentProps, Container, ContainerProps } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import cx from 'clsx';
+
+import { TReactFC } from '@/shared';
 
 type Props = {
-  withPadding?: boolean;
+	withPadding?: boolean;
 };
 
 // export const AdminLayoutBodyContainer = forwardRef<
@@ -28,19 +33,20 @@ type Props = {
 // AdminLayoutBodyContainer.displayName = "AdminLayoutBodyContainer";
 
 export const AdminLayoutBodyContainer: TReactFC<Props> = ({
-  withPadding = false,
-  ref,
-  children,
+	withPadding = false,
+	ref,
+	children,
 }) => {
-  return (
-    <Container
-      fluid
-      px={withPadding ? "xl" : 0}
-      className={cx(classes.root)}
-      w="100%"
-      ref={ref}
-    >
-      {children}
-    </Container>
-  );
+	const isMobile = useMediaQuery('(max-width: 48em)');
+	return (
+		<Container
+			fluid
+			px={withPadding ? (isMobile ? 'sm' : 'xl') : 0}
+			className={cx(classes.root)}
+			w="100%"
+			ref={ref}
+		>
+			{children}
+		</Container>
+	);
 };

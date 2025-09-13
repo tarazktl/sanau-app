@@ -1,12 +1,15 @@
-export const WaterMeterIcon = () => {
+import { SvgIconProps } from "./svg-type";
+
+export const WaterMeterIcon: React.FC<SvgIconProps> = ({ size = 102, ...props }) => {
     return (
         <svg
-            width="102"
-            height="102"
-            viewBox="0 0 102 102"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-        >
+        width={size}
+        height={size}
+        viewBox="0 0 102 102"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        {...props}
+      >
             <path
                 d="M97.375 51C97.375 76.3361 76.8361 96.875 51.5 96.875C26.1639 96.875 5.625 76.3361 5.625 51C5.625 25.6639 26.1639 5.125 51.5 5.125C76.8361 5.125 97.375 25.6639 97.375 51Z"
                 stroke="#B9BEC7"

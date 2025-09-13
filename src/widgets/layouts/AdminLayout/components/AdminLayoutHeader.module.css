@@ -1,12 +1,14 @@
 .root {
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--mantine-spacing-lg);
-  padding-bottom: var(--mantine-spacing-lg);
-  background-color: #e9eef3;
-  border-bottom: none !important;
+    display: flex;
+    flex-direction: column;
+    /* padding внутри хэдера = обычный + safe-area сверху */
+    padding-top: calc(var(--mantine-spacing-lg) + env(safe-area-inset-top));
+    padding-bottom: var(--mantine-spacing-lg);
+    background-color: #e9eef3;
+    border-bottom: none !important;
+    box-sizing: border-box;
 }
 
 .headerWrapper {
-  flex: 1 1 auto;
+    flex: 1 1 auto;
 }

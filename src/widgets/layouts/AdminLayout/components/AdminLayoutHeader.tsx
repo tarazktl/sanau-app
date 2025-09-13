@@ -1,23 +1,44 @@
-"use client";
+'use client';
 
+import classes from './AdminLayoutHeader.module.css';
 
-import { TReactFC } from "@/shared";
-import { AppShell, Box } from "@mantine/core";
+import { AppShell, Box, Group } from '@mantine/core';
 
-import classes from "./AdminLayoutHeader.module.css";
-import { usePathname } from "next/navigation";
-import { ADMIN_LAYOUT_HEADER_PORTAL_ID, AdminLayoutBodyContainer } from "@/entities/admin-layout";
+import { usePathname } from 'next/navigation';
 
-export const AdminLayoutHeader: TReactFC = () => {
-  const pathname = usePathname();
+import {
+	ADMIN_LAYOUT_HEADER_PORTAL_ID,
+	AdminLayoutBodyContainer,
+} from '@/entities/admin-layout';
 
-  return (
-    <AppShell.Header zIndex={99} className={classes.root}>
-      <AdminLayoutBodyContainer withPadding>
-        <Box id={ADMIN_LAYOUT_HEADER_PORTAL_ID} key={pathname}>
-          {/* Header section */}
-        </Box>
-      </AdminLayoutBodyContainer>
-    </AppShell.Header>
-  );
+import { TReactFC } from '@/shared';
+
+export const AdminLayoutHeader: TReactFC = ({ ref }) => {
+	const pathname = usePathname();
+
+	return (
+		<AppShell.Header
+			zIndex={99}
+			className={classes.root}
+			key={pathname} // пересоздание при навигации, чтобы не терялся инсет
+			style={{
+				paddingTop: 'var(--mantine-spacing-lg)',
+				paddingBottom: 'var(--mantine-spacing-lg)',
+			}}
+		>
+			<AdminLayoutBodyContainer withPadding>
+				<Group
+					gap={0}
+					wrap="nowrap"
+					align="flex-start"
+					justify="flex-start"
+					ref={ref}
+				>
+					<Box id={ADMIN_LAYOUT_HEADER_PORTAL_ID} key={pathname}>
+						{/* Header section */}
+					</Box>
+				</Group>
+			</AdminLayoutBodyContainer>
+		</AppShell.Header>
+	);
 };

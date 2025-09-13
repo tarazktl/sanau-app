@@ -47,7 +47,14 @@ export const UserCountList: TReactFC = () => {
     <Grid columns={12}>
       {userCount.map((item, index) => {
         return (
-          <Grid.Col span={6} key={index}>
+          <Grid.Col span={{
+            base: 12,
+            sm: 6,
+            md: 6,
+            lg: 6,
+            xl: 6,
+            
+          }} key={index}>
             <UserCountCard {...item} />
           </Grid.Col>
         );

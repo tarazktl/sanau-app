@@ -1,24 +1,37 @@
-"use client";
+'use client';
 
-import { AppShell } from "@mantine/core";
-import { TReactFC } from "@/shared";
-import classes from "./AdminLayout.module.css";
-import { AdminLayoutNavbar } from "./AdminLayoutNavbar";
-import { AdminLayoutHeader } from "./AdminLayoutHeader";
+import classes from './AdminLayout.module.css';
+
+import { AppShell, Burger, Group, UnstyledButton } from '@mantine/core';
+import { useElementSize, useMediaQuery } from '@mantine/hooks';
+
+import { TReactFC } from '@/shared';
+import { useBurgerStore } from '@/shared/utils/burger-store';
+
+import { AdminLayoutHeader } from './AdminLayoutHeader';
+import { AdminLayoutNavbar } from './AdminLayoutNavbar';
 
 export const AdminLayout: TReactFC = ({ children }) => {
-  return (
-    <AppShell
-      layout="alt"
-      header={{
-        height: 82,
-      }}
-      withBorder={false}
-      navbar={{ width: 260, breakpoint: "sm" }}
-    >
-      <AdminLayoutHeader />
-      <AdminLayoutNavbar />
-      <AppShell.Main className={classes.main}>{children}</AppShell.Main>
-    </AppShell>
-  );
+	const { opened, toggle } = useBurgerStore();
+	const isMobile = useMediaQuery('(max-width: 48em)');
+	const { ref, width, height } = useElementSize();
+
+	return (
+		<AppShell
+			layout="alt"
+			header={{ height: isMobile ? height + 30 : 82 }}
+			withBorder={false}
+			navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+		>
+			<AdminLayoutNavbar />
+			<AdminLayoutHeader ref={ref} />
+
+			<AppShell.Main
+				className={classes.main}
+				style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom))' }}
+			>
+				{children}
+			</AppShell.Main>
+		</AppShell>
+	);
 };

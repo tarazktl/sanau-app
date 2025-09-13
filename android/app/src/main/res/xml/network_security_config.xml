@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <!-- по умолчанию http запрещён -->
+  <base-config cleartextTrafficPermitted="false" />
+  <!-- разрешаем только наш хост (IP + любой порт) -->
+  <domain-config cleartextTrafficPermitted="true">
+    <domain>89.218.1.74</domain>
+  </domain-config>
+</network-security-config>
