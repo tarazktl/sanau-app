@@ -148,7 +148,9 @@ const SignInPage = () => {
 						//width: isMobile ? '100%' : 'auto',
 						zIndex: 200,
 					}}
-				></Box>
+				>
+					<SignInForm />
+				</Box>
 			</Box>
 		</Suspense>
 	);
