@@ -1,208 +1,235 @@
-import { ContextModalProps } from "@mantine/modals";
+import {
+	ActionIcon,
+	Box,
+	Button,
+	FileButton,
+	Group,
+	InputBase,
+	Select,
+	Stack,
+	Text,
+	TextInput,
+} from '@mantine/core';
+import { DatePickerInput, DateValue } from '@mantine/dates';
+import { useForm } from '@mantine/form';
+import { ContextModalProps } from '@mantine/modals';
+import { IconFileText, IconUpload, IconX } from '@tabler/icons-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
+
+import { useParams, useRouter } from 'next/navigation';
+
+import { ChangeEvent, useRef, useState } from 'react';
+import { IMaskInput } from 'react-imask';
 
 import {
-  MODAL_ID_ADD_ATTACHMENT,
-  MODAL_ID_CONFIG_SETTINGS,
-  MODAL_ID_EDIT_CONFIG_STRUCTURE,
-} from "@/shared/global-id/modal-id.constants";
-import { useParams, useRouter } from "next/navigation";
+	addStructure,
+	updateStructure,
+} from '@/entities/configuration/api/configuration-api';
+import { useConfigTreeStore } from '@/entities/configuration/lib/config-structure-tree';
 import {
-  ActionIcon,
-  Box,
-  Button,
-  FileButton,
-  Group,
-  InputBase,
-  Stack,
-  TextInput,
-  Text,
-} from "@mantine/core";
-import { DatePickerInput, DateValue } from "@mantine/dates";
+	uploadDocument,
+	uploadPhoto,
+} from '@/entities/meter-attachment/api/meter-attachment-api';
+import { ATTACHMENT_TYPE } from '@/entities/meter-attachment/lib/segmented-control-query';
+
 import {
-  AcceptedImageMimeTypes,
-  ACTIVE_SELECTED_METER_ID,
-  FileDropzone,
-  ImagePreview,
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-} from "@/shared";
-import { IconFileText, IconUpload, IconX } from "@tabler/icons-react";
-import { IMaskInput } from "react-imask";
-import { useQueryState } from "nuqs";
-import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
-import { ChangeEvent, useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+	ACTIVE_SELECTED_METER_ID,
+	AcceptedImageMimeTypes,
+	FileDropzone,
+	ImagePreview,
+	showErrorNotification,
+	showLoadingNotification,
+	showSuccessNotification,
+} from '@/shared';
 import {
-  uploadDocument,
-  uploadPhoto,
-} from "@/entities/meter-attachment/api/meter-attachment-api";
-import { useForm } from "@mantine/form";
-import {
-  addStructure,
-  updateStructure,
-} from "@/entities/configuration/api/configuration-api";
-import { useConfigTreeStore } from "@/entities/configuration/lib/config-structure-tree";
+	MODAL_ID_ADD_ATTACHMENT,
+	MODAL_ID_CONFIG_SETTINGS,
+	MODAL_ID_EDIT_CONFIG_STRUCTURE,
+} from '@/shared/global-id/modal-id.constants';
 
 export interface EditConfigStructureProps {
-  onClose?: () => void;
-  parentId?: string | null;
-  parentName?: string | null;
-  structureName?: string | null;
-  key?: string | null;
+	onClose?: () => void;
+	parentId?: string | null;
+	parentName?: string | null;
+	structureName?: string | null;
+	key?: string | null;
+	icon?: string | null;
 }
 
 export type EditConfigStructureModalProps = {
-  formProps?: EditConfigStructureProps;
+	formProps?: EditConfigStructureProps;
 };
 function EditConfigStructureModalComponent({
-  context,
-  id: modalId,
-  innerProps,
+	context,
+	id: modalId,
+	innerProps,
 }: ContextModalProps<EditConfigStructureModalProps>) {
-  const closeModal = () => context.closeModal(modalId);
-  const queryClient = useQueryClient();
+	const closeModal = () => context.closeModal(modalId);
+	const queryClient = useQueryClient();
 
-  const { meterType } = useParams();
+	const { meterType } = useParams();
 
-  const { parentId, parentName, structureName, key } =
-    innerProps.formProps || {};
+	const { parentId, parentName, structureName, key, icon } =
+		innerProps.formProps || {};
 
-  const { mutate: addNewStructure } = useMutation({
-    mutationKey: ["addStructure"],
-    mutationFn: addStructure,
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "add-meter-group",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Не удалось добавить группу",
-        },
-      });
-    },
-    onSuccess: (data: any) => {
-      useConfigTreeStore.getState().addNode({
-        key: data.key,
-        title: form.values.title as string,
-        parentKey: parentId ? parentId : null,
-      });
+	const { mutate: addNewStructure } = useMutation({
+		mutationKey: ['addStructure'],
+		mutationFn: addStructure,
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'add-meter-group',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Не удалось добавить группу',
+				},
+			});
+		},
+		onSuccess: (data: any) => {
+			useConfigTreeStore.getState().addNode({
+				key: data.key,
+				title: form.values.title as string,
+				parentKey: parentId ? parentId : null,
+			});
 
-      showSuccessNotification({
-        updateId: "add-meter-group",
-        notificationProps: {
-          title: "Успешно",
-          message: "Группа добавлена",
-        },
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
-      onClose();
-    },
-  });
+			showSuccessNotification({
+				updateId: 'add-meter-group',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Группа добавлена',
+				},
+			});
+			queryClient.invalidateQueries({
+				queryKey: ['configStructure-edit', meterType],
+			});
+			onClose();
+		},
+	});
 
-  const { mutate: updateStructureMutate } = useMutation({
-    mutationKey: ["updateGroup"],
-    mutationFn: updateStructure,
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "add-meter-group",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Не удалось обновить группу",
-        },
-      });
-    },
-    onSuccess: (data: any) => {
-      console.log("updateStructureMutate", data);
-      showSuccessNotification({
-        updateId: "add-meter-group",
-        notificationProps: {
-          title: "Успешно",
-          message: "Группа обновлена",
-        },
-      });
+	const { mutate: updateStructureMutate } = useMutation({
+		mutationKey: ['updateGroup'],
+		mutationFn: updateStructure,
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'add-meter-group',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Не удалось обновить группу',
+				},
+			});
+		},
+		onSuccess: (data: any) => {
+			console.log('updateStructureMutate', data);
+			showSuccessNotification({
+				updateId: 'add-meter-group',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Группа обновлена',
+				},
+			});
 
-      useConfigTreeStore
-        .getState()
-        .updateNodeInTree(
-          data.key ? data.key : key,
-          form.values.title as string
-        );
+			useConfigTreeStore
+				.getState()
+				.updateNodeInTree(
+					data.key ? data.key : key,
+					form.values.title as string
+				);
 
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
-      onClose();
-    },
-  });
+			queryClient.invalidateQueries({
+				queryKey: ['configStructure-edit', meterType],
+			});
+			onClose();
+		},
+	});
 
-  const form = useForm({
-    initialValues: {
-      title: structureName ? structureName : "",
-    },
-  });
+	const form = useForm({
+		initialValues: {
+			title: structureName ? structureName : '',
+			icon: icon ? icon : '',
+		},
+	});
 
-  console.log("edddddiit", form);
+	console.log('edddddiit', form);
 
-  const onClose = () => {
-    closeModal();
-  };
+	const onClose = () => {
+		closeModal();
+	};
 
-  const submitHandler = form.onSubmit(async (values) => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "add-meter-group",
-      },
-    });
+	const submitHandler = form.onSubmit(async (values) => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'add-meter-group',
+			},
+		});
 
-    if (key) {
-      await updateStructureMutate({
-        key,
-        title: values.title,
-        parentId: parentId ? parentId : null,
-      });
-    } else {
-      await addNewStructure({
-        title: values.title,
-        type: (meterType as string) ?? "",
-        parentId: parentId ? parentId : null,
-      });
-    }
+		if (key) {
+			await updateStructureMutate({
+				key,
+				title: values.title,
+				parentId: parentId ? parentId : null,
+				icon: values.icon ?? 'map',
+			});
+		} else {
+			await addNewStructure({
+				title: values.title,
+				type: (meterType as string) ?? '',
+				parentId: parentId ? parentId : null,
+				icon: values.icon ?? 'map',
+			});
+		}
 
-    onClose();
-  });
+		onClose();
+	});
 
-  return (
-    <Box component="form" onSubmit={submitHandler}>
-      {parentId && parentName && (
-        <TextInput
-          label="Родительская группа"
-          value={parentName}
-          disabled
-          mb="sm"
-        />
-      )}
-      <TextInput
-        label="Наименование"
-        placeholder="Введите название группы"
-        {...form.getInputProps("title")}
-        mb="sm"
-      />
+	return (
+		<Box component="form" onSubmit={submitHandler}>
+			{parentId && parentName && (
+				<TextInput
+					label="Родительская группа"
+					value={parentName}
+					disabled
+					mb="sm"
+				/>
+			)}
+			<TextInput
+				label="Наименование"
+				placeholder="Введите название группы"
+				{...form.getInputProps('title')}
+				mb="sm"
+			/>
 
-      <Group grow>
-        <Button variant="default" onClick={onClose}>
-          Отмена
-        </Button>
-        <Button type="submit" variant="filled">
-          Сохранить
-        </Button>
-      </Group>
-    </Box>
-  );
+			<Select
+				data={[
+					{
+						value: 'folder',
+						label: 'Папка',
+					},
+					{
+						value: 'substation',
+						label: 'ТП',
+					},
+					{
+						value: 'feeder',
+						label: 'Фидер',
+					},
+				]}
+				{...form.getInputProps('icon')}
+				mb="md"
+			/>
+
+			<Group grow>
+				<Button variant="default" onClick={onClose}>
+					Отмена
+				</Button>
+				<Button type="submit" variant="filled">
+					Сохранить
+				</Button>
+			</Group>
+		</Box>
+	);
 }
 
 export const EditConfigStructureModal = {
-  id: MODAL_ID_EDIT_CONFIG_STRUCTURE,
-  Component: EditConfigStructureModalComponent,
+	id: MODAL_ID_EDIT_CONFIG_STRUCTURE,
+	Component: EditConfigStructureModalComponent,
 } as const;

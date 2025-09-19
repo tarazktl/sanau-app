@@ -19,7 +19,7 @@ export const AdminLayout: TReactFC = ({ children }) => {
 	return (
 		<AppShell
 			layout="alt"
-			header={{ height: isMobile ? height + 30 : 82 }}
+			header={{ height: isMobile ? height + 30 : 72 }}
 			withBorder={false}
 			navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
 		>

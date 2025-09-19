@@ -24,7 +24,7 @@ export const getReadoutMeters = async ({
   meterStatus,
   page,
 }: {
-  meterId: string;
+  meterId: string | null;
   searchText: string;
   searchField: SearchField;
   meterStatus: TMeterStatus;
@@ -35,7 +35,7 @@ export const getReadoutMeters = async ({
     params: {
       field: searchField,
       query: searchText,
-      key: meterId,
+      key: meterId || "",
       status: meterStatus,
       page,
       size: PAGE_SIZE,
@@ -54,21 +54,21 @@ export const getAllReadoutMeterIds = async ({
   return baseApi("admin-system/group/meter/ids/by-parent-key", {
     method: "GET",
     params: {
-      uuid: meterId,
+      uuid: meterId || "",
       status,
     },
   });
 };
 
 export const getMeterInfo = async (
-  meterId: string,
+  meterId: string | null,
   type: TElectricDeviceType
 ): Promise<DetailMeterInfo> => {
   const baseApi = await getBaseApi();
   return baseApi("read-data/info", {
     method: "GET",
     params: {
-      id: meterId,
+      id: meterId || "",
       type: type,
     },
   });

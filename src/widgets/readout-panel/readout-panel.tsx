@@ -6,11 +6,13 @@ import {
 	IconArrowMoveRightFilled,
 	IconSettingsAutomation,
 } from '@tabler/icons-react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { useRouter } from 'next/navigation';
 
 import { useCallback, useMemo, useTransition } from 'react';
+
+import page from '@/app/(main-layout)/page';
 
 import { useReadoutQuery } from '@/features/readout/hooks/useReadoutQuery';
 import { useSelectedMetersStore } from '@/features/readout/readout-detail/lib/selected-meters-store';
@@ -21,6 +23,7 @@ import { AdminLayoutHeaderPortal } from '@/entities/admin-layout';
 import {
 	getMeterIdsToken,
 	getReadoutIntegration,
+	getReadoutMeters,
 } from '@/entities/readout/api';
 
 import {
@@ -272,7 +275,7 @@ export const ReadoutPanel: TReactFC = () => {
 	const isMobile = useMediaQuery('(max-width: 48em)');
 
 	return (
-		<Box pos="relative">
+		<Box pos="relative" p={0}>
 			<LoadingOverlay
 				visible={isReadoutPending || isNavigating}
 				zIndex={10}
@@ -280,9 +283,9 @@ export const ReadoutPanel: TReactFC = () => {
 			/>
 
 			<AdminLayoutHeaderPortal>
-				<Group justify="space-between" gap={isMobile ? 4 : 0}>
+				<Group justify="space-between" w="100%">
 					<HeaderTitle title="Считывание показаний" />
-					<Group wrap="nowrap" w={isMobile ? '100%' : 'auto'}>
+					<Group wrap="nowrap" w={isMobile ? '100%' : undefined}>
 						<Button
 							fullWidth={isMobile}
 							disabled={disableShow}

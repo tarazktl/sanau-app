@@ -4,7 +4,7 @@ import { openAppModal } from "@/features/modal/open-app-modal";
 
 export const useOpenConfigModals = () => {
   const openCreateModal = useCallback(
-    (parentId: string | null, parentName: string | null) => {
+    (parentId: string | null, parentName: string | null, icon: string | null) => {
       openAppModal("modal-id-edit-config-structure", {
         title: "Добавить группу",
         innerProps: {
@@ -13,6 +13,7 @@ export const useOpenConfigModals = () => {
             structureName: null,
             parentId,
             parentName,
+            icon: null,
           },
         },
       });
@@ -21,7 +22,7 @@ export const useOpenConfigModals = () => {
   );
 
   const openEditModal = useCallback(
-    (structureName: string | null, key: string) => {
+    (structureName: string | null, key: string, icon: string | null) => {
       openAppModal("modal-id-edit-config-structure", {
         title: "Редактировать группу",
         innerProps: {
@@ -29,6 +30,7 @@ export const useOpenConfigModals = () => {
             key,
             structureName,
             parentId: null,
+            icon
           },
         },
       });

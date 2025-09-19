@@ -229,8 +229,9 @@ export const addStructure = async (params: {
   title: string;
   type: string;
   parentId: string | null;
+  icon: string;
 }): Promise<void> => {
-  const { title, type, parentId } = params;
+  const { title, type, parentId, icon } = params;
   const baseApi = await getBaseApi();
   return baseApi("admin-system/group/meter/create", {
     method: "POST",
@@ -238,7 +239,7 @@ export const addStructure = async (params: {
       title,
       type,
       parentId,
-      icon: "map",
+      icon,
     },
   });
 };
@@ -247,8 +248,9 @@ export const updateStructure = async (params: {
   key: string;
   title: string;
   parentId: string | null;
+  icon: string;
 }): Promise<void> => {
-  const { title, key, parentId } = params;
+  const { title, key, parentId, icon } = params;
   const baseApi = await getBaseApi();
   return baseApi("admin-system/edit-group-title", {
     method: "POST",
@@ -256,6 +258,7 @@ export const updateStructure = async (params: {
       key,
       title,
       parentId,
+      icon,
     },
   });
 };

@@ -1,37 +1,42 @@
-import { RCStructureTree } from "@/entities/meter-structure/structure-tree";
-import { StructureTreeSearchBar } from "@/entities/meter-structure/ui/structure-tree-search-bar.ui";
-import { StructureTreeStatusFilterBar } from "@/entities/meter-structure/ui/structure-tree-status-filter-bar.ui";
-import { TReactFC } from "@/shared";
-import { Paper, ScrollAreaAutosize } from "@mantine/core";
-import { useViewportSize } from "@mantine/hooks";
+import { Paper, ScrollAreaAutosize } from '@mantine/core';
+import { useViewportSize } from '@mantine/hooks';
 
+import { RCStructureTree } from '@/entities/meter-structure/structure-tree';
+import { StructureTreeSearchBar } from '@/entities/meter-structure/ui/structure-tree-search-bar.ui';
+import { StructureTreeStatusFilterBar } from '@/entities/meter-structure/ui/structure-tree-status-filter-bar.ui';
+
+import { TReactFC } from '@/shared';
 
 interface IReadoutLeftSectionProps {
-  isEditable?: boolean;
+	isEditable?: boolean;
 }
 
 export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
-  isEditable = false,
+	isEditable = false,
 }) => {
-  const { height, width } = useViewportSize();
+	const { height, width } = useViewportSize();
 
-  return (
-    <Paper p="xs" >
-      <StructureTreeStatusFilterBar />
+	const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-      <StructureTreeSearchBar />
+	const isOjtServer = origin === 'http://192.168.1.225:30001';
 
-      <ScrollAreaAutosize
-        h={"calc(100vh - 290px)"}
-        scrollbarSize={10}
-        scrollHideDelay={0}
-      >
-        <RCStructureTree 
-          withMeters={false}
-          isEditable={isEditable} 
-          height={height - 270}
-        />
-      </ScrollAreaAutosize>
-    </Paper>
-  );
+	return (
+		<Paper p="xs">
+			<StructureTreeStatusFilterBar />
+
+			<StructureTreeSearchBar />
+
+			{/* <ScrollAreaAutosize
+				h={'calc(100vh - 320px)'}
+				scrollbarSize={10}
+				scrollHideDelay={0}
+			> */}
+			<RCStructureTree
+				withMeters={isOjtServer ? true : false}
+				isEditable={isEditable}
+				height={height - 270}
+			/>
+			{/* </ScrollAreaAutosize> */}
+		</Paper>
+	);
 };

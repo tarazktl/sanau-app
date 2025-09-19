@@ -41,9 +41,10 @@ interface IConfigStructureTreeProps {
   isEditable?: boolean;
   openCreateModal?: (
     parentKey: string | null,
-    parentName: string | null
+    parentName: string | null,
+    icon: string | null
   ) => void;
-  openEditModal?: (structureName: string | null, key: string) => void;
+  openEditModal?: (structureName: string | null, key: string, icon: string | null ) => void;
 }
 
 const useGetStructure = (meterType: TMeterType) => {
@@ -269,15 +270,15 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
   };
 
   const handleAddGroup = useCallback(
-    (parentId: string | null, parentName: string | null) => {
-      openCreateModal && openCreateModal(parentId, parentName);
+    (parentId: string | null, parentName: string | null, icon: string | null) => {
+      openCreateModal && openCreateModal(parentId, parentName, icon);
     },
     [openCreateModal]
   );
 
   const handleEditGroup = useCallback(
-    (structureName: string | null, key: string) => {
-      openEditModal && openEditModal(structureName, key);
+    (structureName: string | null, key: string, icon: string | null) => {
+      openEditModal && openEditModal(structureName, key, icon);
     },
     [openEditModal]
   );
@@ -348,7 +349,7 @@ export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
         <Group justify="flex-end" mt="md">
           <Button
             leftSection={<IconPlus size={18} />}
-            onClick={() => handleAddGroup(null, null)}
+            onClick={() => handleAddGroup(null, null, null)}
           >
             Добавить группу
           </Button>

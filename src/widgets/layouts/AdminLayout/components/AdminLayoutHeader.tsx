@@ -33,6 +33,7 @@ export const AdminLayoutHeader: TReactFC = ({ ref }) => {
 					align="flex-start"
 					justify="flex-start"
 					ref={ref}
+					w="100%"
 				>
 					<Box id={ADMIN_LAYOUT_HEADER_PORTAL_ID} key={pathname}>
 						{/* Header section */}
