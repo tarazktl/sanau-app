@@ -121,8 +121,8 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
   return (
     <Picker
       clearable
-      minDate={computedMin}
-      maxDate={computedMax}
+      // minDate={computedMin}
+      // maxDate={computedMax}
       variant="filled"
       valueFormat={valueFormat}
       placeholder={label}
