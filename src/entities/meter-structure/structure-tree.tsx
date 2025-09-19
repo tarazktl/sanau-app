@@ -138,6 +138,7 @@ export const RCStructureTree = ({
 	const { meterType } = useParams();
 	const [activeKey, setActiveKey] = React.useState<string | null>(null);
 	const [loadedKeys, setLoadedKeys] = React.useState<string[]>([]);
+
 	const queryClient = useQueryClient(); // Только один вызов!
 
 	const [queryParams, setQueryParams] = useQueryStates({
@@ -147,6 +148,7 @@ export const RCStructureTree = ({
 		searchQueryText: parseAsString.withDefault(''),
 		searchQueryField: parseAsString.withDefault('title'),
 	});
+	const isSearching = queryParams.searchQueryText.length > 0;
 
 	const { data: rootData, isLoading: rootLoading } = useRootStructureMeters(
 		meterType as TMeterType,
@@ -217,13 +219,23 @@ export const RCStructureTree = ({
 
 	const convertToTreeNodes = React.useCallback(
 		(data: IStructure[]): IStructure[] => {
-			return data.map((item) => ({
-				...item,
-				title: (
-					<StructureTreeItem node={item} search={queryParams.searchQueryText} />
-				),
-				children: item.children ? convertToTreeNodes(item.children) : undefined,
-			}));
+			return data.map((item) => {
+				const isParent = !!item.children?.length || item.hasChild;
+				return {
+					...item,
+					// запретить чекбокс у родителей
+					disableCheckbox: isParent || item.icon === 'map',
+					title: (
+						<StructureTreeItem
+							node={item}
+							search={queryParams.searchQueryText}
+						/>
+					),
+					children: item.children
+						? convertToTreeNodes(item.children)
+						: undefined,
+				};
+			});
 		},
 		[queryParams.searchQueryText]
 	);
@@ -354,6 +366,22 @@ export const RCStructureTree = ({
 		);
 	}
 
+	const leafOnly = (keys: Key[], nodes: IStructure[]): string[] => {
+		const set = new Set(keys.map(String));
+
+		const collectLeaves = (arr: IStructure[], acc: string[]) => {
+			for (const n of arr) {
+				const k = String(n.key);
+				const isLeaf = !(n.children?.length || n.hasChild);
+				if (set.has(k) && isLeaf) acc.push(k);
+				if (n.children?.length) collectLeaves(n.children, acc);
+			}
+			return acc;
+		};
+
+		return collectLeaves(displayTree, []);
+	};
+
 	const fieldNames = { children: 'children', title: 'title', key: 'key' };
 
 	return (
@@ -380,14 +408,19 @@ export const RCStructureTree = ({
 				setLoadedKeys(loadedKeys.map((key) => key.toString()));
 				console.log('loadedKeys', loadedKeys);
 			}}
+			checkStrictly={isSearching} // <-- ключ
 			loadedKeys={[]}
 			defaultCheckedKeys={defaultCheckedKeys}
-			onCheck={(checked, info) => {
-				if (Array.isArray(checked)) {
-					setCheckedKeys(checked);
-				} else {
-					setCheckedKeys(checked.checked);
-				}
+			// onCheck={(checked, info) => {
+			// 	if (Array.isArray(checked)) {
+			// 		setCheckedKeys(checked);
+			// 	} else {
+			// 		setCheckedKeys(checked.checked);
+			// 	}
+			// }}
+			onCheck={(checkedArg) => {
+				const raw = Array.isArray(checkedArg) ? checkedArg : checkedArg.checked;
+				setCheckedKeys(leafOnly(raw, displayTree));
 			}}
 		/>
 	);
