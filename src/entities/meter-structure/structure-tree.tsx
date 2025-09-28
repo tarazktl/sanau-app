@@ -217,14 +217,37 @@ export const RCStructureTree = ({
 		return <IconCaretRight size={18} />;
 	};
 
+	// const convertToTreeNodes = React.useCallback(
+	// 	(data: IStructure[]): IStructure[] => {
+	// 		return data.map((item) => {
+	// 			const isParent = !!item.children?.length || item.hasChild;
+	// 			return {
+	// 				...item,
+	// 				// запретить чекбокс у родителей
+	// 				disableCheckbox: isParent || item.icon === 'map',
+	// 				title: (
+	// 					<StructureTreeItem
+	// 						node={item}
+	// 						search={queryParams.searchQueryText}
+	// 					/>
+	// 				),
+	// 				children: item.children
+	// 					? convertToTreeNodes(item.children)
+	// 					: undefined,
+	// 			};
+	// 		});
+	// 	},
+	// 	[queryParams.searchQueryText]
+	// );
 	const convertToTreeNodes = React.useCallback(
-		(data: IStructure[]): IStructure[] => {
-			return data.map((item) => {
-				const isParent = !!item.children?.length || item.hasChild;
+		(data: IStructure[]): IStructure[] =>
+			data.map((item) => {
+				// УБРАТЬ жёсткий запрет для родителей:
+				// const isParent = !!item.children?.length || item.hasChild;
 				return {
 					...item,
-					// запретить чекбокс у родителей
-					disableCheckbox: isParent || item.icon === 'map',
+					// Если надо, можно оставить запрет только для спец-узлов:
+					// disableCheckbox: item.icon === 'map',
 					title: (
 						<StructureTreeItem
 							node={item}
@@ -235,8 +258,7 @@ export const RCStructureTree = ({
 						? convertToTreeNodes(item.children)
 						: undefined,
 				};
-			});
-		},
+			}),
 		[queryParams.searchQueryText]
 	);
 
@@ -384,6 +406,13 @@ export const RCStructureTree = ({
 
 	const fieldNames = { children: 'children', title: 'title', key: 'key' };
 
+	// useEffect(() => {
+	// 	if (defaultCheckedKeys?.length) {
+	// 		setCheckedKeys(defaultCheckedKeys.map(String));
+	// 	}
+	// 	// eslint-disable-next-line react-hooks/exhaustive-deps
+	// }, []);
+
 	return (
 		<Tree
 			fieldNames={fieldNames}
@@ -408,9 +437,9 @@ export const RCStructureTree = ({
 				setLoadedKeys(loadedKeys.map((key) => key.toString()));
 				console.log('loadedKeys', loadedKeys);
 			}}
-			checkStrictly={isSearching} // <-- ключ
+			checkStrictly={true}
 			loadedKeys={[]}
-			defaultCheckedKeys={defaultCheckedKeys}
+			//defaultCheckedKeys={defaultCheckedKeys}
 			// onCheck={(checked, info) => {
 			// 	if (Array.isArray(checked)) {
 			// 		setCheckedKeys(checked);
@@ -418,9 +447,16 @@ export const RCStructureTree = ({
 			// 		setCheckedKeys(checked.checked);
 			// 	}
 			// }}
+			// onCheck={(checkedArg) => {
+			// 	const raw = Array.isArray(checkedArg) ? checkedArg : checkedArg.checked;
+			// 	setCheckedKeys(leafOnly(raw, displayTree));
+			// }}
 			onCheck={(checkedArg) => {
-				const raw = Array.isArray(checkedArg) ? checkedArg : checkedArg.checked;
-				setCheckedKeys(leafOnly(raw, displayTree));
+				// В strict-режиме rc-tree возвращает объект { checked, halfChecked }
+				const next = Array.isArray(checkedArg)
+					? checkedArg
+					: checkedArg.checked;
+				setCheckedKeys(next.map(String)); // ничего не «листо-фильтруем»
 			}}
 		/>
 	);

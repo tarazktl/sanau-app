@@ -57,6 +57,19 @@ export const updateFolder = async (body: UpdateFolderType) => {
   });
 };
 
+export const deleteMeter = async ({
+  id,
+  deviceTypeCode,
+}: {
+  id: string;
+  deviceTypeCode: string;
+}) => {
+  const baseApi = await getBaseApi();
+  return baseApi(`meter/${deviceTypeCode}/${id}`, {
+    method: "DELETE",
+  });
+};
+
 export const deleteFolder = async ({
   id,
   deviceTypeCode,

@@ -1,14 +1,18 @@
 import { Checkbox, Menu, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
+import { openConfirmModal } from '@mantine/modals';
 import {
 	IconCircleCheck,
 	IconCircleX,
 	IconEdit,
 	IconInfoCircle,
+	IconTrash,
 	IconXboxX,
 } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseAsInteger, useQueryState } from 'nuqs';
+
+import { useParams } from 'next/navigation';
 
 import { EditDeviceIpModal } from '@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal';
 import { UpdateMeterModal } from '@/widgets/modals/update-meter-modal/update-meter-modal';
@@ -18,6 +22,7 @@ import { openAppModal } from '@/features/modal/open-app-modal';
 import {
 	activateMeter,
 	deactivateMeter,
+	deleteMeter,
 	getMeterTableColumns,
 	getMeterTableData,
 } from '@/entities/meter-management/api/device-meter-api';
@@ -39,6 +44,8 @@ import { useMeterStore } from '../lib/meter-store';
 
 export const MetersTable: TReactFC = () => {
 	const key = 'meters-table-columns';
+
+	const { meterType } = useParams();
 
 	const {
 		openedMeterInfoDrawer,
@@ -156,6 +163,51 @@ export const MetersTable: TReactFC = () => {
 					deviceType: deviceType as 'uspd' | 'alpha' | 'gprs',
 					oldIp,
 				},
+			},
+		});
+	};
+
+	const { mutate: deleteMeterMutation } = useMutation({
+		mutationKey: ['deleteMeter'],
+		mutationFn: deleteMeter,
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'deleteMeter',
+				notificationProps: {
+					title: 'Счетчик успешно удален',
+				},
+			});
+		},
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'deleteMeter',
+				notificationProps: {
+					title: 'Ошибка при удалении счетчика',
+					message: error.message ?? 'Не удалось удалить счетчика',
+				},
+			});
+		},
+	});
+
+	const handleDeleteMeter = (id: string) => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'deleteMeter',
+				title: 'Удаление счетчика',
+				message: 'Удаление счетчика...',
+			},
+		});
+		deleteMeterMutation({ id, deviceTypeCode: deviceType });
+	};
+
+	const openConfirmDeleteMeterModal = (id: string) => {
+		openConfirmModal({
+			title: 'Удалить счетчик',
+			children: 'Вы уверены, что хотите удалить счетчик?',
+			onConfirm: () => handleDeleteMeter(id),
+			labels: {
+				cancel: 'Отмена',
+				confirm: 'Удалить',
 			},
 		});
 	};
@@ -300,6 +352,15 @@ export const MetersTable: TReactFC = () => {
 										>
 											Деактивировать
 										</Menu.Item>
+										{meterType === 'water' && (
+											<Menu.Item
+												key="delete-meter"
+												leftSection={<IconTrash size={18} />}
+												onClick={() => openConfirmDeleteMeterModal(id)}
+											>
+												Удалить
+											</Menu.Item>
+										)}
 									</>
 								}
 							/>
