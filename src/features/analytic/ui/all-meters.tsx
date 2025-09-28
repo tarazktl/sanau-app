@@ -19,6 +19,7 @@ import {
   Progress,
   Tooltip,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useQueryState } from "nuqs";
@@ -57,7 +58,7 @@ const RingProgressColor: Record<string, string> = {
 
 export const AllMeters: TReactFC = () => {
   const { meterType } = useParams();
-
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [paperSelectValue, setPaperSelectValue] = useState<string>("count");
   const [meterSelectValue, setMeterSelectValue] = useState<string>("all");
 
@@ -97,7 +98,12 @@ export const AllMeters: TReactFC = () => {
 
   return (
     <Grid columns={12} mb={15}>
-      <Grid.Col span={4}>
+      <Grid.Col span={{
+        base: 12,
+        md: 4,
+        lg: 4,
+        xl: 4,
+      }}>
         <Paper
           style={{
             borderRadius: 20,
@@ -211,7 +217,12 @@ export const AllMeters: TReactFC = () => {
           </Group>
         </Paper>
       </Grid.Col>
-      <Grid.Col span={8}>
+      <Grid.Col span={{
+        base: 12,
+        md: 8,
+        lg: 8,
+        xl: 8,
+      }}>
         <Paper
           style={{
             borderRadius: 20,

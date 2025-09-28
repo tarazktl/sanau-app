@@ -172,4 +172,10 @@ export const ADMIN_NAV_MOBILE_LINKS: TAdminNavLink[] = [
 		label: 'Считывание показаний',
 		//requiredPermissions: [privilege.EMPLOYEE_VIEW],
 	},
+	{
+		href: '/analytics/electric',
+		icon: <IconChartArea size={ICON_SIZE} stroke={1.5} />,
+		label: 'Аналитика',
+		//requiredPermissions: [privilege.PROJECT_VIEW],
+	},
 ];

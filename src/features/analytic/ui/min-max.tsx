@@ -3,6 +3,7 @@ import { PERIOD_TYPE } from "@/shared/constants/url-query/analytic-query";
 import { Tooltip } from "@mantine/core";
 import { Group } from "@mantine/core";
 import { Stack, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { useParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 
@@ -24,6 +25,8 @@ export const MinMax: TReactFC<IMinMaxProps> = ({
   isBorder,
 }) => {
   const { meterType } = useParams();
+
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const [periodType] = useQueryState(PERIOD_TYPE, {
     defaultValue: "week",
@@ -55,10 +58,14 @@ export const MinMax: TReactFC<IMinMaxProps> = ({
     <Stack
       gap={0}
       style={{
-        borderRightWidth: isBorder ? 1 : 0,
+        borderRightWidth: isMobile ? 0 : isBorder ? 1 : 0,
         borderRightStyle: isBorder ? "dashed" : "none",
-        borderRightColor: isBorder ? "#D9DEF1" : "transparent",
-        paddingRight: isBorder ? 15 : 0,
+        borderRightColor: isMobile ? 'none' : isBorder ? "#D9DEF1" : "transparent",
+        paddingRight: isMobile ? 0 : isBorder ? 15 : 0,
+        borderBottomWidth: isMobile ? 1 : 0,
+        borderBottomStyle: isMobile ? "dashed" : "none",
+        borderBottomColor: isMobile ? "#D9DEF1" : "transparent",
+        paddingBottom: isMobile ? 15 : 0,
       }}
     >
       <Group gap={13} mb={13} justify="space-between">
