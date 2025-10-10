@@ -17,8 +17,8 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
 	const { height, width } = useViewportSize();
 
 	const origin = typeof window !== 'undefined' ? window.location.origin : '';
-
-	const isOjtServer = origin === 'http://192.168.1.225:30001';
+	//http://192.168.1.225:3001
+	const isOjtServer = origin === 'http://192.168.1.225:3001';
 
 	return (
 		<Paper p="xs">
