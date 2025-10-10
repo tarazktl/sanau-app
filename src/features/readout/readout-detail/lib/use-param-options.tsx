@@ -18,5 +18,9 @@ export const useParamOptions = () => {
     return warmParamOptions;
   }
 
+  if (meterType === "gas") {
+    return waterParamOptions;
+  }
+
   return electricParamOptions;
 };
