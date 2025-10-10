@@ -51,7 +51,7 @@ import { EventDrawer } from './ui/event-drawer';
 import { RelaySwitch } from './ui/rele-switch';
 
 const DEVICE_TYPE_MAP: Record<string, TElectricDeviceType> = {
-	network: 'network',
+	network: 'networkServerMeter',
 	gprs: 'gprsMeter',
 	uspd: 'uspdMeter',
 	otan: 'otan',

@@ -67,7 +67,8 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({
 			activeMeterInfo.type === 'gprs' ||
 			activeMeterInfo.type === 'uspdMeter' ||
 			activeMeterInfo.type === 'lorawan' ||
-			activeMeterInfo.type === 'dlms-uspd'
+			activeMeterInfo.type === 'dlms-uspd' ||
+			activeMeterInfo.type === 'networkServerMeter'
 		);
 	}, [activeSelectedMeterId, metersInfo]);
 

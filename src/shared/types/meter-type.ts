@@ -14,4 +14,5 @@ export type TElectricDeviceType =
   //old
   | "gprsMeter"
   | "uspdMeter"
-  | "network";
+  | "network"
+  | "networkServerMeter";
