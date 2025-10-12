@@ -1,289 +1,324 @@
-import { BaseQueryResponse } from "@/shared";
-import { getBaseApi } from "@/shared/api/fetch-instance";
-import { PersonalAccountType } from "../types/personal-account-type";
+import { BaseQueryResponse } from '@/shared';
+import { getBaseApi } from '@/shared/api/fetch-instance';
+
+import { PersonalAccountType } from '../types/personal-account-type';
 
 export const createMeter = async (meter: {
-  deviceTypeCode: string;
-  folderId: string;
+	deviceTypeCode: string;
+	folderId: string;
 }): Promise<{
-  alphaType: boolean;
-  connectionType: boolean;
-  deviceId: boolean;
-  deviceTypeCode: string;
-  folderId: string;
-  ip: boolean;
-  password: boolean;
-  port: boolean;
-  serial: boolean;
-  type: boolean;
+	alphaType: boolean;
+	connectionType: boolean;
+	deviceId: boolean;
+	deviceTypeCode: string;
+	folderId: string;
+	ip: boolean;
+	password: boolean;
+	port: boolean;
+	serial: boolean;
+	type: boolean;
 }> => {
-  const baseApi = await getBaseApi();
-  return baseApi("meter", {
-    method: "POST",
-    body: meter,
-  });
+	const baseApi = await getBaseApi();
+	return baseApi('meter', {
+		method: 'POST',
+		body: meter,
+	});
 };
 
 export const updateMeter = async (meter: any): Promise<any> => {
-  const baseApi = await getBaseApi();
-  const { deviceTypeCode, folderId, ...rest } = meter;
-  return baseApi(`meter`, {
-    method: "PUT",
-    body: rest,
-    params: {
-      deviceTypeCode,
-      folderId,
-    },
-  });
+	const baseApi = await getBaseApi();
+	const { deviceTypeCode, folderId, ...rest } = meter;
+	return baseApi(`meter`, {
+		method: 'PUT',
+		body: rest,
+		params: {
+			deviceTypeCode,
+			folderId,
+		},
+	});
 };
 
 export const synchronizationConcentrator = async ({
-  deviceTypeCode,
-  folderId,
+	deviceTypeCode,
+	folderId,
 }: {
-  deviceTypeCode: string;
-  folderId: string;
+	deviceTypeCode: string;
+	folderId: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`/synchronization-concentrator/${folderId}`, {
-    method: "POST",
-    params: {
-      deviceTypeCode,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`/synchronization-concentrator/${folderId}`, {
+		method: 'POST',
+		params: {
+			deviceTypeCode,
+		},
+	});
 };
 
 export const deleteMeter = async ({
-  id,
-  deviceTypeCode,
+	id,
+	deviceTypeCode,
 }: {
-  id: string;
-  deviceTypeCode: string;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}`, {
-    method: "DELETE",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}`, {
+		method: 'DELETE',
+	});
 };
 
 export const getMeters = async ({
-  deviceTypeCode,
+	deviceTypeCode,
 }: {
-  deviceTypeCode: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/meters`, {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/meters`, {
+		method: 'GET',
+	});
 };
 
 export const getMeter = async ({
-  id,
-  deviceTypeCode,
+	id,
+	deviceTypeCode,
 }: {
-  id: string;
-  deviceTypeCode: string;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<
-  {
-    title: string;
-    value: string;
-  }[]
+	{
+		title: string;
+		value: string;
+    frequencyReading: number;
+    frequencySynchronization: string[];
+	}[]
 > => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}`, {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}`, {
+		method: 'GET',
+	});
 };
 
 export const activateMeter = async ({
-  id,
-  deviceTypeCode,
+	id,
+	deviceTypeCode,
 }: {
-  id: string;
-  deviceTypeCode: string;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}/activate`, {
-    method: "POST",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}/activate`, {
+		method: 'POST',
+	});
 };
 
 export const deactivateMeter = async ({
-  id,
-  deviceTypeCode,
+	id,
+	deviceTypeCode,
 }: {
-  id: string;
-  deviceTypeCode: string;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}/deactivate`, {
-    method: "POST",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}/deactivate`, {
+		method: 'POST',
+	});
 };
 
 export const getMeterTableColumns = async ({
-  deviceTypeCode,
+	deviceTypeCode,
 }: {
-  deviceTypeCode: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/table-columns`, {
-    method: "GET",
-    params: {
-      deviceTypeCode,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/table-columns`, {
+		method: 'GET',
+		params: {
+			deviceTypeCode,
+		},
+	});
 };
 
 export const getMeterTableData = async ({
-  deviceTypeCode,
-  folderId,
-  page,
-  size,
-  searchText,
-  searchType,
+	deviceTypeCode,
+	folderId,
+	page,
+	size,
+	searchText,
+	searchType,
 }: {
-  deviceTypeCode: string;
-  folderId: string;
-  page: number;
-  size: number;
-  searchText: string;
-  searchType: string;
-}): Promise<BaseQueryResponse<any, "content">> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/table-data`, {
-    method: "GET",
-    params: {
-      folderId,
-      pageNumber: page,
-      pageSize: size,
-      searchText,
-      searchType,
-      deviceTypeCode,
-    },
-  });
+	deviceTypeCode: string;
+	folderId: string;
+	page: number;
+	size: number;
+	searchText: string;
+	searchType: string;
+}): Promise<BaseQueryResponse<any, 'content'>> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/table-data`, {
+		method: 'GET',
+		params: {
+			folderId,
+			pageNumber: page,
+			pageSize: size,
+			searchText,
+			searchType,
+			deviceTypeCode,
+		},
+	});
 };
 
 export const getMeterDetailWithFolderMetedId = async ({
-  deviceTypeCode,
-  meterId,
+	deviceTypeCode,
+	meterId,
 }: {
-  deviceTypeCode: string;
-  meterId: string;
+	deviceTypeCode: string;
+	meterId: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/detail/${deviceTypeCode}/${meterId}`, {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/detail/${deviceTypeCode}/${meterId}`, {
+		method: 'GET',
+	});
 };
 
 export const updateMeterDetail = async ({
-  body,
-  id,
-  deviceTypeCode,
+	body,
+	id,
+	deviceTypeCode,
 }: {
-  body: any;
-  id: string;
-  deviceTypeCode: string;
+	body: any;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/detail/${deviceTypeCode}/${id}`, {
-    method: "PUT",
-    body,
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/detail/${deviceTypeCode}/${id}`, {
+		method: 'PUT',
+		body,
+	});
 };
 
 export const updatePersonalAccountInMeter = async ({
-  body,
-  id,
-  deviceTypeCode,
+	body,
+	id,
+	deviceTypeCode,
 }: {
-  body: PersonalAccountType;
-  id: string;
-  deviceTypeCode: string;
+	body: PersonalAccountType;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
-    method: "PUT",
-    body,
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
+		method: 'PUT',
+		body,
+	});
 };
 
 export const getPersonalAccount = async ({
-  id,
-  deviceTypeCode,
+	id,
+	deviceTypeCode,
 }: {
-  id: string;
-  deviceTypeCode: string;
+	id: string;
+	deviceTypeCode: string;
 }): Promise<PersonalAccountType> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/${id}/personal-account`, {
+		method: 'GET',
+	});
 };
 
 export const getAlphaMeterTypes = async (): Promise<{ types: string[] }> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`alpha-meter/type`, {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`alpha-meter/type`, {
+		method: 'GET',
+	});
 };
 
 export const getConnectionTypes = async ({
-  alphaType,
+	alphaType,
 }: {
-  alphaType: string;
+	alphaType: string;
 }): Promise<{ connectionTypes: { name: string; text: string }[] }> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`connection-type`, {
-    method: "GET",
-    params: {
-      alphaType,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`connection-type`, {
+		method: 'GET',
+		params: {
+			alphaType,
+		},
+	});
 };
 
 export const updateCoefTransform = async ({
-  meterId,
-  coef1,
-  coef2,
-  isMain,
+	meterId,
+	coef1,
+	coef2,
+	isMain,
 }: {
-  meterId: string;
-  coef1: number;
-  coef2: number;
-  isMain: boolean;
+	meterId: string;
+	coef1: number;
+	coef2: number;
+	isMain: boolean;
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`admin-system/set-main`, {
-    method: "POST",
-    body: {
-      meterId,
-      coef1,
-      coef2,
-      isMain,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`admin-system/set-main`, {
+		method: 'POST',
+		body: {
+			meterId,
+			coef1,
+			coef2,
+			isMain,
+		},
+	});
 };
 
-
-
 export const editDeviceIpGroup = async ({
-  id,
-  ip,
-  deviceType,
+	id,
+	ip,
+	deviceType,
 }: {
-  id: string;
-  ip: string;
-  deviceType: "uspd" | "alpha" | "gprs";
+	id: string;
+	ip: string;
+	deviceType: 'uspd' | 'alpha' | 'gprs';
 }): Promise<any> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`meter/change/ip`, {
-    method: "POST",
-    body: {
-      id,
-      newIp: ip,
-      deviceType
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/change/ip`, {
+		method: 'POST',
+		body: {
+			id,
+			newIp: ip,
+			deviceType,
+		},
+	});
+};
+
+export const updateFrequencyReading = async ({
+	id,
+	frequencyReading,
+}: {
+	id: string;
+	frequencyReading: number;
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`concentrator/frequency-reading`, {
+		method: 'PUT',
+		body: {
+			id,
+			frequencyReading,
+		},
+	});
+};
+
+export const updateFrequencySynchronization = async ({
+	id,
+	frequencySynchronization,
+}: {
+	id: string;
+	frequencySynchronization: string[];
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`concentrator/frequency-synchronization`, {
+		method: 'PUT',
+		body: {
+			id,
+			frequencySynchronization,
+		},
+	});
 };

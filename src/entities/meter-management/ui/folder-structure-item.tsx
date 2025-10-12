@@ -1,258 +1,276 @@
-import { CreateFolderButton } from "@/features/meter-management/meter-management-left-section/ui/create-folder-button";
 import {
-  OptionsMenuButton,
-  SELECTED_METER,
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-} from "@/shared";
+	Group,
+	Menu,
+	Text,
+	ThemeIcon,
+	Tooltip,
+	useMantineTheme,
+} from '@mantine/core';
+import { openConfirmModal } from '@mantine/modals';
 import {
-  Group,
-  Menu,
-  Text,
-  ThemeIcon,
-  Tooltip,
-  useMantineTheme
-} from "@mantine/core";
-import { openConfirmModal } from "@mantine/modals";
+	IconFolder,
+	IconInfoCircle,
+	IconPencil,
+	IconRecharging,
+	IconRefresh,
+	IconTrash,
+} from '@tabler/icons-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
+
+import { useParams } from 'next/navigation';
+
+import React from 'react';
+
+import { CreateFolderButton } from '@/features/meter-management/meter-management-left-section/ui/create-folder-button';
+
 import {
-  IconFolder,
-  IconInfoCircle,
-  IconPencil,
-  IconRecharging,
-  IconRefresh,
-  IconTrash
-} from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
-import { useQueryState } from "nuqs";
-import React from "react";
-import { synchronizationConcentrator } from "../api/device-meter-api";
-import { deleteFolder } from "../api/meter-management-api";
-import { useFolderStructureTreeStore } from "../lib/config-structure-tree";
+	OptionsMenuButton,
+	SELECTED_METER,
+	showErrorNotification,
+	showLoadingNotification,
+	showSuccessNotification,
+} from '@/shared';
+
+import { synchronizationConcentrator } from '../api/device-meter-api';
+import { deleteFolder } from '../api/meter-management-api';
+import { useFolderStructureTreeStore } from '../lib/config-structure-tree';
 import {
-  CreateFolderType,
-  FolderStructure,
-  UpdateFolderType,
-} from "../types/meter-management-type";
+	CreateFolderType,
+	FolderStructure,
+	UpdateFolderType,
+} from '../types/meter-management-type';
 
 const RenderStructureItem = ({
-  node,
-  isEditable,
-  activeKey,
-  openCreateModal,
-  openEditModal,
+	node,
+	isEditable,
+	activeKey,
+	openCreateModal,
+	openEditModal,
 }: {
-  node: FolderStructure;
-  isEditable: boolean;
-  activeKey: string | null;
-  openCreateModal?: (createNode: CreateFolderType) => void;
-  openEditModal?: (updateNode: UpdateFolderType) => void;
+	node: FolderStructure;
+	isEditable: boolean;
+	activeKey: string | null;
+	openCreateModal?: (createNode: CreateFolderType) => void;
+	openEditModal?: (updateNode: UpdateFolderType) => void;
 }) => {
-  const {
-    removeNode,
-    openConcentratorInfoDrawer,
-    setOpenedConcentratorInfoDrawerId,
-  } = useFolderStructureTreeStore();
-  const theme = useMantineTheme();
-  const queryClient = useQueryClient();
-  const { meterType } = useParams();
+	const {
+		removeNode,
+		openConcentratorInfoDrawer,
+		setOpenedConcentratorInfoDrawerId,
+	} = useFolderStructureTreeStore();
+	const theme = useMantineTheme();
+	const queryClient = useQueryClient();
+	const { meterType } = useParams();
 
-  const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
-    defaultValue: "",
-  });
+	const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
+		defaultValue: '',
+	});
 
-  const { mutate: synchronizationConcentratorMutation } = useMutation({
-    mutationKey: ["synchronizationConcentrator"],
-    mutationFn: synchronizationConcentrator,
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "synchronization-concentrator",
-        notificationProps: {
-          title: "Успешно",
-          message: "Синхронизация концентратора",
-        },
-      });
-    },
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "synchronization-concentrator",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Ошибка при синхронизации концентратора",
-        },
-      });
-    },
-  });
+	const { mutate: synchronizationConcentratorMutation } = useMutation({
+		mutationKey: ['synchronizationConcentrator'],
+		mutationFn: synchronizationConcentrator,
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'synchronization-concentrator',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Синхронизация концентратора',
+				},
+			});
+		},
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'synchronization-concentrator',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Ошибка при синхронизации концентратора',
+				},
+			});
+		},
+	});
 
-  const handleSynchronizationConcentrator = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "synchronization-concentrator",
-        title: "Синхронизация концентратора",
-        message: "Пожалуйста, подождите...",
-      },
-    });
-    await synchronizationConcentratorMutation({
-      deviceTypeCode: node.deviceTypeCode,
-      folderId: node.id,
-    });
-  };
+	const handleSynchronizationConcentrator = async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'synchronization-concentrator',
+				title: 'Синхронизация концентратора',
+				message: 'Пожалуйста, подождите...',
+			},
+		});
+		await synchronizationConcentratorMutation({
+			deviceTypeCode: node.deviceTypeCode,
+			folderId: node.id,
+		});
+	};
 
-  const { children, type } = node;
+	const { children, type } = node;
 
-  const { mutate: deleteFolderMutation } = useMutation({
-    mutationKey: ["deleteFolder"],
-    mutationFn: deleteFolder,
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "delete-folder",
-        notificationProps: {
-          title: "Успешно",
-          message: "Папка удалена",
-        },
-      });
-      removeNode(node.id);
-      queryClient.invalidateQueries({
-        queryKey: ["meter-management-tree", meterType],
-      });
-    },
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "delete-folder",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Ошибка при удалении папки",
-        },
-      });
-    },
-  });
+	const { mutate: deleteFolderMutation } = useMutation({
+		mutationKey: ['deleteFolder'],
+		mutationFn: deleteFolder,
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'delete-folder',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Папка удалена',
+				},
+			});
+			removeNode(node.id);
+			queryClient.invalidateQueries({
+				queryKey: ['meter-management-tree', meterType],
+			});
+		},
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'delete-folder',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Ошибка при удалении папки',
+				},
+			});
+		},
+	});
 
-  const openConfirmDeleteModal = () => {
-    openConfirmModal({
-      title: "Удалить папку",
-      children: "Вы уверены, что хотите удалить папку?",
-      labels: {
-        confirm: "Удалить",
-        cancel: "Отменить",
-      },
-      onConfirm: handleDeleteFolder,
-    });
-  };
+	const openConfirmDeleteModal = () => {
+		openConfirmModal({
+			title: 'Удалить папку',
+			children: 'Вы уверены, что хотите удалить папку?',
+			labels: {
+				confirm: 'Удалить',
+				cancel: 'Отменить',
+			},
+			onConfirm: handleDeleteFolder,
+		});
+	};
 
-  const handleDeleteFolder = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "delete-folder",
-        title: "Удаление папки",
-        message: "Пожалуйста, подождите...",
-      },
-    });
-    await deleteFolderMutation({
-      id: node.id,
-      deviceTypeCode: node.deviceTypeCode,
-    });
-  };
+	const handleDeleteFolder = async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'delete-folder',
+				title: 'Удаление папки',
+				message: 'Пожалуйста, подождите...',
+			},
+		});
+		await deleteFolderMutation({
+			id: node.id,
+			deviceTypeCode: node.deviceTypeCode,
+		});
+	};
 
-  return (
-    <Group
-      wrap="nowrap"
-      px="xs"
-      gap={5}
-      justify="space-between"
-      align="center"
-      style={{
-        width: "100%",
-        height: "100%",
+	return (
+		<Group
+			wrap="nowrap"
+			px="xs"
+			gap={5}
+			justify="space-between"
+			align="center"
+			style={{
+				position: 'relative',
+				zIndex: 10,
+				width: '100%',
+				height: '100%',
+				cursor: 'pointer',
+				borderRadius: 'var(--mantine-radius-xs)',
+				backgroundColor:
+					activeKey === node.id.toString()
+						? theme.colors.blue[1]
+						: 'transparent',
+			}}
+		>
+			<Group gap={5} justify="space-between" align="center" wrap="nowrap">
+				<ThemeIcon variant="light" color="gray" size="md">
+					{node.type === 'folder' ? (
+						<IconFolder size={18} />
+					) : (
+						<IconRecharging size={18} />
+					)}
+				</ThemeIcon>
+				<Tooltip
+					label={
+						node.type === 'folder'
+							? node.detail.title
+							: `${node.detail.ip}:${node.detail.port}`
+					}
+					position="top"
+					withArrow
+				>
+					<Text maw={200} size="sm" truncate style={{ minWidth: 0 }}>
+						{node.type === 'folder'
+							? node.detail.title
+							: `${node.detail.ip}:${node.detail.port}`}
+					</Text>
+				</Tooltip>
+			</Group>
 
-        cursor: "pointer",
-        borderRadius: "var(--mantine-radius-xs)",
-        backgroundColor:
-          activeKey === node.id.toString()
-            ? theme.colors.blue[1]
-            : "transparent",
-      }}
-    >
-      <Group gap={5} justify="space-between" align="center" wrap="nowrap">
-        <ThemeIcon variant="light" color="gray" size="md">
-          {node.type === "folder" ? (
-            <IconFolder size={18} />
-          ) : (
-            <IconRecharging size={18} />
-          )}
-        </ThemeIcon>
-        <Tooltip
-          label={
-            node.type === "folder"
-              ? node.detail.title
-              : `${node.detail.ip}:${node.detail.port}`
-          }
-          position="top"
-          withArrow
-        >
-          <Text maw={200} truncate size="sm">
-            {node.type === "folder"
-              ? node.detail.title
-              : `${node.detail.ip}:${node.detail.port}`}
-          </Text>
-        </Tooltip>
-      </Group>
-
-      <Group gap={0}>
-        {node.type === "folder" && (
-          <CreateFolderButton variant="icon" id={node.id} />
-        )}
-        <OptionsMenuButton
-          menuItems={
-            <>
-              <Menu.Item
-                onClick={() =>
-                  openEditModal &&
-                  openEditModal({
-                    id: node.id,
-                    title: node.detail.title ?? "",
-                    type: node.type,
-                    ip: node.detail.ip ?? "",
-                    port: node.detail.port ?? "",
-                    parentId: node.parentId,
-                    deviceTypeCode: node.deviceTypeCode,
-                  })
-                }
-                leftSection={<IconPencil size={14} />}
-              >
-                Редактировать
-              </Menu.Item>
-              {type === "concentrator" && (
-                <Menu.Item
-                  leftSection={<IconRefresh size={14} />}
-                  onClick={handleSynchronizationConcentrator}
-                >
-                  Обновить список
-                </Menu.Item>
-              )}
-              {type === "concentrator" && (
-                <Menu.Item
-                  leftSection={<IconInfoCircle size={14} />}
-                  onClick={() => {
-                    setOpenedConcentratorInfoDrawerId(node.id);
-                    openConcentratorInfoDrawer();
-                  }}
-                >
-                  Информация
-                </Menu.Item>
-              )}
-              <Menu.Item
-                leftSection={<IconTrash size={14} />}
-                onClick={openConfirmDeleteModal}
-              >
-                Удалить
-              </Menu.Item>
-            </>
-          }
-        />
-      </Group>
-    </Group>
-  );
+			<Group
+				gap={0}
+				style={{
+					position: 'absolute',
+					right: 0,
+					top: 0,
+					bottom: 0,
+					zIndex: 10000,
+					//backgroundColor: 'red',
+					//#f3f3f4
+				}}
+			>
+				{node.type === 'folder' && (
+					<CreateFolderButton variant="icon" id={node.id} />
+				)}
+				<OptionsMenuButton
+					variant="light"
+					menuItems={
+						<>
+							<Menu.Item
+								onClick={() =>
+									openEditModal &&
+									openEditModal({
+										id: node.id,
+										title: node.detail.title ?? '',
+										type: node.type,
+										ip: node.detail.ip ?? '',
+										port: node.detail.port ?? '',
+										parentId: node.parentId,
+										deviceTypeCode: node.deviceTypeCode,
+									})
+								}
+								leftSection={<IconPencil size={14} />}
+							>
+								Редактировать
+							</Menu.Item>
+							{type === 'concentrator' && (
+								<Menu.Item
+									leftSection={<IconRefresh size={14} />}
+									onClick={handleSynchronizationConcentrator}
+								>
+									Обновить список
+								</Menu.Item>
+							)}
+							{type === 'concentrator' && (
+								<Menu.Item
+									leftSection={<IconInfoCircle size={14} />}
+									onClick={() => {
+										setOpenedConcentratorInfoDrawerId(node.id);
+										openConcentratorInfoDrawer();
+									}}
+								>
+									Информация
+								</Menu.Item>
+							)}
+							<Menu.Item
+								leftSection={<IconTrash size={14} />}
+								onClick={openConfirmDeleteModal}
+							>
+								Удалить
+							</Menu.Item>
+						</>
+					}
+				/>
+			</Group>
+		</Group>
+	);
 };
 
 export const StructureItem = React.memo(RenderStructureItem);

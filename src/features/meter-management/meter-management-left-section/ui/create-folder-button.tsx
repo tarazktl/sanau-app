@@ -52,6 +52,7 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
         <Menu.Target>
           {variant === "default" ? (
             <Button
+            
               disabled={!deviceType}
               leftSection={<IconPlus size={ICON_SIZE} />}
               fullWidth

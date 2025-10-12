@@ -83,7 +83,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
               highlightOnHover
               withBorder
               style={{
-                height: `calc(100vh - 240px)`,
+                height: `calc(100vh - 100px)`,
               }}
               withColumnBorders
               columns={[

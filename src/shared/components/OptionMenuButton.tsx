@@ -18,6 +18,7 @@ export interface IOptionsMenuButton {
     ? FactoryPayload["variant"] | (string & {})
     : string;
   buttonSize?: MantineSize | (string & {}) | number;
+  buttonColor?: string;
 }
 
 export const OptionsMenuButton: TReactFC<IOptionsMenuButton> = ({
@@ -27,6 +28,7 @@ export const OptionsMenuButton: TReactFC<IOptionsMenuButton> = ({
   trigger = "click",
   variant = "subtle",
   buttonSize = "md",
+  buttonColor = "gray",
 }) => {
   return (
     <Menu shadow="md" width={width} position="bottom-start" trigger={trigger}>
@@ -34,7 +36,7 @@ export const OptionsMenuButton: TReactFC<IOptionsMenuButton> = ({
         <ActionIcon
           variant={variant}
           size={buttonSize}
-          color="gray"
+          color={buttonColor}
           onClick={(event) => event.stopPropagation()}
         >
           {icon}
