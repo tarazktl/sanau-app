@@ -58,7 +58,9 @@ export const ReadoutMeterTable: TReactFC = () => {
 		queryFn: () =>
 			getReadoutMeters({
 				meterId: selectedMeterIdFromStructure || '',
-				searchText: searchText ? searchText : queryParams.searchQueryText,
+				searchText: selectedMeterIdFromStructure
+					? searchText
+					: queryParams.searchQueryText,
 				searchField,
 				meterStatus,
 				page,
