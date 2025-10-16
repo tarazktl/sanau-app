@@ -16,9 +16,13 @@ import { meterTypeTabOptions } from './lib/meter-type-tab-options';
 
 interface MeterTypeTabsProps {
 	path: string;
+	finalPath?: string;
 }
 
-export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({ path }) => {
+export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
+	path,
+	finalPath,
+}) => {
 	const router = useRouter();
 	const { meterType } = useParams();
 
@@ -30,7 +34,13 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({ path }) => {
 	const viewedTabs = serviceData?.filter((item) => item.active === true);
 
 	const setQueryParamValue = (meterType: string) => {
-		router.push(`/${path}/${meterType}`);
+		if (finalPath) {
+			router.push(`/${finalPath.replace('meterType', meterType as string)}`);
+		} else {
+			router.push(`/${path}/${meterType}`);
+		}
+
+		// router.push(`/${path.replace('${meterType}', meterType)}${lastPath ? `/${lastPath}` : ''}`);
 		//deleteQueryParam(["page", "searchText", "searchField", "selectedStructure"]);
 	};
 
