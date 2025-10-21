@@ -27,6 +27,7 @@ import {
 	updateStructure,
 } from '@/entities/configuration/api/configuration-api';
 import { useConfigTreeStore } from '@/entities/configuration/lib/config-structure-tree';
+import { useConfigTreeRefresh } from '@/entities/configuration/lib/use-config-tree-refresh';
 import {
 	uploadDocument,
 	uploadPhoto,
@@ -72,6 +73,7 @@ function EditConfigStructureModalComponent({
 
 	const { parentId, parentName, structureName, key, icon } =
 		innerProps.formProps || {};
+	const refresh = useConfigTreeRefresh();
 
 	const { mutate: addNewStructure } = useMutation({
 		mutationKey: ['addStructure'],
@@ -98,6 +100,18 @@ function EditConfigStructureModalComponent({
 					title: 'Успешно',
 					message: 'Группа добавлена',
 				},
+			});
+			refresh({
+				type: 'add',
+				parentKey: parentId ? parentId : null,
+				node: {
+					...data, // важно: shape как у IConfigType
+					icon: form.values.icon ?? 'map',
+					title: form.values.title as string,
+					children: [],
+					isGroup: true, // если это группа
+				},
+				selectId: data.key,
 			});
 			queryClient.invalidateQueries({
 				queryKey: ['configStructure-edit', meterType],
@@ -126,6 +140,13 @@ function EditConfigStructureModalComponent({
 					title: 'Успешно',
 					message: 'Группа обновлена',
 				},
+			});
+
+			refresh({
+				type: 'update',
+				key: data.key ?? key,
+				newTitle: form.values.title,
+				selectId: data.key ?? key,
 			});
 
 			useConfigTreeStore

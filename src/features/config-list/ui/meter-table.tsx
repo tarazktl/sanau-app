@@ -106,7 +106,7 @@ export const MeterTable: TReactFC<MeterTableProps> = ({
       highlightOnHover
       borderRadius="xs"
       style={{
-        height: "calc(100vh - 285px)",
+        height: "calc(100vh - 275px)",
       }}
       selectedRecords={selectedRecords}
       onSelectedRecordsChange={handleSelectRecords}

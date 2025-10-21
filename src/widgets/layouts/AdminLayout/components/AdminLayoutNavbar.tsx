@@ -19,14 +19,17 @@ import {
 } from '@mantine/core';
 import { useClickOutside, useMediaQuery } from '@mantine/hooks';
 import { IconX } from '@tabler/icons-react';
+import { useQuery } from '@tanstack/react-query';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 
 import { useState } from 'react';
 
-import { IconHome, TReactFC } from '@/shared';
+import { getStructureList } from '@/entities/configuration/api/configuration-api';
+
+import { IconHome, TMeterType, TReactFC } from '@/shared';
 import { useBurgerStore } from '@/shared/utils/burger-store';
 
 import {
@@ -42,6 +45,13 @@ export const AdminLayoutNavbar: TReactFC = () => {
 	const pathname = usePathname();
 	const { opened, toggle } = useBurgerStore();
 	const isMobile = useMediaQuery('(max-width: 48em)');
+	const { meterType } = useParams();
+	const { data, isLoading } = useQuery({
+		queryKey: ['configStructure-edit', 'electric'],
+		queryFn: () => getStructureList(meterType as TMeterType),
+		//enabled: !!meterType,
+	});
+
 	return (
 		<AppShellNavbar p="xs" bg="#E9EEF3" zIndex={100} pt="xs" withBorder={false}>
 			<AppShellSection
