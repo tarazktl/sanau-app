@@ -26,6 +26,8 @@ import { Caret } from './IconCaret';
 
 // entities/configuration/ui/ConfigTreeRow.tsx
 
+// entities/configuration/ui/ConfigTreeRow.tsx
+
 // ты уже его показал — используй тот же
 
 type RowProps = NodeRendererProps<IConfigType> & {
@@ -33,7 +35,7 @@ type RowProps = NodeRendererProps<IConfigType> & {
 	selectedKey?: string | null;
 	onAddGroup: (parentKey: string | null) => void;
 	onEditGroup: (name: string | null, key: string, icon: string | null) => void;
-	onDeleteNode: (key: string) => void;
+	onDeleteNode: (key: string, parentKey: string | null) => void;
 
 	__searchMatchSet?: Set<string>; // ⬅️ добавили
 };
@@ -167,7 +169,12 @@ function RowImpl(props: RowProps) {
 							<Menu.Item
 								color="red"
 								leftSection={<IconTrash size={16} />}
-								onClick={() => onDeleteNode(s.key)}
+								onClick={() =>
+									onDeleteNode(
+										s.key,
+										(node.parent?.id as string | undefined) ?? null // ← parentId тут
+									)
+								}
 							>
 								Удалить
 							</Menu.Item>

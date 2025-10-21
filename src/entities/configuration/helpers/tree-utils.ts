@@ -32,18 +32,18 @@ export function updateTitle<T extends Keyed>(
 	);
 }
 
-export function removeNode<T extends Keyed>(
-	nodes: Array<TreeNode<T>>,
-	key: string
-): Array<TreeNode<T>> {
-	const walk = (arr: Array<TreeNode<T>>): Array<TreeNode<T>> =>
-		arr
-			.filter((n) => n.key !== key)
-			.map((n) =>
-				n.children?.length ? { ...n, children: walk(n.children) } : n
-			);
-	return walk(nodes);
-}
+// export function removeNode<T extends Keyed>(
+// 	nodes: Array<TreeNode<T>>,
+// 	key: string
+// ): Array<TreeNode<T>> {
+// 	const walk = (arr: Array<TreeNode<T>>): Array<TreeNode<T>> =>
+// 		arr
+// 			.filter((n) => n.key !== key)
+// 			.map((n) =>
+// 				n.children?.length ? { ...n, children: walk(n.children) } : n
+// 			);
+// 	return walk(nodes);
+// }
 
 export function moveInTree<T extends Keyed>(
 	tree: Array<TreeNode<T>>,
@@ -101,3 +101,15 @@ function insertInto<T extends Keyed>(
 
 const clamp = (v: number, min: number, max: number) =>
 	Math.max(min, Math.min(max, v));
+
+
+export function removeNode<T extends { key: string }>(
+    nodes: Array<T & { children?: any[] }>,
+    key: string
+  ): Array<T & { children?: any[] }> {
+    const walk = (arr: any[]): any[] =>
+      arr
+        .filter((n) => n.key !== key)
+        .map((n) => (n.children?.length ? { ...n, children: walk(n.children) } : n));
+    return walk(nodes);
+  }
