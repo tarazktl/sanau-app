@@ -166,7 +166,7 @@ function EditConfigStructureModalComponent({
 	const form = useForm({
 		initialValues: {
 			title: structureName ? structureName : '',
-			icon: icon ? icon : '',
+			icon: icon ? icon : 'map',
 		},
 	});
 
@@ -222,7 +222,7 @@ function EditConfigStructureModalComponent({
 			<Select
 				data={[
 					{
-						value: 'folder',
+						value: 'map',
 						label: 'Папка',
 					},
 					{
@@ -235,6 +235,8 @@ function EditConfigStructureModalComponent({
 					},
 				]}
 				{...form.getInputProps('icon')}
+				label="Выберите тип"
+				placeholder="Выберите тип"
 				mb="md"
 			/>
 
