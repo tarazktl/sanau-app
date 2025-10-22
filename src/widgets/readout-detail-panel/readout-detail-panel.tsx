@@ -61,7 +61,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 	const token = useQueryParam('token');
 	const period = useQueryParam('period') ?? 'DAILY';
 	const param = useQueryParam('param') ?? 'ALL';
-
+	const searchQueryText = useQueryParam('searchQueryText');
 	const [isSelectAll] = useQueryState(
 		IS_SELECTED_ALL,
 		parseAsBoolean.withDefault(false)
@@ -246,7 +246,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 				<Group justify="space-between">
 					<HeaderTitle
 						title="Считывание показаний"
-						href={`/readout/${meterType}?selectedStructure=${selectedStructure}`}
+						href={`/readout/${meterType}?selectedStructure=${selectedStructure}&searchQueryText=${searchQueryText}`}
 					/>
 					<Group wrap="nowrap" w={isMobile ? '100%' : 'auto'}>
 						<Button
