@@ -27,18 +27,30 @@ export const AdminLayoutHeader: TReactFC = ({ ref }) => {
 			}}
 		>
 			<AdminLayoutBodyContainer withPadding>
-				<Group
+				{/* <Group
 					gap={0}
 					wrap="nowrap"
 					align="flex-start"
-					justify="flex-start"
+					justify="space-between"
 					ref={ref}
 					w="100%"
-				>
+					style={{
+						width: '100%',
+						maxWidth: '100%',
+						display: 'grid',
+						gridTemplateColumns: '1fr 1fr',
+						gridTemplateRows: '1fr',
+						gridTemplateAreas: `
+							"left right"
+						`,
+					}}
+				> */}
+				<Box ref={ref} w="100%">
 					<Box id={ADMIN_LAYOUT_HEADER_PORTAL_ID} key={pathname}>
 						{/* Header section */}
 					</Box>
-				</Group>
+				</Box>
+				{/* </Group> */}
 			</AdminLayoutBodyContainer>
 		</AppShell.Header>
 	);

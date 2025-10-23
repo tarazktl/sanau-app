@@ -88,8 +88,8 @@ export const getMeter = async ({
 	{
 		title: string;
 		value: string;
-    frequencyReading: number;
-    frequencySynchronization: string[];
+		frequencyReading: number;
+		frequencySynchronization: string[];
 	}[]
 > => {
 	const baseApi = await getBaseApi();
@@ -320,5 +320,88 @@ export const updateFrequencySynchronization = async ({
 			id,
 			frequencySynchronization,
 		},
+	});
+};
+
+// reloadUspdMeterList: builder.mutation<
+// void,
+// {
+//   ip: string;
+//   port: string;
+// }
+// >({
+// query: (body) => ({
+//   url: `/admin-system/update/concentrator/meters`,
+//   method: 'POST',
+//   body,
+// }),
+// transformErrorResponse: (response) => {
+//   const errorResponse: TRtkQueryErrorResponse = {};
+
+//   const responseData = response.data as { message: string };
+
+//   errorResponse.message = responseData.message;
+
+//   return errorResponse;
+// },
+
+export const reloadUspdMeterList = async ({
+	ip,
+	port,
+}: {
+	ip: string;
+	port: string;
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`admin-system/update/concentrator/meters`, {
+		method: 'POST',
+		body: {
+			ip,
+			port,
+		},
+	});
+};
+
+// ⬇️ вверху: импорт для FormData не нужен, но пригодится тип
+export type UploadPersonsExcelType =
+	| 'gprs'
+	| 'network'
+	| 'uspd'
+	| 'dinrail'
+	| 'otan'
+	| 'bluetooth'
+	| 'water-lorawan'
+	| 'gas-2'
+	| 'dlms-uspd'
+	| 'dlms-otan'
+	| 'dlms-otan-dynamic'
+	| 'alpha-meter'
+	| 'warm';
+
+export type ReportImportResponse = {
+	totalCount: number;
+	success: number;
+	// при необходимости добавьте ещё поля из бэка (ошибки/лог и т.д.)
+};
+
+export const uploadPersonsExcel = async ({
+	file,
+	type,
+	folderId,
+}: {
+	file: File;
+	type: UploadPersonsExcelType;
+	folderId: string;
+}): Promise<ReportImportResponse> => {
+	const baseApi = await getBaseApi();
+	const formData = new FormData();
+	formData.append('file', file);
+	formData.append('type', type);
+	formData.append('folderId', folderId);
+
+	return baseApi('upload/excel/user-info', {
+		method: 'POST',
+		body: formData,
+		// fetch-instance уже должен уметь с FormData (не ставьте Content-Type вручную)
 	});
 };
