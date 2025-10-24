@@ -1,162 +1,182 @@
-import { UploadAttachmentModal } from "@/widgets/modals/upload-attachment-modal/upload-attachment-modal";
+import { BillingModal } from '@/widgets/modals/billing-modal/billing-modal';
+import { CoefTransformModal } from '@/widgets/modals/coef-transform-modal/coef-transform-modal';
+import { CreateFolderModal } from '@/widgets/modals/create-folder-modal/create-folder-modal';
+import { CreateMeterModal } from '@/widgets/modals/create-meter-modal/create-meter-modal';
+import { EditConfigStructureModal } from '@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal';
+import { EditDeviceIpModal } from '@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal';
+import { ExportModal } from '@/widgets/modals/export-report-modal/export-report-modal';
+import { ImportReportModal } from '@/widgets/modals/import-report/import-report.modal';
+import { RelayHistoryUploadModal } from '@/widgets/modals/relay-history-modal/UploadReleTemlate';
+import { RelayHistoryModal } from '@/widgets/modals/relay-history-modal/relay-history-modal';
+import { ConfigSettingsModal } from '@/widgets/modals/settings-config-modal/settings-config-modal';
+import { UpdateMeterModal } from '@/widgets/modals/update-meter-modal/update-meter-modal';
+import { RelayUpdateModal } from '@/widgets/modals/update-relay-modal/update-relay.modal';
+import { UploadAttachmentModal } from '@/widgets/modals/upload-attachment-modal/upload-attachment-modal';
 
-import { OpenContextModal } from "@/shared/types";
+import { OpenContextModal } from '@/shared/types';
 
-import { styles } from "./modal-styles";
-import { RelayHistoryModal } from "@/widgets/modals/relay-history-modal/relay-history-modal";
-import { ConfigSettingsModal } from "@/widgets/modals/settings-config-modal/settings-config-modal";
-import { EditConfigStructureModal } from "@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal";
-import { CreateFolderModal } from "@/widgets/modals/create-folder-modal/create-folder-modal";
-import { UpdateMeterModal } from "@/widgets/modals/update-meter-modal/update-meter-modal";
-import { CreateMeterModal } from "@/widgets/modals/create-meter-modal/create-meter-modal";
-import { CoefTransformModal } from "@/widgets/modals/coef-transform-modal/coef-transform-modal";
-import { BillingModal } from "@/widgets/modals/billing-modal/billing-modal";
-import { ExportModal } from "@/widgets/modals/export-report-modal/export-report-modal";
-import { RelayHistoryUploadModal } from "@/widgets/modals/relay-history-modal/UploadReleTemlate";
-import { RelayUpdateModal } from "@/widgets/modals/update-relay-modal/update-relay.modal";
-import { EditDeviceIpModal } from "@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal";
+import { styles } from './modal-styles';
+
 export const globalModalList = {
-  [UploadAttachmentModal.id]: UploadAttachmentModal.Component,
-  [RelayHistoryModal.id]: RelayHistoryModal.Component,
-  [RelayHistoryUploadModal.id]: RelayHistoryUploadModal.Component,
-  [ConfigSettingsModal.id]: ConfigSettingsModal.Component,
-  [EditConfigStructureModal.id]: EditConfigStructureModal.Component,
-  [CreateFolderModal.id]: CreateFolderModal.Component,
-  [UpdateMeterModal.id]: UpdateMeterModal.Component,
-  [CreateMeterModal.id]: CreateMeterModal.Component,
-  [CoefTransformModal.id]: CoefTransformModal.Component,
-  [BillingModal.id]: BillingModal.Component,
-  [ExportModal.id]: ExportModal.Component,
-  [RelayUpdateModal.id]: RelayUpdateModal.Component,
-  [EditDeviceIpModal.id]: EditDeviceIpModal.Component,
+	[UploadAttachmentModal.id]: UploadAttachmentModal.Component,
+	[RelayHistoryModal.id]: RelayHistoryModal.Component,
+	[RelayHistoryUploadModal.id]: RelayHistoryUploadModal.Component,
+	[ConfigSettingsModal.id]: ConfigSettingsModal.Component,
+	[EditConfigStructureModal.id]: EditConfigStructureModal.Component,
+	[CreateFolderModal.id]: CreateFolderModal.Component,
+	[UpdateMeterModal.id]: UpdateMeterModal.Component,
+	[CreateMeterModal.id]: CreateMeterModal.Component,
+	[CoefTransformModal.id]: CoefTransformModal.Component,
+	[BillingModal.id]: BillingModal.Component,
+	[ExportModal.id]: ExportModal.Component,
+	[RelayUpdateModal.id]: RelayUpdateModal.Component,
+	[EditDeviceIpModal.id]: EditDeviceIpModal.Component,
+	[ImportReportModal.id]: ImportReportModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
 
 type ModalDict = {
-  [UploadAttachmentModal.id]: React.ComponentProps<
-    typeof UploadAttachmentModal.Component
-  >["innerProps"];
-  [RelayHistoryModal.id]: React.ComponentProps<
-    typeof RelayHistoryModal.Component
-  >["innerProps"];
-  [RelayHistoryUploadModal.id]: React.ComponentProps<
-    typeof RelayHistoryUploadModal.Component
-  >["innerProps"];
-  [ConfigSettingsModal.id]: React.ComponentProps<
-    typeof ConfigSettingsModal.Component
-  >["innerProps"];
-  [EditConfigStructureModal.id]: React.ComponentProps<
-    typeof EditConfigStructureModal.Component
-  >["innerProps"];
-  [CreateFolderModal.id]: React.ComponentProps<
-    typeof CreateFolderModal.Component
-  >["innerProps"];
-  [UpdateMeterModal.id]: React.ComponentProps<
-    typeof UpdateMeterModal.Component
-  >["innerProps"];
-  [CreateMeterModal.id]: React.ComponentProps<
-    typeof CreateMeterModal.Component
-  >["innerProps"];
-  [CoefTransformModal.id]: React.ComponentProps<
-    typeof CoefTransformModal.Component
-  >["innerProps"];
-  [BillingModal.id]: React.ComponentProps<typeof BillingModal.Component>["innerProps"];
-  [ExportModal.id]: React.ComponentProps<typeof ExportModal.Component>["innerProps"];
-  [RelayUpdateModal.id]: React.ComponentProps<typeof RelayUpdateModal.Component>["innerProps"];
-  [EditDeviceIpModal.id]: React.ComponentProps<typeof EditDeviceIpModal.Component>["innerProps"];
+	[UploadAttachmentModal.id]: React.ComponentProps<
+		typeof UploadAttachmentModal.Component
+	>['innerProps'];
+	[RelayHistoryModal.id]: React.ComponentProps<
+		typeof RelayHistoryModal.Component
+	>['innerProps'];
+	[RelayHistoryUploadModal.id]: React.ComponentProps<
+		typeof RelayHistoryUploadModal.Component
+	>['innerProps'];
+	[ConfigSettingsModal.id]: React.ComponentProps<
+		typeof ConfigSettingsModal.Component
+	>['innerProps'];
+	[EditConfigStructureModal.id]: React.ComponentProps<
+		typeof EditConfigStructureModal.Component
+	>['innerProps'];
+	[CreateFolderModal.id]: React.ComponentProps<
+		typeof CreateFolderModal.Component
+	>['innerProps'];
+	[UpdateMeterModal.id]: React.ComponentProps<
+		typeof UpdateMeterModal.Component
+	>['innerProps'];
+	[CreateMeterModal.id]: React.ComponentProps<
+		typeof CreateMeterModal.Component
+	>['innerProps'];
+	[CoefTransformModal.id]: React.ComponentProps<
+		typeof CoefTransformModal.Component
+	>['innerProps'];
+	[BillingModal.id]: React.ComponentProps<
+		typeof BillingModal.Component
+	>['innerProps'];
+	[ExportModal.id]: React.ComponentProps<
+		typeof ExportModal.Component
+	>['innerProps'];
+	[RelayUpdateModal.id]: React.ComponentProps<
+		typeof RelayUpdateModal.Component
+	>['innerProps'];
+	[EditDeviceIpModal.id]: React.ComponentProps<
+		typeof EditDeviceIpModal.Component
+	>['innerProps'];
+	[ImportReportModal.id]: React.ComponentProps<
+		typeof ImportReportModal.Component
+	>['innerProps'];
 };
 
 export type ModalInnerProps<T extends AppModals> = ModalDict[T];
 
 export const APP_MODALS_DEFAULT_PROPS: {
-  [key in AppModals]: OpenContextModal;
+	[key in AppModals]: OpenContextModal;
 } = {
-  [UploadAttachmentModal.id]: {
-    modal: UploadAttachmentModal.id,
-    size: 480,
-    styles,
-  },
-  [RelayUpdateModal.id]: {
-    modal: RelayUpdateModal.id,
-    size: 480,
-    styles,
-  },
-  [RelayHistoryModal.id]: {
-    modal: RelayHistoryModal.id,
-    size: 800,
-    styles,
-  },
-  [RelayHistoryUploadModal.id]: {
-    modal: RelayHistoryUploadModal.id,
-    size: 800,
-    styles,
-  },
-  [ConfigSettingsModal.id]: {
-    modal: ConfigSettingsModal.id,
-    size: 800,
-    styles,
-  },
-  [EditConfigStructureModal.id]: {
-    modal: EditConfigStructureModal.id,
-    size: 480,
-    styles,
-  },
-  [CreateFolderModal.id]: {
-    modal: CreateFolderModal.id,
-    size: 480,
-    styles,
-  },
-  [EditDeviceIpModal.id]: {
-    modal: EditDeviceIpModal.id,
-    size: 480,
-    styles,
-  },
-  [UpdateMeterModal.id]: {
-    modal: UpdateMeterModal.id,
-    size: 850,
-    styles,
-  },
-  [CreateMeterModal.id]: {
-    modal: CreateMeterModal.id,
-    size: 550,
-    styles,
-  },
-  [ExportModal.id]: {
-    modal: ExportModal.id,
-    size: 550,
-    styles,
-  },
-  [CoefTransformModal.id]: {
-    modal: CoefTransformModal.id,
-    size: 400,
-    styles,
-  },
-  [BillingModal.id]: {
-    modal: BillingModal.id,
-    size: 800,
-    styles,
-  },
+	[UploadAttachmentModal.id]: {
+		modal: UploadAttachmentModal.id,
+		size: 480,
+		styles,
+	},
+	[RelayUpdateModal.id]: {
+		modal: RelayUpdateModal.id,
+		size: 480,
+		styles,
+	},
+	[RelayHistoryModal.id]: {
+		modal: RelayHistoryModal.id,
+		size: 800,
+		styles,
+	},
+	[RelayHistoryUploadModal.id]: {
+		modal: RelayHistoryUploadModal.id,
+		size: 800,
+		styles,
+	},
+	[ConfigSettingsModal.id]: {
+		modal: ConfigSettingsModal.id,
+		size: 800,
+		styles,
+	},
+	[EditConfigStructureModal.id]: {
+		modal: EditConfigStructureModal.id,
+		size: 480,
+		styles,
+	},
+	[CreateFolderModal.id]: {
+		modal: CreateFolderModal.id,
+		size: 480,
+		styles,
+	},
+	[EditDeviceIpModal.id]: {
+		modal: EditDeviceIpModal.id,
+		size: 480,
+		styles,
+	},
+	[UpdateMeterModal.id]: {
+		modal: UpdateMeterModal.id,
+		size: 850,
+		styles,
+	},
+	[CreateMeterModal.id]: {
+		modal: CreateMeterModal.id,
+		size: 550,
+		styles,
+	},
+	[ExportModal.id]: {
+		modal: ExportModal.id,
+		size: 550,
+		styles,
+	},
+	[CoefTransformModal.id]: {
+		modal: CoefTransformModal.id,
+		size: 400,
+		styles,
+	},
+	[BillingModal.id]: {
+		modal: BillingModal.id,
+		size: 800,
+		styles,
+	},
+	[ImportReportModal.id]: {
+		modal: ImportReportModal.id,
+		size: 800,
+		styles,
+	},
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
-  [key in AppModals]: ModalInnerProps<key>;
+	[key in AppModals]: ModalInnerProps<key>;
 } = {
-  [UploadAttachmentModal.id]: {},
-  [RelayHistoryModal.id]: {},
-  [RelayHistoryUploadModal.id]: {},
-  [ConfigSettingsModal.id]: {},
-  [EditConfigStructureModal.id]: {},
-  [CreateFolderModal.id]: {},
-  [UpdateMeterModal.id]: {},
-  [CreateMeterModal.id]: {},
-  [CoefTransformModal.id]: {},
-  [BillingModal.id]: {},
-  [ExportModal.id]: {},
-  [EditDeviceIpModal.id]: {},
-  [RelayUpdateModal.id]: {
-    id: "",
-    deviceType: "",
-    type: "relayOn" as "relayOn" | "relayOff",
-  },
+	[UploadAttachmentModal.id]: {},
+	[RelayHistoryModal.id]: {},
+	[RelayHistoryUploadModal.id]: {},
+	[ConfigSettingsModal.id]: {},
+	[EditConfigStructureModal.id]: {},
+	[CreateFolderModal.id]: {},
+	[UpdateMeterModal.id]: {},
+	[CreateMeterModal.id]: {},
+	[CoefTransformModal.id]: {},
+	[BillingModal.id]: {},
+	[ExportModal.id]: {},
+	[EditDeviceIpModal.id]: {},
+	[RelayUpdateModal.id]: {
+		id: '',
+		deviceType: '',
+		type: 'relayOn' as 'relayOn' | 'relayOff',
+	},
+	[ImportReportModal.id]: {},
 } as const;

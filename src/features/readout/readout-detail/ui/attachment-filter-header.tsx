@@ -43,8 +43,8 @@ export const AttachmentFilterHeader: TReactFC = () => {
           defaultValue={previousMonthDate.toISOString()}
           queryKey={METER_ATTACHMENT_DATE_FROM}
           label="Дата от"
-          minDate={disabledDates.from}
-          maxDate={disabledDates.to}
+         // minDate={disabledDates.from}
+          //maxDate={disabledDates.to}
         />
       </Grid.Col>
       <Grid.Col span="auto">
@@ -52,8 +52,8 @@ export const AttachmentFilterHeader: TReactFC = () => {
           defaultValue={new Date().toISOString()}
           queryKey={METER_ATTACHMENT_DATE_TO}
           label="Дата до"
-          maxDate={disabledDates.to}
-          minDate={dateFrom ? new Date(dateFrom) : disabledDates.from}
+         // maxDate={disabledDates.to}
+         // minDate={dateFrom ? new Date(dateFrom) : disabledDates.from}
         />
       </Grid.Col>
     </Grid>

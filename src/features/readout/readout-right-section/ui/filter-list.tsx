@@ -66,7 +66,7 @@ export const ReadoutFilterList: TReactFC = () => {
 					label="Дата от"
 					queryKey="dateFrom"
 					defaultValue={defaultFromISO}
-					maxDate={now()} // не в будущее
+					//maxDate={now()} // не в будущее
 				/>
 				<DateFilter
 					label="Дата до"

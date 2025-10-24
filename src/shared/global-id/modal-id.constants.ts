@@ -11,3 +11,4 @@ export const MODAL_ID_BILLING = "modal-id-billing";
 export const MODAL_ID_EXPORT_REPORT = "modal-id-export-report";
 export const MODAL_ID_RELAY_UPDATE = "modal-id-relay-update";
 export const MODAL_ID_EDIT_DEVICE_IP = "modal-id-edit-device-ip";
+export const MODAL_ID_IMPORT_REPORT = "modal-id-import-report";

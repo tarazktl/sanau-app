@@ -177,6 +177,15 @@ export const Report: TReactFC = () => {
 	const parsedDateFrom = dateFrom ? new Date(dateFrom) : undefined;
 	const parsedDateTo = dateTo ? new Date(dateTo) : undefined;
 
+	//DAILY_DATA_ARCHIVE_GQ_ALMATY
+	//DAILY_ARCHIVE
+	//DAILY_DATA_WITH_DATA_OBJECT
+
+	const onlyOneDateInput =
+		reportType === 'DAILY_DATA_ARCHIVE_GQ_ALMATY' ||
+		reportType === 'DAILY_ARCHIVE' ||
+		reportType === 'DAILY_DATA_WITH_DATA_OBJECT';
+
 	return (
 		<Paper
 			p="md"
@@ -195,18 +204,20 @@ export const Report: TReactFC = () => {
 						queryKey={REPORT_DATE_FROM}
 						label="Дата от"
 						//minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
-						//maxDate={parsedDateTo}
+						maxDate={new Date()}
 					/>
 				</Grid.Col>
-				<Grid.Col span="content">
-					<DateFilter
-						defaultValue={dateTo ?? dateToDefault.toISOString()}
-						queryKey={REPORT_DATE_TO}
-						label="Дата до"
-						//minDate={parsedDateFrom}
-						//maxDate={parsedDateFrom ? new Date(new Date(parsedDateFrom).setMonth(parsedDateFrom.getMonth() + 1)) : undefined}
-					/>
-				</Grid.Col>
+				{!onlyOneDateInput && (
+					<Grid.Col span="content">
+						<DateFilter
+							defaultValue={dateTo ?? dateToDefault.toISOString()}
+							queryKey={REPORT_DATE_TO}
+							label="Дата до"
+							minDate={dateFrom ? new Date(dateFrom) : undefined}
+							maxDate={new Date()}
+						/>
+					</Grid.Col>
+				)}
 				<Grid.Col span="content">
 					<Button
 						disabled={checkedKeys.length === 0 || reportType === null}

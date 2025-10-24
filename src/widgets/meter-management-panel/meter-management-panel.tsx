@@ -1,15 +1,23 @@
 'use client';
 
 import {
+	ActionIcon,
 	Box,
 	Button,
 	FileButton,
 	Grid,
 	Group,
+	List,
 	Paper,
+	Text,
 	Title,
+	Tooltip,
 } from '@mantine/core';
-import { IconTableImport } from '@tabler/icons-react';
+import {
+	IconDownload,
+	IconInfoCircle,
+	IconTableImport,
+} from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseAsInteger, useQueryState } from 'nuqs';
 
@@ -19,6 +27,7 @@ import { MeterManagementLeftSection } from '@/features/meter-management/meter-ma
 import { downloadExcelTemplate } from '@/features/meter-management/meter-management-right-section/lib/download-template';
 import { mapDeviceTypeToImportType } from '@/features/meter-management/meter-management-right-section/lib/import-type-map';
 import { MeterManagementRightSection } from '@/features/meter-management/meter-management-right-section/meter-management-right-section';
+import { openAppModal } from '@/features/modal/open-app-modal';
 
 import { AdminLayoutHeaderPortal } from '@/entities/admin-layout';
 import {
@@ -33,6 +42,7 @@ import {
 	showLoadingNotification,
 	showSuccessNotification,
 } from '@/shared';
+import { MODAL_ID_IMPORT_REPORT } from '@/shared/global-id/modal-id.constants';
 
 export const MeterManagementPanel: React.FC = () => {
 	const [file, setFile] = useState<File | null>(null);
@@ -76,6 +86,11 @@ export const MeterManagementPanel: React.FC = () => {
 						message: `Загружено ${res.success} из ${res.totalCount}`,
 						color: res.success !== res.totalCount ? 'red' : 'green',
 					},
+				});
+
+				openAppModal(MODAL_ID_IMPORT_REPORT, {
+					title: 'Импорт завершён',
+					innerProps: { formProps: { response: res } },
 				});
 
 				queryClient.invalidateQueries({
@@ -141,12 +156,56 @@ export const MeterManagementPanel: React.FC = () => {
 		}
 	};
 
+	// 	ℹ️ Подсказка
+	// 1️⃣ Шаблон предназначен для выгрузки данных контрагентов по выбранному ТП.
+	// 2️⃣ В шаблоне необходимо указать:
+
+	// Лицевой счёт (Л/С)
+
+	// ФИО абонента
+
+	// Адрес объекта
+
+	// 3️⃣ Затем нажмите «Импорт данных из Excel», чтобы загрузить заполненный файл в систему.
+
+	const hintContent = (
+		<div
+			style={{
+				padding: 10,
+			}}
+		>
+			<Text fw={600} mb={4}>
+				Шаблон предназначен для выгрузки данных контрагентов по выбранному ТП.
+			</Text>
+			<List spacing={4}>
+				<List.Item>1️⃣ Скачайте шаблон.</List.Item>
+				<List.Item>
+					2️⃣ Заполните его данными контрагентов (укажите лицевой счёт, ФИО
+					абонента и адрес объекта).
+				</List.Item>
+				<List.Item>
+					3️⃣ Нажмите «Импорт данных из Excel», чтобы загрузить заполненный файл
+					в систему.
+				</List.Item>
+			</List>
+		</div>
+	);
+
 	return (
 		<>
 			<AdminLayoutHeaderPortal>
 				<Group justify="space-between">
 					<HeaderTitle title="Конфигурация системы" />
-					<Group justify="end">
+					<Group justify="end" gap="xs">
+						<Button
+							//color='blue'
+							variant="light"
+							leftSection={<IconDownload size={18} />}
+							onClick={handleDownloadTemplate}
+						>
+							Скачать шаблон
+						</Button>
+
 						<FileButton
 							resetRef={resetRef}
 							onChange={(file) => file && handleUploadPersons(file)}
@@ -165,7 +224,24 @@ export const MeterManagementPanel: React.FC = () => {
 								</Button>
 							)}
 						</FileButton>
-						<Button onClick={handleDownloadTemplate}>Скачать шаблон</Button>
+						<Tooltip
+							label={hintContent}
+							multiline
+							w={320}
+							withArrow
+							openDelay={200}
+							withinPortal
+						>
+							<ActionIcon
+								//color="blue"
+								size="lg"
+								variant="light"
+								aria-label="Подсказка по импорту данных из Excel"
+								//onClick={openHintModal} // клик откроет модалку — удобно на мобильных
+							>
+								<IconInfoCircle size={18} />
+							</ActionIcon>
+						</Tooltip>
 					</Group>
 				</Group>
 			</AdminLayoutHeaderPortal>

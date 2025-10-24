@@ -19,7 +19,10 @@ import {
 	showLoadingNotification,
 	showSuccessNotification,
 } from '@/shared';
-import { MODAL_ID_CREATE_METER } from '@/shared/global-id/modal-id.constants';
+import {
+	MODAL_ID_CREATE_METER,
+	MODAL_ID_IMPORT_REPORT,
+} from '@/shared/global-id/modal-id.constants';
 
 import { downloadExcelTemplate } from './lib/download-template';
 import { mapDeviceTypeToImportType } from './lib/import-type-map';
@@ -143,7 +146,6 @@ export const MeterManagementRightSection: TReactFC = () => {
 			});
 
 			// если нужен отчёт в модалке — открой свой модал
-			// openAppModal(MODAL_ID_IMPORT_REPORT, { innerProps: { response: res } });
 		} catch (e: any) {
 			showErrorNotification({
 				updateId: 'uploadExcelPersons',

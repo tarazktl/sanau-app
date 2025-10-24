@@ -34,16 +34,16 @@ interface DateFilterProps {
 	label: string;
 	queryKey: DateKey;
 	defaultValue: string | null;
-	minDate?: Date; // глобальные границы (опционально)
-	maxDate?: Date;
+	minDate?: Date | undefined; // глобальные границы (опционально)
+	maxDate?: Date | undefined;
 }
 
 export const DateFilter: TReactFC<DateFilterProps> = ({
 	label,
 	queryKey,
 	defaultValue,
-	minDate,
-	maxDate,
+	minDate = undefined,
+	maxDate = undefined,
 }) => {
 	const [periodType] = useQueryState('period', { defaultValue: 'DAILY' });
 
@@ -121,8 +121,8 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
 	return (
 		<Picker
 			clearable
-			// minDate={computedMin}
-			// maxDate={computedMax}
+			minDate={minDate}
+			maxDate={maxDate}
 			variant="filled"
 			valueFormat={valueFormat}
 			placeholder={label}
