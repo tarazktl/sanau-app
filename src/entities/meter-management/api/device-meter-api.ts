@@ -251,11 +251,15 @@ export const updateCoefTransform = async ({
 	coef1,
 	coef2,
 	isMain,
+	isFider,
+	deviceType,
 }: {
 	meterId: string;
 	coef1: number;
 	coef2: number;
 	isMain: boolean;
+	isFider: boolean | 'true' | 'false';
+	deviceType: string;
 }): Promise<any> => {
 	const baseApi = await getBaseApi();
 	return baseApi(`admin-system/set-main`, {
@@ -265,6 +269,8 @@ export const updateCoefTransform = async ({
 			coef1,
 			coef2,
 			isMain,
+			isFider,
+			deviceType,
 		},
 	});
 };

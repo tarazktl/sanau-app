@@ -197,7 +197,10 @@ export const RCStructureTree = ({
 	};
 
 	const switcherIcon = (obj: any) => {
-		const isGroup = obj.data.icon === 'map';
+		const isGroup =
+			obj.data.icon === 'map' ||
+			obj.data.icon === 'feeder' ||
+			obj.data.icon === 'substation';
 		const hasChildren = obj.data.hasChild;
 		if (
 			(obj.loading && obj.data.key === activeKey && obj.data.hasChild) ||
@@ -208,11 +211,12 @@ export const RCStructureTree = ({
 		if (obj.expanded && obj.data.hasChild) {
 			return <IconCaretDownFilled size={18} />;
 		}
-		if (!isGroup) {
-			return <IconBoltFilled size={14} />;
-		}
+
 		if (isGroup && hasChildren) {
 			return <IconCaretRightFilled size={18} />;
+		}
+		if (!isGroup) {
+			return <IconBoltFilled size={14} />;
 		}
 		return <IconCaretRight size={18} />;
 	};
