@@ -15,6 +15,7 @@ import {
 	Tooltip,
 } from '@mantine/core';
 import { useDebouncedValue, useHotkeys } from '@mantine/hooks';
+import { openConfirmModal } from '@mantine/modals';
 import {
 	IconArrowDown,
 	IconArrowUp,
@@ -49,13 +50,16 @@ import {
 import { useCreateQueryParam } from '@/shared';
 
 import { moveInTree } from '../helpers/move-in-tree';
+import { removeNode } from '../helpers/tree-utils';
 import { buildFlatIndex, searchInIndex } from '../lib/search-index';
 import { useConfigTreeRefresh } from '../lib/use-config-tree-refresh';
 import type { IConfigType } from '../types/configuration-type';
 
 import { ConfigTreeRow } from './ConfigTreeRow';
-import { removeNode } from '../helpers/tree-utils';
-import { openConfirmModal } from '@mantine/modals';
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
 
 // entities/configuration/ui/config-structure-arborist.tsx
 
@@ -201,76 +205,80 @@ export function ConfigStructureTreeArborist({
 	// 	// deleteStructure(key) -> qc.invalidateQueries(...)
 	// };
 
+	const { mutate: doDelete } = useMutation({
+		mutationFn: (vars: { id: string }) => deleteStructure(vars.id),
 
-    const { mutate: doDelete } = useMutation({
-        mutationFn: (vars: { id: string }) => deleteStructure(vars.id),
-      
-        // === оптимистика
-        onMutate: async ({ id }) => {
-          await qc.cancelQueries({ queryKey: ['configStructure-edit', meterType] });
-      
-          const key = ['configStructure-edit', meterType];
-          const prev = qc.getQueryData<IConfigType[]>(key);
-      
-          // 1) кэш React Query — мгновенно убираем узел
-          qc.setQueryData<IConfigType[]>(key, (old) => removeNode(old ?? [], id));
-      
-          // 2) локальный draft — тоже сразу
-          setDraftData((d) => removeNode(d, id));
-      
-          // 3) подчистим буфер DnD
-          setPendingMoves((arr) => arr.filter((m) => m.childKey !== id));
-      
-          return { prev }; // для отката при ошибке
-        },
-      
-        onError: (e: any, _vars, ctx) => {
-          // откат
-          if (ctx?.prev) {
-            const key = ['configStructure-edit', meterType];
-            qc.setQueryData<IConfigType[]>(key, ctx.prev);
-            setDraftData(ctx.prev);
-          }
-          showErrorNotification({
-            updateId: 'deleteStructure',
-            notificationProps: {
-              title: 'Ошибка',
-              message: e?.message ?? 'Не удалось удалить структуру',
-            },
-          });
-        },
-      
-        onSuccess: () => {
-          showSuccessNotification({
-            updateId: 'deleteStructure',
-            notificationProps: { title: 'Успешно', message: 'Структура удалена' },
-          });
-          // мягкий рефетч в фоне
-          qc.refetchQueries({ queryKey: ['configStructure-edit', meterType], type: 'active' });
-        },
-      });
-      
-      const onDeleteNode = (id: string, parentId: string | null) => {
-        openConfirmModal({
-          title: 'Удалить структуру?',
-          children: 'Вы уверены, что хотите удалить структуру?',
-          labels: { confirm: 'Удалить', cancel: 'Отмена' },
-          confirmProps: { color: 'red' },
-          onConfirm: () => {
-            // визуально переключим выбор на родителя (и не триггерим onActivate)
-            if (parentId && treeRef.current) {
-              const api = treeRef.current;
-              programmaticSelect.current = true;
-              api.openParents(parentId);
-              api.scrollTo(parentId, 'smart');
-              api.select(parentId);
-              queueMicrotask(() => { programmaticSelect.current = false; });
-            }
-            // вызов мутации (включит оптимистику)
-            doDelete({ id });
-          },
-        });
-      };
+		// === оптимистика
+		onMutate: async ({ id }) => {
+			await qc.cancelQueries({ queryKey: ['configStructure-edit', meterType] });
+
+			const key = ['configStructure-edit', meterType];
+			const prev = qc.getQueryData<IConfigType[]>(key);
+
+			// 1) кэш React Query — мгновенно убираем узел
+			qc.setQueryData<IConfigType[]>(key, (old) => removeNode(old ?? [], id));
+
+			// 2) локальный draft — тоже сразу
+			setDraftData((d) => removeNode(d, id));
+
+			// 3) подчистим буфер DnD
+			setPendingMoves((arr) => arr.filter((m) => m.childKey !== id));
+
+			return { prev }; // для отката при ошибке
+		},
+
+		onError: (e: any, _vars, ctx) => {
+			// откат
+			if (ctx?.prev) {
+				const key = ['configStructure-edit', meterType];
+				qc.setQueryData<IConfigType[]>(key, ctx.prev);
+				setDraftData(ctx.prev);
+			}
+			showErrorNotification({
+				updateId: 'deleteStructure',
+				notificationProps: {
+					title: 'Ошибка',
+					message: e?.message ?? 'Не удалось удалить структуру',
+				},
+			});
+		},
+
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'deleteStructure',
+				notificationProps: { title: 'Успешно', message: 'Структура удалена' },
+			});
+			// мягкий рефетч в фоне
+			qc.refetchQueries({
+				queryKey: ['configStructure-edit', meterType],
+				type: 'active',
+			});
+		},
+	});
+
+	const onDeleteNode = (id: string, parentId: string | null) => {
+		openConfirmModal({
+			title: 'Удалить структуру?',
+			children: 'Вы уверены, что хотите удалить структуру?',
+			labels: { confirm: 'Удалить', cancel: 'Отмена' },
+			confirmProps: { color: 'red' },
+			onConfirm: () => {
+				// визуально переключим выбор на родителя (и не триггерим onActivate)
+				if (parentId && treeRef.current) {
+					const api = treeRef.current;
+					programmaticSelect.current = true;
+					api.openParents(parentId);
+					api.scrollTo(parentId, 'smart');
+					api.select(parentId);
+					queueMicrotask(() => {
+						programmaticSelect.current = false;
+					});
+				}
+				// вызов мутации (включит оптимистику)
+				doDelete({ id });
+			},
+		});
+	};
 	// внутри компонента
 	const programmaticSelect = useRef(false);
 
@@ -419,37 +427,37 @@ export function ConfigStructureTreeArborist({
 			await reorderConfig(payload);
 		},
 		onSuccess: () => {
-            showSuccessNotification({
-                updateId: 'reorderMeter',
-                notificationProps: {
-                    title: 'Успешно',
-                    message: 'Порядок сохранен',
-                },
-            });
+			showSuccessNotification({
+				updateId: 'reorderMeter',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Порядок сохранен',
+				},
+			});
 			setPendingMoves([]);
 			qc.invalidateQueries({ queryKey: ['configStructure-edit', meterType] }); // подтянем с бэка эталон
 		},
 		onError: (e: any) => {
 			showErrorNotification({
-                updateId: 'reorderMeter',
-                notificationProps: {
-                    title: 'Ошибка',
-                    message: e.message ?? 'Не удалось сохранить порядок',
-                },
-            });
+				updateId: 'reorderMeter',
+				notificationProps: {
+					title: 'Ошибка',
+					message: e.message ?? 'Не удалось сохранить порядок',
+				},
+			});
 		},
 	});
 
-    const onReorder = () => {
-        showLoadingNotification({
-            notificationProps: {
-                id: 'reorderMeter',
-                title: 'Сохранение порядка',
-                message: 'Пожалуйста, подождите...',
-            },
-        });
-        applyReorder();
-    }
+	const onReorder = () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'reorderMeter',
+				title: 'Сохранение порядка',
+				message: 'Пожалуйста, подождите...',
+			},
+		});
+		applyReorder();
+	};
 
 	// 5) “Отменить изменения” (если хочешь)
 	const onDiscard = () => {
@@ -565,7 +573,7 @@ export function ConfigStructureTreeArborist({
 								fullWidth
 								variant="light"
 							>
-								Добавить в корень
+								Добавить объект
 							</Button>
 						</Menu.Target>
 						<Menu.Dropdown>
@@ -573,15 +581,12 @@ export function ConfigStructureTreeArborist({
 								leftSection={<IconFolder size={16} />}
 								onClick={() => onAddGroup(null)}
 							>
-								Папку
+								Объект
 							</Menu.Item>
 						</Menu.Dropdown>
 					</Menu>
 
-					<Button
-						onClick={onReorder}
-						disabled={pendingMoves.length === 0}
-					>
+					<Button onClick={onReorder} disabled={pendingMoves.length === 0}>
 						Сохранить порядок
 					</Button>
 				</Stack>

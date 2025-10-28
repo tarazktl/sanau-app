@@ -28,6 +28,8 @@ import { Caret } from './IconCaret';
 
 // entities/configuration/ui/ConfigTreeRow.tsx
 
+// entities/configuration/ui/ConfigTreeRow.tsx
+
 // ты уже его показал — используй тот же
 
 type RowProps = NodeRendererProps<IConfigType> & {
@@ -148,7 +150,7 @@ function RowImpl(props: RowProps) {
 									leftSection={<IconFolder size={16} />}
 									onClick={() => onAddGroup(s.key)}
 								>
-									Добавить папку
+									Добавить подгруппу
 								</Menu.Item>
 								{/* тут при желании пункты для дочерних "счётчиков" и т.п. */}
 							</>

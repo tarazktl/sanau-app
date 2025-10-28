@@ -75,7 +75,7 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
 						{chartSegmentValue === 'lineChart' && (
 							<SanauLineChart readoutData={readoutData} />
 						)}
-						{chartSegmentValue === 'vectorChart' && isSelectAll === false && (
+						{chartSegmentValue === 'vectorChart' && (
 							<VectorChartDetail meterId={activeSelectedMeterId} />
 						)}
 					</>

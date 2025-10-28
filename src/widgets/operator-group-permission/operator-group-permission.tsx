@@ -76,7 +76,7 @@ export const OperatorGroupPermissionPanel = () => {
 		<>
 			<AdminLayoutHeaderPortal>
 				<Group justify="space-between">
-					<HeaderTitle title="Доступы к группам" />
+					<HeaderTitle title={`Доступы к группам ${operator?.login}`} />
 					<Button onClick={handleSave}>Сохранить</Button>
 				</Group>
 			</AdminLayoutHeaderPortal>
@@ -85,7 +85,9 @@ export const OperatorGroupPermissionPanel = () => {
 				finalPath={`operators/meterType/group-permission/${operatorId}`}
 			/>
 			<Paper p="md" h={'calc(100vh - 160px)'}>
-				<OperatorGroupPermissionTree login={operator?.login ?? 'aktau.aues'} />
+				{operator?.login && (
+					<OperatorGroupPermissionTree login={operator?.login} />
+				)}
 			</Paper>
 		</>
 	);
