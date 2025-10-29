@@ -2,7 +2,7 @@
 'use client';
 
 import { Anchor, Group, Text } from '@mantine/core';
-import { IconAd2, IconBolt } from '@tabler/icons-react';
+import { IconAd2, IconBolt, IconGauge } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
@@ -214,7 +214,7 @@ export const useDefaultColumns = () => {
 						>
 							<Group gap="xs">
 								{isFider && <IconAd2 size={16} />}
-								{isMain && <IconBolt size={16} />}
+								{isMain && <IconGauge size={16} />}
 								<Text fw={isFider || isMain ? 'bold' : 'normal'} fz={13}>
 									{serialNumber ?? title}
 								</Text>

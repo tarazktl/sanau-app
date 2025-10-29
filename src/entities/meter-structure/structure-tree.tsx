@@ -201,6 +201,11 @@ export const RCStructureTree = ({
 			obj.data.icon === 'map' ||
 			obj.data.icon === 'feeder' ||
 			obj.data.icon === 'substation';
+
+		console.log('obj', obj);
+
+		// isFider: null;
+		// isMain: null;
 		const hasChildren = obj.data.hasChild;
 		if (
 			(obj.loading && obj.data.key === activeKey && obj.data.hasChild) ||

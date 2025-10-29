@@ -7,6 +7,8 @@ export interface IStructure {
   key: string;
   title: string | React.ReactNode;
   type: string;
+  isFider: boolean | null;
+  isMain: boolean | null;
   hasChild: boolean;
   parentKey: string | null;
   totalMeters: number;
