@@ -27,7 +27,8 @@ export const ReadoutMeterTable: TReactFC = () => {
 	const { push } = useRouter();
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: string }>();
-	const key = `dynamic-${meterType}-columns`;
+	const SCHEMA_VERSION = 'v2';
+	const key = `dynamic-${meterType}-columns:${SCHEMA_VERSION}`;
 
 	const selectedMeterIdFromStructure = params.get('selectedStructure');
 	const meterStatus = (params.get('meterStatus') || 'ALL') as TMeterStatus;
@@ -49,7 +50,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 			'readout-meters',
 			[
 				selectedMeterIdFromStructure,
-				selectedMeterIdFromStructure  ? searchText : queryParams.searchQueryText,
+				selectedMeterIdFromStructure ? searchText : queryParams.searchQueryText,
 				meterStatus,
 				page,
 				meterType,
