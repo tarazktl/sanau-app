@@ -261,6 +261,7 @@ export const MetersTable: TReactFC = () => {
 														phaseCoeff1: record.phaseCoeff1,
 														phaseCoeff2: record.phaseCoeff2,
 														isMain: record.phaseMain,
+														isFider: record.isFider,
 													},
 												},
 											});

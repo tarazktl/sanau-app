@@ -1,4 +1,11 @@
-import { Box, Button, Checkbox, Group, NumberInput } from '@mantine/core';
+import {
+	Box,
+	Button,
+	Checkbox,
+	Group,
+	NumberInput,
+	Radio,
+} from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ContextModalProps } from '@mantine/modals';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,18 +28,23 @@ export interface CoefTransformModalProps {
 	phaseCoeff1?: number | null;
 	phaseCoeff2?: number | null;
 	isMain?: boolean;
+	isFider?: boolean;
 }
 
 export type CoefTransformModalModalProps = {
 	formProps?: CoefTransformModalProps;
 };
+
+type MeterRole = 'none' | 'main' | 'fider';
+
 function CoefTransformModalComponent({
 	context,
 	id: modalId,
 	innerProps,
 }: ContextModalProps<CoefTransformModalModalProps>) {
 	const closeModal = () => context.closeModal(modalId);
-	const { id, phaseCoeff1, phaseCoeff2, isMain } = innerProps.formProps || {};
+	const { id, phaseCoeff1, phaseCoeff2, isMain, isFider } =
+		innerProps.formProps || {};
 	const [deviceTypeCode] = useQueryState('deviceType');
 
 	const { addNode, updateNodeInTree } = useFolderStructureTreeStore();
@@ -44,8 +56,9 @@ function CoefTransformModalComponent({
 		initialValues: {
 			phaseCoeff1: phaseCoeff1 ? phaseCoeff1 : '',
 			phaseCoeff2: phaseCoeff2 ? phaseCoeff2 : '',
-			isMain: isMain ?? false,
-			isFider: false, // <— НОВОЕ ПОЛЕ
+			// isMain: isMain ?? false,
+			// isFider: false, // <— НОВОЕ ПОЛЕ
+			role: (isMain ? 'main' : isFider ? 'fider' : 'none') as MeterRole,
 		},
 	});
 
@@ -117,15 +130,16 @@ function CoefTransformModalComponent({
 			meterId: id ?? '',
 			coef1: Number(values.phaseCoeff1),
 			coef2: Number(values.phaseCoeff2),
-			isMain: values.isMain,
-			isFider: values.isFider,
+			isMain: values.role === 'main',
+			isFider: values.role === 'fider',
 			deviceType: deviceTypeCode ?? '',
 		});
 	});
 
 	return (
 		<Box component="form" onSubmit={handleSubmit}>
-			<Group mb="sm" gap="md">
+			{/* <Group mb="sm" gap="md">
+				
 				<Checkbox
 					label="Головной счетчик"
 					checked={form.values.isMain}
@@ -140,7 +154,22 @@ function CoefTransformModalComponent({
 						form.setFieldValue('isFider', e.currentTarget.checked)
 					}
 				/>
-			</Group>
+			</Group> */}
+			<Radio.Group
+				name="meterRole"
+				label="Тип счётчика"
+				description="В одном счётчике нельзя выбрать одновременно «Головной» и «Фидер»"
+				value={form.values.role}
+				onChange={(value: string) =>
+					form.setFieldValue('role', value as MeterRole)
+				}
+			>
+				<Group mt="xs">
+					<Radio value="none" label="Обычный" />
+					<Radio value="main" label="Головной счётчик" />
+					<Radio value="fider" label="Фидер" />
+				</Group>
+			</Radio.Group>
 
 			<NumberInput
 				label="КТТ"
