@@ -165,6 +165,13 @@ export const ReadoutMeterTable: TReactFC = () => {
 	// const [queryParams, setQueryParams] = useQueryStates({
 	// 	searchQueryText: parseAsString.withDefault(''),
 	// });
+
+	// isFiderMeter
+	// :
+	// false
+	// isMainMeter
+	// :
+	// false
 	return (
 		<>
 			<StyledDataTable
@@ -202,6 +209,30 @@ export const ReadoutMeterTable: TReactFC = () => {
 				onRowClick={({ record }) => {
 					setSelectedMeterId(record.id);
 					openMeterDetailDrawer();
+				}}
+				rowBackgroundColor={(record: IReadoutMeter) => {
+					console.log(record);
+					// оба флага true
+					if (record?.isMain && record?.isFider) {
+						return { light: '#fff6e5', dark: '#3b2f12' }; // оранжеватый
+					}
+					// только головной
+					if (record?.isMain) {
+						return { light: '#e8f5ff', dark: '#142230' }; // голубой
+					}
+					// только фидер
+					if (record?.isFider) {
+						return { light: '#f0f7f1', dark: '#232b25' }; // зеленоватый
+					}
+					return undefined; // без изменений
+				}}
+				rowColor={(record: IReadoutMeter) => {
+					console.log('record	', record);
+					// Можно чуть усилить цвет текста для акцентных строк
+					if (record?.isMain && record?.isFider) return 'orange.8';
+					if (record?.isMain) return 'blue.8';
+					if (record?.isFider) return 'green.8';
+					return undefined;
 				}}
 				onRowContextMenu={({ event }) =>
 					showContextMenu([

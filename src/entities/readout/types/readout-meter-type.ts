@@ -13,6 +13,8 @@ export type IReadoutMeter = {
 	flowSensorFailureOrAtcAlarm: null | boolean;
 	fport: number;
 	feederId: null | string;
+	isFider: boolean;
+	isMain: boolean;
 	feederName: null | string;
 	substationId: null | string;
 	substationName: null | string;

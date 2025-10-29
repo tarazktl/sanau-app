@@ -1,7 +1,8 @@
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 'use client';
 
-import { Anchor, Text } from '@mantine/core';
+import { Anchor, Group, Text } from '@mantine/core';
+import { IconAd2, IconBolt } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
@@ -26,6 +27,16 @@ import {
 import { useSelectedMetersStore } from '../../readout-detail/lib/selected-meters-store';
 
 import { useBaseColumns } from './use-base-columns';
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
@@ -189,7 +200,7 @@ export const useDefaultColumns = () => {
 				title: 'Серийный номер',
 				draggable: true,
 				toggleable: true,
-				render: ({ serialNumber, title, id }) =>
+				render: ({ serialNumber, title, id, isFider, isMain }) =>
 					hasSelection ? (
 						<Text fz={13}>{serialNumber ?? title}</Text>
 					) : (
@@ -201,7 +212,13 @@ export const useDefaultColumns = () => {
 								if (!isGetTokenPending) handleOpenOne(id);
 							}}
 						>
-							<Text fz={13}>{serialNumber ?? title}</Text>
+							<Group gap="xs">
+								{isFider && <IconAd2 size={16} />}
+								{isMain && <IconBolt size={16} />}
+								<Text fw={isFider || isMain ? 'bold' : 'normal'} fz={13}>
+									{serialNumber ?? title}
+								</Text>
+							</Group>
 						</Anchor>
 					),
 			},
