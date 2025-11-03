@@ -250,7 +250,7 @@ export const MetersTable: TReactFC = () => {
 							return (
 								<>
 									<Checkbox
-										checked={record.phaseMain ?? false}
+										checked={record.phaseMain || record.isFider ? true : false}
 										//label="Активен"
 										onChange={() => {
 											openAppModal(MODAL_ID_COEF_TRANSFORM, {

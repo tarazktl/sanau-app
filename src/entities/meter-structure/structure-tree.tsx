@@ -18,6 +18,8 @@ import { useParams } from 'next/navigation';
 
 import React, { useEffect } from 'react';
 
+import { useSelectedMetersStore } from '@/features/readout/readout-detail/lib/selected-meters-store';
+
 import { TMeterType } from '@/shared';
 import { useServiceProbe } from '@/shared/hooks/useServiceProbe';
 
@@ -51,6 +53,9 @@ const useChildrenQuery = (
 				status: meterStatus,
 				withMeters: withMeters,
 			}),
+		staleTime: 5 * 60 * 1000, // 5 мин актуальные
+		gcTime: 30 * 60 * 1000, // 30 мин храним в кэше (v5)
+		// keepPreviousData: true, // если нужно сгладить мигание
 	});
 	return { refetch, data: childrenData, isLoading: childrenLoading };
 };
@@ -112,7 +117,36 @@ const useGetStructureBySearch = ({
 	});
 	return { refetch, isLoading, data: searchData };
 };
-
+// 1) Хелперы рядом с компонентом (выше RCStructureTree)
+const findNodeByKey = (nodes: IStructure[], key: string): IStructure | null => {
+	for (const n of nodes) {
+		if (String(n.key) === key) return n;
+		if (n.children?.length) {
+			const found = findNodeByKey(n.children, key);
+			if (found) return found;
+		}
+	}
+	return null;
+};
+const flattenKeys = (nodes: IStructure[] = []): string[] =>
+	nodes.reduce<string[]>((acc, n) => {
+		acc.push(String(n.key));
+		if (n.children?.length) acc.push(...flattenKeys(n.children));
+		return acc;
+	}, []);
+const collectDescendantKeys = (node: IStructure): string[] => {
+	const acc: string[] = [];
+	const dfs = (n: IStructure) => {
+		if (n.children?.length) {
+			for (const c of n.children) {
+				acc.push(String(c.key));
+				dfs(c);
+			}
+		}
+	};
+	dfs(node);
+	return acc;
+};
 export const RCStructureTree = ({
 	isEditable,
 	checkable = false,
@@ -127,14 +161,8 @@ export const RCStructureTree = ({
 	height?: number;
 }) => {
 	// Все хуки должны вызываться всегда в одном и том же порядке
-	const {
-		expandedKeys,
-		setExpandedKeys,
-		checkedKeys,
-		setCheckedKeys,
-		treeData,
-		setTreeData,
-	} = useTreeStore();
+	const { expandedKeys, setExpandedKeys, checkedKeys, setCheckedKeys } =
+		useTreeStore();
 	const { meterType } = useParams();
 	const [activeKey, setActiveKey] = React.useState<string | null>(null);
 	const [loadedKeys, setLoadedKeys] = React.useState<string[]>([]);
@@ -185,15 +213,73 @@ export const RCStructureTree = ({
 			? searchData
 			: rootData || [];
 
-	const handleExpand = (
+	// const handleExpand = (
+	// 	keys: Key[],
+	// 	info: {
+	// 		node: EventDataNode<any>;
+	// 		expanded: boolean;
+	// 		nativeEvent: MouseEvent;
+	// 	}
+	// ) => {
+	// 	setExpandedKeys(keys);
+	// };
+
+	const handleExpand = async (
 		keys: Key[],
-		info: {
-			node: EventDataNode<any>;
-			expanded: boolean;
-			nativeEvent: MouseEvent;
-		}
+		info: { node: EventDataNode<IStructure>; expanded: boolean }
 	) => {
-		setExpandedKeys(keys);
+		setExpandedKeys(keys.map(String));
+
+		const n = info.node as IStructure;
+		const parentKey = String(n.key);
+		const hasChildFlag = !!n.hasChild;
+
+		// если раскрыли, у узла есть дети, но они ещё не подгружены – подгрузим
+		const noChildrenYet = info.expanded && hasChildFlag && !n.children?.length;
+
+		if (noChildrenYet) {
+			// важно: установить activeKey, чтобы сработал useChildrenQuery
+			setActiveKey(parentKey);
+
+			const res = await refetchChildren();
+			const children = (res.data || []) as IStructure[];
+
+			if (children.length) {
+				// мёрджим детей в кэш root (как у тебя в onLoadData/useEffect)
+				queryClient.setQueryData(
+					[
+						'rootStructureMeters',
+						meterType as TMeterType,
+						queryParams.meterStatus,
+						withMeters,
+					],
+					(oldData: IStructure[] | undefined) => {
+						if (!oldData) return oldData;
+						const updateTree = (nodes: IStructure[]): IStructure[] =>
+							nodes.map((node) => {
+								if (String(node.key) === parentKey) {
+									return {
+										...node,
+										children: mergeUniqueChildren(node.children, children),
+									};
+								}
+								return node.children
+									? { ...node, children: updateTree(node.children) }
+									: node;
+							});
+						return updateTree(oldData);
+					}
+				);
+
+				// если родитель был отмечен — автокаскад на новых детей
+				const prev = checkedKeys;
+				const s = new Set((prev ?? []).map(String));
+				if (s.has(parentKey)) {
+					for (const k of flattenKeys(children)) s.add(k);
+					setCheckedKeys(Array.from(s) as Key[]);
+				}
+			}
+		}
 	};
 
 	const switcherIcon = (obj: any) => {
@@ -251,21 +337,20 @@ export const RCStructureTree = ({
 	const convertToTreeNodes = React.useCallback(
 		(data: IStructure[]): IStructure[] =>
 			data.map((item) => {
-				// УБРАТЬ жёсткий запрет для родителей:
-				// const isParent = !!item.children?.length || item.hasChild;
+				const children = item.children
+					? convertToTreeNodes(item.children)
+					: undefined;
 				return {
 					...item,
-					// Если надо, можно оставить запрет только для спец-узлов:
-					// disableCheckbox: item.icon === 'map',
+					key: String(item.key),
+					isLeaf: !item.hasChild && !children?.length,
 					title: (
 						<StructureTreeItem
 							node={item}
 							search={queryParams.searchQueryText}
 						/>
 					),
-					children: item.children
-						? convertToTreeNodes(item.children)
-						: undefined,
+					children,
 				};
 			}),
 		[queryParams.searchQueryText]
@@ -339,9 +424,47 @@ export const RCStructureTree = ({
 		return Promise.resolve(true);
 	};
 
+	// useEffect(() => {
+	// 	if (childrenData && childrenData.length > 0) {
+	// 		const parentKey = childrenData[0]?.parentKey;
+	// 		queryClient.setQueryData(
+	// 			[
+	// 				'rootStructureMeters',
+	// 				meterType as TMeterType,
+	// 				queryParams.meterStatus,
+	// 				withMeters,
+	// 			],
+	// 			(oldData: IStructure[] | undefined) => {
+	// 				if (!oldData) return oldData;
+	// 				const updateTree = (nodes: IStructure[]): IStructure[] =>
+	// 					nodes.map((node) => {
+	// 						if (
+	// 							node.key.toString() === parentKey &&
+	// 							childrenData[0]?.parentKey === parentKey
+	// 						) {
+	// 							return {
+	// 								...node,
+	// 								children: mergeUniqueChildren(node.children, childrenData),
+	// 							};
+	// 						}
+	// 						if (node.children) {
+	// 							return { ...node, children: updateTree(node.children) };
+	// 						}
+	// 						return node;
+	// 					});
+	// 				return updateTree(oldData);
+	// 			}
+	// 		);
+	// 	}
+	// }, [childrenData]);
+
+	// Устанавливаем expandedKeys после поиска, чтобы развернуть найденные узлы
+
 	useEffect(() => {
 		if (childrenData && childrenData.length > 0) {
-			const parentKey = childrenData[0]?.parentKey;
+			const parentKey = String(childrenData[0]?.parentKey);
+
+			// 2.1) Обновляем дерево (как у тебя было)
 			queryClient.setQueryData(
 				[
 					'rootStructureMeters',
@@ -354,8 +477,8 @@ export const RCStructureTree = ({
 					const updateTree = (nodes: IStructure[]): IStructure[] =>
 						nodes.map((node) => {
 							if (
-								node.key.toString() === parentKey &&
-								childrenData[0]?.parentKey === parentKey
+								String(node.key) === parentKey &&
+								String(childrenData[0]?.parentKey) === parentKey
 							) {
 								return {
 									...node,
@@ -370,10 +493,23 @@ export const RCStructureTree = ({
 					return updateTree(oldData);
 				}
 			);
-		}
-	}, [childrenData]);
 
-	// Устанавливаем expandedKeys после поиска, чтобы развернуть найденные узлы
+			// 2.2) ЕСЛИ родитель уже отмечен — отметить только что догруженных детей
+			const prev = checkedKeys;
+			if (prev && prev.length > 0) {
+				const prevSet = new Set(prev.map(String));
+				if (prevSet.has(parentKey)) {
+					// родитель отмечен — добавить ключи детей
+					const newChildKeys = flattenKeys(childrenData);
+					for (const k of newChildKeys) prevSet.add(k);
+					setCheckedKeys(Array.from(prevSet) as Key[]);
+				}
+			}
+		}
+	}, [childrenData]); // остальные deps как были
+
+	const { clear } = useSelectedMetersStore();
+
 	React.useEffect(() => {
 		if (queryParams.searchQueryText.length > 0 && searchData) {
 			const extractKeys = (nodes: IStructure[]): string[] =>
@@ -423,6 +559,51 @@ export const RCStructureTree = ({
 	// }, []);
 
 	return (
+		// <Tree
+		// 	fieldNames={fieldNames}
+		// 	aria-label="Structure Tree"
+		// 	expandedKeys={expandedKeys}
+		// 	onExpand={handleExpand}
+		// 	treeData={convertToTreeNodes(displayTree)}
+		// 	selectable={true}
+		// 	draggable={isEditable}
+		// 	expandAction="click"
+		// 	height={height}
+		// 	itemHeight={35}
+		// 	switcherIcon={switcherIcon}
+		// 	onSelect={(selectedKeys, info) => {
+		// 		setQueryParams({ selectedStructure: info.node.key.toString() });
+		// 		setActiveKey(info.node.key.toString());
+		// 	}}
+		// 	checkable={checkable}
+		// 	checkedKeys={checkedKeys}
+		// 	//loadData={onLoadData}
+		// 	onLoad={(loadedKeys, info) => {
+		// 		setLoadedKeys(loadedKeys.map((key) => key.toString()));
+		// 		console.log('loadedKeys', loadedKeys);
+		// 	}}
+		// 	checkStrictly={true}
+		// 	loadedKeys={[]}
+		// 	//defaultCheckedKeys={defaultCheckedKeys}
+		// 	// onCheck={(checked, info) => {
+		// 	// 	if (Array.isArray(checked)) {
+		// 	// 		setCheckedKeys(checked);
+		// 	// 	} else {
+		// 	// 		setCheckedKeys(checked.checked);
+		// 	// 	}
+		// 	// }}
+		// 	// onCheck={(checkedArg) => {
+		// 	// 	const raw = Array.isArray(checkedArg) ? checkedArg : checkedArg.checked;
+		// 	// 	setCheckedKeys(leafOnly(raw, displayTree));
+		// 	// }}
+		// 	onCheck={(checkedArg) => {
+		// 		// В strict-режиме rc-tree возвращает объект { checked, halfChecked }
+		// 		const next = Array.isArray(checkedArg)
+		// 			? checkedArg
+		// 			: checkedArg.checked;
+		// 		setCheckedKeys(next.map(String)); // ничего не «листо-фильтруем»
+		// 	}}
+		// />
 		<Tree
 			fieldNames={fieldNames}
 			aria-label="Structure Tree"
@@ -436,36 +617,47 @@ export const RCStructureTree = ({
 			itemHeight={35}
 			switcherIcon={switcherIcon}
 			onSelect={(selectedKeys, info) => {
+				clear();
 				setQueryParams({ selectedStructure: info.node.key.toString() });
 				setActiveKey(info.node.key.toString());
 			}}
 			checkable={checkable}
 			checkedKeys={checkedKeys}
-			//loadData={onLoadData}
-			onLoad={(loadedKeys, info) => {
-				setLoadedKeys(loadedKeys.map((key) => key.toString()));
-				console.log('loadedKeys', loadedKeys);
-			}}
-			checkStrictly={true}
-			loadedKeys={[]}
-			//defaultCheckedKeys={defaultCheckedKeys}
-			// onCheck={(checked, info) => {
-			// 	if (Array.isArray(checked)) {
-			// 		setCheckedKeys(checked);
-			// 	} else {
-			// 		setCheckedKeys(checked.checked);
-			// 	}
-			// }}
-			// onCheck={(checkedArg) => {
-			// 	const raw = Array.isArray(checkedArg) ? checkedArg : checkedArg.checked;
-			// 	setCheckedKeys(leafOnly(raw, displayTree));
-			// }}
-			onCheck={(checkedArg) => {
-				// В strict-режиме rc-tree возвращает объект { checked, halfChecked }
-				const next = Array.isArray(checkedArg)
+			checkStrictly={true} // оставляем strict, чтобы клик по ребёнку не трогал предков
+			// Если нужно — можно снова включить ленивую загрузку:
+			// loadData={onLoadData}
+
+			onCheck={(checkedArg, info) => {
+				// rc-tree в strict режиме отдаёт { checked, halfChecked }
+				const prev = Array.isArray(checkedArg)
 					? checkedArg
 					: checkedArg.checked;
-				setCheckedKeys(next.map(String)); // ничего не «листо-фильтруем»
+				const next = new Set(prev.map(String));
+
+				const key = String(info.node.key);
+				const isChecking = info.checked === true; // true если чекбокс стал включён
+				// Находим узел в текущем дереве (работает для уже подгруженных детей)
+				const node = findNodeByKey(displayTree, key);
+
+				// Есть ли у узла дети? (реальные, подгруженные прямо сейчас)
+				const hasLoadedChildren = !!node?.children?.length;
+
+				if (hasLoadedChildren) {
+					const descendants = collectDescendantKeys(node!);
+					if (isChecking) {
+						next.add(key);
+						for (const d of descendants) next.add(d);
+					} else {
+						next.delete(key);
+						for (const d of descendants) next.delete(d);
+					}
+				} else {
+					// Лист или дети ещё не подгружены — меняем только текущий ключ
+					if (isChecking) next.add(key);
+					else next.delete(key);
+				}
+
+				setCheckedKeys(Array.from(next));
 			}}
 		/>
 	);

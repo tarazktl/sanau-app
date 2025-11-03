@@ -81,6 +81,10 @@ import { ConfigTreeRow } from './ConfigTreeRow';
 
 // entities/configuration/ui/config-structure-arborist.tsx
 
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
 type Props = {
 	isEditable?: boolean;
 	openCreateModal?: (
@@ -334,13 +338,14 @@ export function ConfigStructureTreeArborist({
 
 		for (const m of matches.slice(0, 50)) api.openParents(m.key);
 		api.scrollTo(matches[0].key, 'smart');
-		api.select(matches[0].key);
+		//api.select(matches[0].key);
 		setActiveMatchIdx(0);
 
 		queueMicrotask(() => {
 			programmaticSelect.current = false;
 		});
 	}, [q]); // только строка поиска
+
 	const gotoMatch = useCallback(
 		(dir: 1 | -1) => {
 			if (!matches.length || !treeRef.current) return;

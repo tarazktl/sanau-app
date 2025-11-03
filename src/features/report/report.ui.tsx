@@ -184,7 +184,8 @@ export const Report: TReactFC = () => {
 	const onlyOneDateInput =
 		reportType === 'DAILY_DATA_ARCHIVE_GQ_ALMATY' ||
 		reportType === 'DAILY_ARCHIVE' ||
-		reportType === 'DAILY_DATA_WITH_DATA_OBJECT';
+		reportType === 'DAILY_DATA_WITH_DATA_OBJECT' ||
+		reportType === 'DAILY_DATA_ARCHIVE';
 
 	return (
 		<Paper
@@ -242,6 +243,7 @@ export const Report: TReactFC = () => {
 					// <ScrollAreaAutosize offsetScrollbars h={"calc(100% - 100px)"}>
 					<RCStructureTree
 						withMeters={true}
+						key={'report-structure-tree'}
 						isEditable={false}
 						checkable={reportType !== null}
 						height={height - 300}

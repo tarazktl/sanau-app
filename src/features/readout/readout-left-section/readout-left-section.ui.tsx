@@ -32,6 +32,7 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
 				scrollHideDelay={0}
 			> */}
 			<RCStructureTree
+				key={'readout-left-section-structure-tree'}
 				withMeters={isOjtServer ? true : false}
 				isEditable={isEditable}
 				height={height - 270}
