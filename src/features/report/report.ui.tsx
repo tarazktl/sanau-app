@@ -183,7 +183,6 @@ export const Report: TReactFC = () => {
 
 	const onlyOneDateInput =
 		reportType === 'DAILY_DATA_ARCHIVE_GQ_ALMATY' ||
-		reportType === 'DAILY_ARCHIVE' ||
 		reportType === 'DAILY_DATA_WITH_DATA_OBJECT' ||
 		reportType === 'DAILY_DATA_ARCHIVE';
 
