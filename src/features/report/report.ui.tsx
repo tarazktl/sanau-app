@@ -123,8 +123,8 @@ export const Report: TReactFC = () => {
 		});
 
 		mutate({
-			from: dateFrom ?? '',
-			to: onlyOneDateInput ? undefined : dateTo,
+			from: onlyOneDateInput ? undefined : (dateFrom ?? ''),
+			to: dateTo,
 			meters: checkedKeys.map((key) => key.toString()),
 			type: report.type,
 			meterType: report.meterType,
@@ -163,8 +163,8 @@ export const Report: TReactFC = () => {
 		});
 
 		mutate({
-			from: dateFrom ?? '',
-			to: dateTo ?? '',
+			from: onlyOneDateInput ? undefined : (dateFrom ?? ''),
+			to: dateTo,
 			meters: concentratorsIds,
 			type: report.type,
 			meterType: report.meterType,
@@ -199,25 +199,27 @@ export const Report: TReactFC = () => {
 					<ReportSelect />
 				</Grid.Col>
 				<Grid.Col span="content">
+					{!onlyOneDateInput && (
+						<DateFilter
+							defaultValue={dateFrom ?? dateFromDefault.toISOString()}
+							queryKey={REPORT_DATE_FROM}
+							label="Дата от"
+							//minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
+							maxDate={new Date()}
+						/>
+					)}
+				</Grid.Col>
+
+				<Grid.Col span="content">
 					<DateFilter
-						defaultValue={dateFrom ?? dateFromDefault.toISOString()}
-						queryKey={REPORT_DATE_FROM}
-						label="Дата от"
-						//minDate={parsedDateTo ? new Date(new Date(parsedDateTo).setMonth(parsedDateTo.getMonth() - 1)) : undefined}
+						defaultValue={dateTo ?? dateToDefault.toISOString()}
+						queryKey={REPORT_DATE_TO}
+						label={onlyOneDateInput ? 'Дата' : 'Дата до'}
+						minDate={dateFrom ? new Date(dateFrom) : undefined}
 						maxDate={new Date()}
 					/>
 				</Grid.Col>
-				{!onlyOneDateInput && (
-					<Grid.Col span="content">
-						<DateFilter
-							defaultValue={dateTo ?? dateToDefault.toISOString()}
-							queryKey={REPORT_DATE_TO}
-							label="Дата до"
-							minDate={dateFrom ? new Date(dateFrom) : undefined}
-							maxDate={new Date()}
-						/>
-					</Grid.Col>
-				)}
+
 				<Grid.Col span="content">
 					<Button
 						disabled={checkedKeys.length === 0 || reportType === null}
