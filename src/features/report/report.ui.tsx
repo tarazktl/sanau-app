@@ -124,7 +124,7 @@ export const Report: TReactFC = () => {
 
 		mutate({
 			from: dateFrom ?? '',
-			to: dateTo ?? '',
+			to: onlyOneDateInput ? undefined : dateTo,
 			meters: checkedKeys.map((key) => key.toString()),
 			type: report.type,
 			meterType: report.meterType,
