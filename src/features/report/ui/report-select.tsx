@@ -14,6 +14,8 @@ import { useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
+import { useMemo } from 'react';
+
 import { getReports } from '@/entities/report/api/report-api';
 
 import { TReactFC } from '@/shared';
@@ -33,18 +35,39 @@ export const ReportSelect: TReactFC = () => {
 		enabled: !!meterType,
 	});
 
-  //DAILY_DATA_ARCHIVE_GQ_ALMATY
-  //DAILY_ARCHIVE
-  //DAILY_DATA_WITH_DATA_OBJECT
+	//DAILY_DATA_ARCHIVE_GQ_ALMATY
+	//DAILY_ARCHIVE
+	//DAILY_DATA_WITH_DATA_OBJECT
 
 	console.log(' reportType = ', reportType);
 
-	const options =
-		data?.map((d) => (
-			<Combobox.Option key={d.value} value={d.value}>
-				{d.description}
-			</Combobox.Option>
-		)) ?? [];
+	// const options =
+	// 	data?.map((d) => (
+	// 		<Combobox.Option key={d.value} value={d.value}>
+	// 			{d.description}
+	// 		</Combobox.Option>
+	// 	)) ?? [];
+
+	const mockTwoDaysOptions = [
+		{
+			value: 'DAILY_DATA_ARCHIVE_GQ_ALMATY',
+			description: 'Данные за 2 дня',
+		},
+		{
+			value: 'DAILY_DATA_ARCHIVE',
+			description: 'Данные за 2 дня',
+		},
+	];
+
+	const options = useMemo(() => {
+		return (
+			data?.map((d) => (
+				<Combobox.Option key={d.value} value={d.value}>
+					{d.description}
+				</Combobox.Option>
+			)) ?? []
+		);
+	}, [data]);
 
 	const handleChange = (value: string | null) => {
 		if (value === null) {
@@ -92,7 +115,7 @@ export const ReportSelect: TReactFC = () => {
 				<InputBase
 					pointer
 					readOnly
-					placeholder="Выберите устройство"
+					placeholder="Выберите отчет"
 					value={
 						data?.find((d) => d.value === reportType)?.description ||
 						reportType ||
@@ -106,19 +129,19 @@ export const ReportSelect: TReactFC = () => {
 			<Combobox.Dropdown>
 				{/* ВСЕГДА видимый скролл */}
 				<ScrollArea
-					h={340} // фикс. высота
+					h={'auto'} // фикс. высота
 					type="always" // скроллбар показывается всегда
 					scrollbarSize={8}
 					styles={{
 						viewport: {
 							// подстраховка для браузеров, где нужен 'scroll'
 							overflowY: 'scroll',
-							minHeight: 340, // чтобы полоса оставалась даже при 1-2 опциях
+							maxHeight: 340,
 						},
 					}}
 				>
 					<Combobox.Options>
-						{options.length ? (
+						{mockTwoDaysOptions.length ? (
 							options
 						) : (
 							<Combobox.Empty>Нет данных</Combobox.Empty>
