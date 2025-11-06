@@ -214,7 +214,13 @@ export const Report: TReactFC = () => {
 						defaultValue={dateTo ?? dateToDefault.toISOString()}
 						queryKey={REPORT_DATE_TO}
 						label={onlyOneDateInput ? 'Дата' : 'Дата до'}
-						minDate={dateFrom ? new Date(dateFrom) : undefined}
+						minDate={
+							onlyOneDateInput
+								? undefined
+								: dateFrom
+									? new Date(dateFrom)
+									: undefined
+						}
 						maxDate={new Date()}
 					/>
 				</Grid.Col>
