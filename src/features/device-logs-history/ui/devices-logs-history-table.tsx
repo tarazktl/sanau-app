@@ -1,80 +1,106 @@
-"use client";
+'use client';
 
-import { StyledDataTable, TReactFC, useQueryParam, PAGE_SIZE } from "@/shared";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { Grid } from '@mantine/core';
+import { useDebouncedCallback } from '@mantine/hooks';
+import { useQuery } from '@tanstack/react-query';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 
-import { useState } from "react";
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
-import { Grid } from "@mantine/core";
-import { useDefaultColumns } from "../lib/use-default-columns";
-import { getSystemHistory } from "@/entities/device-logs-history/api/devices-logs-history-api";
-import { TableSearchInput } from "./table-search-input";
-import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
+import { useState } from 'react';
+
+import { getSystemHistory } from '@/entities/device-logs-history/api/devices-logs-history-api';
+
+import { PAGE_SIZE, StyledDataTable, TReactFC, useQueryParam } from '@/shared';
+
+import { useDefaultColumns } from '../lib/use-default-columns';
+
+import { TableSearchInput } from './table-search-input';
+
 export const DevicesLogsHistoryTable: TReactFC = () => {
-  const columns = useDefaultColumns();
-  const params = useSearchParams();
+	const columns = useDefaultColumns();
+	const params = useSearchParams();
 
-  const [sortBy, setSortBy] = useQueryState(
-    "sortBy",
-    parseAsString.withDefault("default")
-  );
-  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [serialNumber, setSerialNumber] = useQueryState(
-    "serialNumber",
-    parseAsString.withDefault("")
-  );
+	const [sortBy, setSortBy] = useQueryState(
+		'sortBy',
+		parseAsString.withDefault('default')
+	);
+	const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+	const [serialNumber, setSerialNumber] = useQueryState(
+		'serialNumber',
+		parseAsString.withDefault('')
+	);
 
-  const filters = {
-    serialNumber,
-    // action: params.get("action") || "",
-    // role: params.get("role") || "",
-    // from: params.get("from") || "",
-    // to: params.get("to") || "",
-  };
+	const [searchTextLocal, setSearchTextLocal] = useState(serialNumber);
 
-  const { data: devicesHistory, isLoading } = useQuery({
-    queryKey: ["devices-logs-history", { page, sortBy, ...filters }],
-    queryFn: () =>
-      getSystemHistory({
-        page,
-        pageSize: PAGE_SIZE,
-        sortBy,
-        ...filters,
-      }),
-  });
+	const debouncedSearchText = useDebouncedCallback((text: string) => {
+		setSerialNumber(text);
+		setPage(1);
+	}, 1000);
 
-  const totalRecords = devicesHistory?.elementsSize || 0;
+	const onSearchSerialNumberChange = (text: string) => {
+		setSearchTextLocal(text);
+		debouncedSearchText(text);
+	};
 
-  const key = "dynamic-devices-history-columns";
+	const filters = {
+		serialNumber,
+		// action: params.get("action") || "",
+		// role: params.get("role") || "",
+		// from: params.get("from") || "",
+		// to: params.get("to") || "",
+	};
 
-  return (
-    <>
-      <Grid mb="xs">
-        <Grid.Col span="auto">
-          <TableSearchInput
-            serialNumber={serialNumber}
-            onSerialNumberChange={setSerialNumber}
-          />
-        </Grid.Col>
-      </Grid>
-      <StyledDataTable
-        columns={columns}
-        records={devicesHistory?.data || []}
-        borderRadius="xs"
-        withBorder
-        fetching={isLoading}
-        highlightOnHover
-        storeColumnsKey={key}
-        page={page}
-        setPage={setPage}
-        onPageChange={(p) => setPage(p)}
-        recordsPerPage={PAGE_SIZE}
-        totalRecords={totalRecords}
-        paginationText={() =>
-          `Всего страниц: ${devicesHistory?.totalPage} - Текущая страница: ${page}`
-        }
-      />
-    </>
-  );
+	const { data: devicesHistory, isLoading } = useQuery({
+		queryKey: ['devices-logs-history', { page, sortBy, ...filters }],
+		queryFn: () =>
+			getSystemHistory({
+				page,
+				pageSize: PAGE_SIZE,
+				sortBy,
+				...filters,
+			}),
+	});
+
+	console.log('devicesHistory', devicesHistory);
+
+	// const onSearchSerialNumberChange = (serialNumber: string) => {
+	//   setSerialNumber(serialNumber);
+	//   setPage(1);
+	// };
+
+	const totalRecords = devicesHistory?.elementsSize || 0;
+
+	const key = 'dynamic-devices-history-columns';
+
+	return (
+		<>
+			<Grid mb="xs">
+				<Grid.Col span="auto">
+					<TableSearchInput
+						serialNumber={searchTextLocal}
+						onSerialNumberChange={onSearchSerialNumberChange}
+					/>
+				</Grid.Col>
+			</Grid>
+
+			<StyledDataTable
+				columns={columns}
+				records={devicesHistory?.data || []}
+				borderRadius="xs"
+				withBorder
+				fetching={isLoading}
+				highlightOnHover
+				storeColumnsKey={key}
+				page={page}
+				setPage={setPage}
+				onPageChange={(p) => setPage(p)}
+				recordsPerPage={PAGE_SIZE}
+				totalRecords={totalRecords}
+				paginationText={() =>
+					`Всего страниц: ${devicesHistory?.totalPage} - Текущая страница: ${page}`
+				}
+			/>
+		</>
+	);
 };
