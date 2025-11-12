@@ -118,12 +118,15 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
 			? DateTimePicker
 			: (DateInput as typeof DateInput);
 
+	const disabled = periodType === 'CURRENT';
+
 	return (
 		<Picker
 			clearable
 			minDate={minDate}
 			maxDate={maxDate}
 			variant="filled"
+			disabled={disabled}
 			valueFormat={valueFormat}
 			placeholder={label}
 			value={selfDate}

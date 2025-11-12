@@ -125,8 +125,8 @@ export const ReadoutDetailPanel: TReactFC = () => {
 				queryKey: [
 					'readout-data',
 					activeSelectedMeterId,
-					dateFrom,
-					dateTo,
+					period === 'CURRENT' ? null : dateFrom,
+					period === 'CURRENT' ? null : dateTo,
 					period,
 					isSelectAll,
 					effectiveDeviceType,
@@ -146,7 +146,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 	});
 
 	const handleReadoutIntegration = async () => {
-		if (!dateFrom || !dateTo) {
+		if (period !== 'CURRENT' && (!dateFrom || !dateTo)) {
 			showErrorNotification({
 				updateId: 'readout-integration',
 				notificationProps: {

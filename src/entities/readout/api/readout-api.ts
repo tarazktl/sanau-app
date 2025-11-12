@@ -106,8 +106,8 @@ export const getReadout = async ({
 	page: number;
 	parameterValue: string;
 	timeType: string;
-	dateFrom: string;
-	dateTo: string;
+	dateFrom: string | null;
+	dateTo: string | null;
 	token: string;
 	deviceType: string;
 	meterId: string | null;
@@ -125,8 +125,8 @@ export const getReadout = async ({
 			page,
 			parameterValue,
 			timeType,
-			dateFrom,
-			dateTo,
+			dateFrom: timeType === 'CURRENT' ? null : dateFrom,
+			dateTo: timeType === 'CURRENT' ? null : dateTo,
 			deviceType,
 			size: PAGE_SIZE,
 			meterId,
@@ -135,8 +135,8 @@ export const getReadout = async ({
 };
 
 export const getReadoutIntegration = async (credentials: {
-	dateFrom: string;
-	dateTo: string;
+	dateFrom: string | null;
+	dateTo: string | null;
 	timeType: string;
 	meterIds: string[];
 	meterType: TMeterType | string;
@@ -150,8 +150,9 @@ export const getReadoutIntegration = async (credentials: {
 		},
 		body: {
 			meterIds: credentials.meterIds,
-			dateFrom: credentials.dateFrom,
-			dateTo: credentials.dateTo,
+			dateFrom:
+				credentials.timeType === 'CURRENT' ? null : credentials.dateFrom,
+			dateTo: credentials.timeType === 'CURRENT' ? null : credentials.dateTo,
 			timeType: credentials.timeType,
 			parameterValue: credentials.parameterValue,
 		},

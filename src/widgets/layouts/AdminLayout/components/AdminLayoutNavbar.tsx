@@ -48,7 +48,8 @@ export const AdminLayoutNavbar: TReactFC = () => {
 	const { meterType } = useParams();
 	const { data, isLoading } = useQuery({
 		queryKey: ['configStructure-edit', 'electric'],
-		queryFn: () => getStructureList(meterType as TMeterType),
+		queryFn: () =>
+			getStructureList(meterType ? (meterType as TMeterType) : 'electric'),
 		//enabled: !!meterType,
 	});
 

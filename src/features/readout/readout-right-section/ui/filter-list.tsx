@@ -2,6 +2,7 @@
 
 import { Grid, Stack } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { useQueryState } from 'nuqs';
 
 import { useParams, usePathname } from 'next/navigation';
 
@@ -9,6 +10,7 @@ import { useMemo } from 'react';
 
 import { paramSelectData } from '@/entities/readout/lib';
 import {
+	defaultPeriodOptions,
 	monitoringOptions,
 	periodSelectData,
 } from '@/entities/readout/lib/period-select-options';
@@ -25,23 +27,38 @@ const monthAgo = (base = new Date()) => {
 };
 
 export const ReadoutFilterList: TReactFC = () => {
-	const { meterType } = useParams();
-	const isMonitoring = usePathname().includes('monitoring');
+	const { meterType } = useParams<{ meterType: TMeterType }>();
+	const pathname = usePathname();
+	const isMonitoring = pathname.includes('monitoring');
 
-	const defaultFromISO = useMemo(() => monthAgo().toISOString(), []);
-	const defaultToISO = useMemo(() => now().toISOString(), []);
+	const [periodType] = useQueryState('period', { defaultValue: 'DAILY' });
+	const disabledDates = periodType === 'CURRENT';
 
-	const periodOptions = useMemo(
-		() =>
-			isMonitoring
-				? monitoringOptions
-				: periodSelectData[meterType as TMeterType],
-		[isMonitoring, meterType]
+	// ✅ Хуки не условные: просто вычисляем значение на основе флага
+	const defaultFromISO = useMemo(
+		() => (disabledDates ? null : monthAgo().toISOString()),
+		[disabledDates]
 	);
-	const paramOptions = useMemo(
-		() => paramSelectData[meterType as TMeterType],
-		[meterType]
+	const defaultToISO = useMemo(
+		() => (disabledDates ? null : now().toISOString()),
+		[disabledDates]
 	);
+
+	// ✅ Безопасно берём опции по типу счётчика, с фолбэком
+	const periodOptions = useMemo(() => {
+		const base = isMonitoring
+			? monitoringOptions
+			: (periodSelectData[meterType as TMeterType] ?? defaultPeriodOptions);
+		return Array.isArray(base) ? base : defaultPeriodOptions;
+	}, [isMonitoring, meterType]);
+
+	// Для defaultValue безопасно возьмём первый элемент (может не быть)
+	const periodDefaultValue = periodOptions[0]?.value;
+
+	const paramOptions = useMemo(() => {
+		const base = paramSelectData[meterType as TMeterType] ?? [];
+		return Array.isArray(base) ? base : [];
+	}, [meterType]);
 
 	const isMobile = useMediaQuery('(max-width: 48em)');
 
@@ -52,21 +69,22 @@ export const ReadoutFilterList: TReactFC = () => {
 					label="Группировать"
 					queryKey="period"
 					selectData={periodOptions as any}
-					defaultValue={periodOptions[0].value}
+					defaultValue={periodDefaultValue}
 				/>
-				{!isMonitoring && (
+
+				{!isMonitoring && paramOptions.length > 0 && (
 					<SelectFilter
 						label="Параметры"
 						queryKey="param"
 						selectData={paramOptions}
-						defaultValue={paramOptions[0].value}
+						defaultValue={paramOptions[0]?.value}
 					/>
 				)}
+
 				<DateFilter
 					label="Дата от"
 					queryKey="dateFrom"
 					defaultValue={defaultFromISO}
-					//maxDate={now()} // не в будущее
 				/>
 				<DateFilter
 					label="Дата до"
@@ -85,17 +103,17 @@ export const ReadoutFilterList: TReactFC = () => {
 					label="Группировать"
 					queryKey="period"
 					selectData={periodOptions as any}
-					defaultValue={periodOptions[0].value}
+					defaultValue={periodDefaultValue}
 				/>
 			</Grid.Col>
 
-			{!isMonitoring && (
+			{!isMonitoring && paramOptions.length > 0 && (
 				<Grid.Col span={3}>
 					<SelectFilter
 						label="Параметры"
 						queryKey="param"
 						selectData={paramOptions}
-						defaultValue={paramOptions[0].value}
+						defaultValue={paramOptions[0]?.value}
 					/>
 				</Grid.Col>
 			)}
