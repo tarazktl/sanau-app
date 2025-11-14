@@ -9,6 +9,7 @@ import { ImportReportModal } from '@/widgets/modals/import-report/import-report.
 import { RelayHistoryUploadModal } from '@/widgets/modals/relay-history-modal/UploadReleTemlate';
 import { RelayHistoryModal } from '@/widgets/modals/relay-history-modal/relay-history-modal';
 import { ConfigSettingsModal } from '@/widgets/modals/settings-config-modal/settings-config-modal';
+import { FrequencyUpdateModal } from '@/widgets/modals/update-frequency-modal/update-frequency-modal';
 import { UpdateMeterModal } from '@/widgets/modals/update-meter-modal/update-meter-modal';
 import { RelayUpdateModal } from '@/widgets/modals/update-relay-modal/update-relay.modal';
 import { UploadAttachmentModal } from '@/widgets/modals/upload-attachment-modal/upload-attachment-modal';
@@ -32,6 +33,7 @@ export const globalModalList = {
 	[RelayUpdateModal.id]: RelayUpdateModal.Component,
 	[EditDeviceIpModal.id]: EditDeviceIpModal.Component,
 	[ImportReportModal.id]: ImportReportModal.Component,
+	[FrequencyUpdateModal.id]: FrequencyUpdateModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -78,6 +80,9 @@ type ModalDict = {
 	>['innerProps'];
 	[ImportReportModal.id]: React.ComponentProps<
 		typeof ImportReportModal.Component
+	>['innerProps'];
+	[FrequencyUpdateModal.id]: React.ComponentProps<
+		typeof FrequencyUpdateModal.Component
 	>['innerProps'];
 };
 
@@ -156,6 +161,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
 		size: 800,
 		styles,
 	},
+	[FrequencyUpdateModal.id]: {
+		modal: FrequencyUpdateModal.id,
+		size: 480,
+		styles,
+	},
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
@@ -179,4 +189,7 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
 		type: 'relayOn' as 'relayOn' | 'relayOff',
 	},
 	[ImportReportModal.id]: {},
+	[FrequencyUpdateModal.id]: {
+		id: '',
+	},
 } as const;

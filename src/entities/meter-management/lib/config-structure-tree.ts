@@ -27,6 +27,7 @@ interface TreeState {
   openConcentratorInfoDrawer: () => void;
   closeConcentratorInfoDrawer: () => void;
   openedConcentratorInfoDrawerId: string | null;
+  
   setOpenedConcentratorInfoDrawerId: (id: string | null) => void;
 }
 

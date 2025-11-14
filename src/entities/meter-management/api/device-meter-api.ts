@@ -1,6 +1,7 @@
 import { BaseQueryResponse } from '@/shared';
 import { getBaseApi } from '@/shared/api/fetch-instance';
 
+import { FrequencyType, UpdateFrequencyType } from '../types/contentrator.type';
 import { PersonalAccountType } from '../types/personal-account-type';
 
 export const createMeter = async (meter: {
@@ -325,6 +326,36 @@ export const updateFrequencySynchronization = async ({
 		body: {
 			id,
 			frequencySynchronization,
+		},
+	});
+};
+
+//concentrator/frequency/{id}
+
+export const getFrequency = async ({
+	id,
+}: {
+	id: string;
+}): Promise<FrequencyType> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`concentrator/frequency/${id}`, {
+		method: 'GET',
+	});
+};
+
+export const updateFrequency = async ({
+	id,
+	body,
+}: {
+	id: string;
+	body: UpdateFrequencyType;
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`concentrator/frequency/${id}`, {
+		method: 'PUT',
+		body: {
+			frequencyReading: body.frequencyReading,
+			frequencySynchronization: body.frequencySynchronization,
 		},
 	});
 };

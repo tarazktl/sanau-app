@@ -51,6 +51,7 @@ export const StructureTreeItem = ({
 				justifyContent: 'space-between',
 				//  padding: "4px 8px",
 				alignItems: 'center',
+				paddingLeft: '5px',
 			}}
 		>
 			<Group gap="xs">

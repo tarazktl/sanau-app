@@ -14,6 +14,7 @@ import {
 	IconRecharging,
 	IconRefresh,
 	IconTrash,
+	IconWavesElectricity,
 } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
@@ -47,12 +48,14 @@ const RenderStructureItem = ({
 	activeKey,
 	openCreateModal,
 	openEditModal,
+	openFrequencyModal,
 }: {
 	node: FolderStructure;
 	isEditable: boolean;
 	activeKey: string | null;
 	openCreateModal?: (createNode: CreateFolderType) => void;
 	openEditModal?: (updateNode: UpdateFolderType) => void;
+	openFrequencyModal?: (id: string) => void;
 }) => {
 	const {
 		removeNode,
@@ -257,6 +260,16 @@ const RenderStructureItem = ({
 									}}
 								>
 									Информация
+								</Menu.Item>
+							)}
+							{type === 'concentrator' && (
+								<Menu.Item
+									leftSection={<IconWavesElectricity size={14} />}
+									onClick={() => {
+										openFrequencyModal && openFrequencyModal(node.id);
+									}}
+								>
+									Обновить частоту
 								</Menu.Item>
 							)}
 							<Menu.Item

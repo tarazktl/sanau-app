@@ -21,7 +21,7 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
 	const isOjtServer = origin === 'http://192.168.1.225:30011';
 
 	return (
-		<Paper p="xs">
+		<Paper p="xs" h={'100%'}>
 			<StructureTreeStatusFilterBar />
 
 			<StructureTreeSearchBar />

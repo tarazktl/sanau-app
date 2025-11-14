@@ -8,6 +8,9 @@ import {
 	IconCaretDownFilled,
 	IconCaretRight,
 	IconCaretRightFilled,
+	IconDroplet,
+	IconFlame,
+	IconTemperatureSun,
 } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseAsArrayOf, parseAsString, useQueryStates } from 'nuqs';
@@ -32,10 +35,39 @@ import { useTreeStore } from './lib/use-tree-rc-store';
 import { IStructure, TMeterStatus } from './types/structureType';
 import { StructureTreeItem } from './ui/structure-tree-item';
 
+// const useChildrenQuery = (
+// 	meterStructureId: string,
+// 	meterStatus: TMeterStatus,
+// 	withMeters: boolean
+// ) => {
+// 	const {
+// 		refetch,
+// 		data: childrenData,
+// 		isLoading: childrenLoading,
+// 	} = useQuery({
+// 		queryKey: ['children-structure', meterStructureId, meterStatus, withMeters],
+
+// 		enabled: !!meterStructureId,
+// 		//retry: 0, // не повторять запрос при ошибке
+
+// 		queryFn: () =>
+// 			getStructureChildren({
+// 				meterStructureId,
+// 				status: meterStatus,
+// 				withMeters: withMeters,
+// 			}),
+// 		staleTime: 5 * 60 * 1000, // 5 мин актуальные
+// 		gcTime: 30 * 60 * 1000, // 30 мин храним в кэше (v5)
+// 		// keepPreviousData: true, // если нужно сгладить мигание
+// 	});
+// 	return { refetch, data: childrenData, isLoading: childrenLoading };
+// };
+
 const useChildrenQuery = (
-	meterStructureId: string,
+	meterStructureId: string | null,
 	meterStatus: TMeterStatus,
-	withMeters: boolean
+	withMeters: boolean,
+	hasChild: boolean
 ) => {
 	const {
 		refetch,
@@ -43,20 +75,18 @@ const useChildrenQuery = (
 		isLoading: childrenLoading,
 	} = useQuery({
 		queryKey: ['children-structure', meterStructureId, meterStatus, withMeters],
-
-		enabled: !!meterStructureId,
-		//retry: 0, // не повторять запрос при ошибке
-
+		// если нет id или hasChild = false — вообще не дергаем запрос
+		enabled: !!meterStructureId && hasChild,
 		queryFn: () =>
 			getStructureChildren({
-				meterStructureId,
+				meterStructureId: meterStructureId as string,
 				status: meterStatus,
 				withMeters: withMeters,
 			}),
-		staleTime: 5 * 60 * 1000, // 5 мин актуальные
-		gcTime: 30 * 60 * 1000, // 30 мин храним в кэше (v5)
-		// keepPreviousData: true, // если нужно сгладить мигание
+		staleTime: 5 * 60 * 1000,
+		gcTime: 30 * 60 * 1000,
 	});
+
 	return { refetch, data: childrenData, isLoading: childrenLoading };
 };
 
@@ -165,6 +195,7 @@ export const RCStructureTree = ({
 		useTreeStore();
 	const { meterType } = useParams();
 	const [activeKey, setActiveKey] = React.useState<string | null>(null);
+	const [activeHasChild, setActiveHasChild] = React.useState<boolean>(false);
 	const [loadedKeys, setLoadedKeys] = React.useState<string[]>([]);
 
 	const queryClient = useQueryClient(); // Только один вызов!
@@ -197,14 +228,24 @@ export const RCStructureTree = ({
 			withMeters: withMeters,
 		});
 
+	// const {
+	// 	refetch: refetchChildren,
+	// 	isLoading: childrenLoading,
+	// 	data: childrenData,
+	// } = useChildrenQuery(
+	// 	activeKey as string,
+	// 	queryParams.meterStatus as TMeterStatus,
+	// 	withMeters
+	// );
 	const {
 		refetch: refetchChildren,
 		isLoading: childrenLoading,
 		data: childrenData,
 	} = useChildrenQuery(
-		activeKey as string,
+		activeKey,
 		queryParams.meterStatus as TMeterStatus,
-		withMeters
+		withMeters,
+		activeHasChild
 	);
 
 	// Выбираем, какое дерево отображать
@@ -233,7 +274,9 @@ export const RCStructureTree = ({
 		const n = info.node as IStructure;
 		const parentKey = String(n.key);
 		const hasChildFlag = !!n.hasChild;
+		setActiveKey(parentKey);
 
+		setActiveHasChild(hasChildFlag); // 👈 вот это важно
 		// если раскрыли, у узла есть дети, но они ещё не подгружены – подгрузим
 		const noChildrenYet = info.expanded && hasChildFlag && !n.children?.length;
 
@@ -307,7 +350,18 @@ export const RCStructureTree = ({
 			return <IconCaretRightFilled size={18} />;
 		}
 		if (!isGroup) {
-			return <IconBoltFilled size={14} />;
+			if (meterType === 'electric') {
+				return <IconBoltFilled size={14} />;
+			}
+			if (meterType === 'water') {
+				return <IconDroplet size={14} />;
+			}
+			if (meterType === 'gas') {
+				return <IconFlame size={14} />;
+			}
+			if (meterType === 'warm') {
+				return <IconTemperatureSun size={14} />;
+			}
 		}
 		return <IconCaretRight size={18} />;
 	};
@@ -618,8 +672,12 @@ export const RCStructureTree = ({
 			switcherIcon={switcherIcon}
 			onSelect={(selectedKeys, info) => {
 				clear();
-				setQueryParams({ selectedStructure: info.node.key.toString() });
-				setActiveKey(info.node.key.toString());
+				const key = info.node.key.toString();
+				const node = info.node as IStructure;
+
+				setQueryParams({ selectedStructure: key });
+				setActiveKey(key);
+				setActiveHasChild(!!node.hasChild); // лист → false → запрос не пойдет
 			}}
 			checkable={checkable}
 			checkedKeys={checkedKeys}
