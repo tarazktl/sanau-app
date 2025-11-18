@@ -243,7 +243,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 						node={item}
 						openCreateModal={handleAddGroup}
 						openEditModal={handleEditGroup}
-            openFrequencyModal={openFrequencyModal}
+						openFrequencyModal={openFrequencyModal}
 					/>
 				),
 				children: item.children ? convertToTreeNodes(item.children) : undefined,

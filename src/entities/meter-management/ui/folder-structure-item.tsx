@@ -8,11 +8,14 @@ import {
 } from '@mantine/core';
 import { openConfirmModal } from '@mantine/modals';
 import {
+	IconDroplet,
+	IconFlame,
 	IconFolder,
 	IconInfoCircle,
 	IconPencil,
 	IconRecharging,
 	IconRefresh,
+	IconTemperatureSun,
 	IconTrash,
 	IconWavesElectricity,
 } from '@tabler/icons-react';
@@ -162,6 +165,27 @@ const RenderStructureItem = ({
 		});
 	};
 
+	const renderIcon = () => {
+		if (node.type === 'folder') {
+			return <IconFolder size={18} />;
+		}
+		if (node.type === 'concentrator') {
+			if (meterType === 'electric') {
+				return <IconRecharging size={18} />;
+			}
+			if (meterType === 'water') {
+				return <IconDroplet size={18} />;
+			}
+			if (meterType === 'gas') {
+				return <IconFlame size={18} />;
+			}
+			if (meterType === 'warm') {
+				return <IconTemperatureSun size={18} />;
+			}
+		}
+		return null;
+	};
+
 	return (
 		<Group
 			wrap="nowrap"
@@ -184,11 +208,12 @@ const RenderStructureItem = ({
 		>
 			<Group gap={5} justify="space-between" align="center" wrap="nowrap">
 				<ThemeIcon variant="light" color="gray" size="md">
-					{node.type === 'folder' ? (
+					{/* {node.type === 'folder' ? (
 						<IconFolder size={18} />
 					) : (
 						<IconRecharging size={18} />
-					)}
+					)} */}
+					{renderIcon()}
 				</ThemeIcon>
 				<Tooltip
 					label={
