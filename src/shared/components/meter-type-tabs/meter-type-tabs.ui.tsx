@@ -101,7 +101,7 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 						disabled
 						value={'loading'}
 					>
-						<Text size="smx">Загрузка статусов услуг</Text>
+						<Text size="smx">Загрузка данных приборов учета</Text>
 					</Tabs.Tab>
 				))
 				.otherwise(() => (
