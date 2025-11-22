@@ -1,4 +1,3 @@
-//import "rc-tree/assets/index.css";
 import './layout.css';
 import '@mantine/carousel/styles.css';
 import '@mantine/carousel/styles.css';
@@ -44,7 +43,7 @@ export default function RootLayout({
 					name="viewport"
 					content="width=device-width, initial-scale=1, viewport-fit=cover, minimum-scale=1, user-scalable=no"
 				/>
-			
+
 				<link rel="icon" href={favicon.src} type="image/x-icon" />
 			</head>
 			<body>
