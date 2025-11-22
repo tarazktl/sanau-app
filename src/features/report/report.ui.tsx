@@ -6,6 +6,7 @@ import {
 	Group,
 	Paper,
 	ScrollAreaAutosize,
+	Space,
 	Text,
 } from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
@@ -251,6 +252,7 @@ export const Report: TReactFC = () => {
 				</Grid.Col>
 			</Grid>
 			<StructureTreeSearchBar />
+			<Space h="xs" />
 			{/* <SelectedStructuresSummary /> */}
 			<Group
 				justify="space-between"

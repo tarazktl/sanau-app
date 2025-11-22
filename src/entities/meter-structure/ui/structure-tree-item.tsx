@@ -1,5 +1,4 @@
 import { Group } from '@mantine/core';
-import { useHover } from '@mantine/hooks';
 import { IconAd2, IconBolt, IconGauge } from '@tabler/icons-react';
 
 import React from 'react';
@@ -8,7 +7,6 @@ import { IStructure } from '@/shared';
 
 const highlightText = (text: string, search: string): React.ReactNode => {
 	if (!search) return text;
-	// Экранируем спецсимволы, чтобы использовать в RegExp
 	const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 	const regex = new RegExp(`(${escapedSearch})`, 'gi');
 	const parts = text.split(regex);
@@ -35,40 +33,33 @@ const highlightText = (text: string, search: string): React.ReactNode => {
 	);
 };
 
-export const StructureTreeItem = ({
-	node,
-	search,
-}: {
+type Props = {
 	node: IStructure;
 	search: string;
-}): React.ReactNode => {
+};
+
+export const StructureTreeItem: React.FC<Props> = ({ node, search }) => {
 	const titleStr = node.title?.toString() || '';
 	const highlightedTitle = highlightText(titleStr, search);
 
-	const { ref, hovered } = useHover();
-
 	return (
-		<div
-			ref={ref}
-			style={{
-				display: 'flex',
-				justifyContent: 'space-between',
-				//  padding: "4px 8px",
-				alignItems: 'center',
-				paddingLeft: '5px',
-				cursor: hovered ? 'pointer' : 'default',
-				backgroundColor: hovered
-					? 'var(--mantine-color-blue-light)'
-					: 'transparent',
-				borderBottom: '1px solid var(--mantine-color-gray-1)',
-			}}
+		<Group
+			justify="space-between"
+			gap="xs"
+			wrap="nowrap"
+			style={{ width: '100%' }}
 		>
-			<Group gap="xs">
+			{/* левая часть: иконки + название */}
+			<Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
 				{node.isFider && <IconAd2 size={16} />}
 				{node.isMain && <IconGauge size={16} />}
+				{/* если нужны другие иконки типа "молния" — тут же добавляешь */}
+				{/* {node.meterType === 'electric' && <IconBolt size={16} />} */}
+
 				<div
 					style={{
-						maxWidth: '200px',
+						minWidth: 0,
+						maxWidth: 260,
 						overflow: 'hidden',
 						textOverflow: 'ellipsis',
 						whiteSpace: 'nowrap',
@@ -79,20 +70,24 @@ export const StructureTreeItem = ({
 					{search ? highlightedTitle : titleStr}
 				</div>
 			</Group>
+
+			{/* правая часть: бейдж с количеством */}
 			{node.hasChild && (
 				<div
 					style={{
-						minWidth: '58px',
-						maxWidth: '58px',
-						//padding: "2px",
-						backgroundColor: '#f0f0f0',
-						borderRadius: '4px',
+						minWidth: 56,
+						maxWidth: 56,
+						padding: '2px 8px',
+						backgroundColor: 'var(--mantine-color-gray-1)',
+						borderRadius: 6,
 						textAlign: 'center',
 					}}
 				>
-					<p style={{ margin: 0, fontSize: '12px' }}>{node.totalMeters}</p>
+					<p style={{ margin: 0, fontSize: 12, fontWeight: 500 }}>
+						{node.totalMeters}
+					</p>
 				</div>
 			)}
-		</div>
+		</Group>
 	);
 };

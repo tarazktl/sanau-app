@@ -38,11 +38,10 @@ export const StructureTreeSearchBar: TReactFC = () => {
 	};
 
 	return (
-		<Grid>
+		<Grid gutter={0} pb={0}>
 			<Grid.Col span="auto" style={{ paddingRight: 2 }}>
 				<TextInput
 					leftSection={<IconSearch size={16} />}
-					mb="sm"
 					placeholder="Поиск от 4 символов"
 					value={searchTextLocal}
 					onChange={(e) => onSearchQueryTextChange(e.target.value)}
