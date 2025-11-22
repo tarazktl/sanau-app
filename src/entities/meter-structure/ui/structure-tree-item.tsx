@@ -1,4 +1,5 @@
 import { Group } from '@mantine/core';
+import { useHover } from '@mantine/hooks';
 import { IconAd2, IconBolt, IconGauge } from '@tabler/icons-react';
 
 import React from 'react';
@@ -44,14 +45,22 @@ export const StructureTreeItem = ({
 	const titleStr = node.title?.toString() || '';
 	const highlightedTitle = highlightText(titleStr, search);
 
+	const { ref, hovered } = useHover();
+
 	return (
 		<div
+			ref={ref}
 			style={{
 				display: 'flex',
 				justifyContent: 'space-between',
 				//  padding: "4px 8px",
 				alignItems: 'center',
 				paddingLeft: '5px',
+				cursor: hovered ? 'pointer' : 'default',
+				backgroundColor: hovered
+					? 'var(--mantine-color-blue-light)'
+					: 'transparent',
+				borderBottom: '1px solid var(--mantine-color-gray-1)',
 			}}
 		>
 			<Group gap="xs">
@@ -63,6 +72,7 @@ export const StructureTreeItem = ({
 						overflow: 'hidden',
 						textOverflow: 'ellipsis',
 						whiteSpace: 'nowrap',
+						fontWeight: 500,
 					}}
 					title={titleStr}
 				>

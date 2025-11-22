@@ -191,8 +191,13 @@ export const RCStructureTree = ({
 	height?: number;
 }) => {
 	// Все хуки должны вызываться всегда в одном и том же порядке
-	const { expandedKeys, setExpandedKeys, checkedKeys, setCheckedKeys } =
-		useTreeStore();
+	const {
+		expandedKeys,
+		setExpandedKeys,
+		checkedKeys,
+		setCheckedKeys,
+		setCheckedNodes,
+	} = useTreeStore();
 	const { meterType } = useParams();
 	const [activeKey, setActiveKey] = React.useState<string | null>(null);
 	const [activeHasChild, setActiveHasChild] = React.useState<boolean>(false);
@@ -330,8 +335,6 @@ export const RCStructureTree = ({
 			obj.data.icon === 'map' ||
 			obj.data.icon === 'feeder' ||
 			obj.data.icon === 'substation';
-
-		console.log('obj', obj);
 
 		// isFider: null;
 		// isMain: null;
@@ -685,19 +688,106 @@ export const RCStructureTree = ({
 			// Если нужно — можно снова включить ленивую загрузку:
 			// loadData={onLoadData}
 
+			// onCheck={(checkedArg, info) => {
+			// 	// rc-tree в strict режиме отдаёт { checked, halfChecked }
+			// 	const prev = Array.isArray(checkedArg)
+			// 		? checkedArg
+			// 		: checkedArg.checked;
+			// 	const next = new Set(prev.map(String));
+
+			// 	const key = String(info.node.key);
+			// 	const isChecking = info.checked === true; // true если чекбокс стал включён
+			// 	// Находим узел в текущем дереве (работает для уже подгруженных детей)
+			// 	const node = findNodeByKey(displayTree, key);
+
+			// 	// Есть ли у узла дети? (реальные, подгруженные прямо сейчас)
+			// 	const hasLoadedChildren = !!node?.children?.length;
+
+			// 	if (hasLoadedChildren) {
+			// 		const descendants = collectDescendantKeys(node!);
+			// 		if (isChecking) {
+			// 			next.add(key);
+			// 			for (const d of descendants) next.add(d);
+			// 		} else {
+			// 			next.delete(key);
+			// 			for (const d of descendants) next.delete(d);
+			// 		}
+			// 	} else {
+			// 		// Лист или дети ещё не подгружены — меняем только текущий ключ
+			// 		if (isChecking) next.add(key);
+			// 		else next.delete(key);
+			// 	}
+
+			// 	setCheckedKeys(Array.from(next));
+			// }}
+			// onCheck={(checkedArg, info) => {
+			// 	// rc-tree в strict режиме отдаёт { checked, halfChecked }
+			// 	const prev = Array.isArray(checkedArg)
+			// 		? checkedArg
+			// 		: checkedArg.checked;
+			// 	const next = new Set(prev.map(String));
+
+			// 	const key = String(info.node.key);
+			// 	const isChecking = info.checked === true; // true если чекбокс стал включён
+			// 	// Находим узел в текущем дереве (работает для уже подгруженных детей)
+			// 	const node = findNodeByKey(displayTree, key);
+
+			// 	// Есть ли у узла дети? (реальные, подгруженные прямо сейчас)
+			// 	const hasLoadedChildren = !!node?.children?.length;
+
+			// 	if (hasLoadedChildren) {
+			// 		const descendants = collectDescendantKeys(node!);
+			// 		if (isChecking) {
+			// 			next.add(key);
+			// 			for (const d of descendants) next.add(d);
+			// 		} else {
+			// 			next.delete(key);
+			// 			for (const d of descendants) next.delete(d);
+			// 		}
+			// 	} else {
+			// 		// Лист или дети ещё не подгружены — меняем только текущий ключ
+			// 		if (isChecking) next.add(key);
+			// 		else next.delete(key);
+			// 	}
+
+			// 	const nextArr = Array.from(next);
+
+			// 	setCheckedKeys(nextArr);
+
+			// 	console.log('nextArr', nextArr);
+			// 	console.log('displayTree', displayTree);
+
+			// 	// 👇 ДОБАВЛЕНО: собираем инфу по выбранным листьям
+			// 	// 1) берём только листья в текущем displayTree
+			// 	const leafKeys = leafOnly(nextArr, displayTree);
+
+			// 	console.log('leafKeys', leafKeys);
+
+			// 	const selected = leafKeys
+			// 		.map((k) => findNodeByKey(displayTree, k))
+			// 		//.filter((n): n is IStructure => !!n)
+			// 		.map((n) => ({
+			// 			id: String(n?.key),
+			// 			// тут подставь поле, которое реально хранит название структуры
+			// 			// если в IStructure это `name` — ставь name; если `title` — ставь title
+			// 			name: (n as any).title ?? (n as any).name ?? String(n?.key),
+			// 		}));
+
+			// 	console.log('selected', selected);
+
+			// 	setCheckedNodes(selected);
+			// }}
 			onCheck={(checkedArg, info) => {
-				// rc-tree в strict режиме отдаёт { checked, halfChecked }
+				// strict mode → либо массив, либо { checked, halfChecked }
 				const prev = Array.isArray(checkedArg)
 					? checkedArg
 					: checkedArg.checked;
 				const next = new Set(prev.map(String));
 
 				const key = String(info.node.key);
-				const isChecking = info.checked === true; // true если чекбокс стал включён
-				// Находим узел в текущем дереве (работает для уже подгруженных детей)
-				const node = findNodeByKey(displayTree, key);
+				const isChecking = info.checked === true;
 
-				// Есть ли у узла дети? (реальные, подгруженные прямо сейчас)
+				const node = findNodeByKey(displayTree, key);
 				const hasLoadedChildren = !!node?.children?.length;
 
 				if (hasLoadedChildren) {
@@ -710,12 +800,28 @@ export const RCStructureTree = ({
 						for (const d of descendants) next.delete(d);
 					}
 				} else {
-					// Лист или дети ещё не подгружены — меняем только текущий ключ
+					// лист или дети ещё не подгружены
 					if (isChecking) next.add(key);
 					else next.delete(key);
 				}
 
-				setCheckedKeys(Array.from(next));
+				const nextArr = Array.from(next);
+				setCheckedKeys(nextArr);
+
+				// 🔥 вместо leafOnly — просто берём все выбранные ключи
+				const selected = nextArr
+					.map((k) => findNodeByKey(displayTree, String(k)))
+					.filter((n): n is IStructure => !!n)
+					.map((n) => ({
+						id: String(n.key),
+						// подставь правильное поле названия
+						// если в IStructure есть `title: string` с названием — оставь так
+						// если имя хранится в другом поле (`name`, `fullName` и т.п.) — поменяй
+						name: (n as any).title ?? (n as any).name ?? String(n.key),
+					}));
+
+				console.log('selected', selected);
+				setCheckedNodes(selected);
 			}}
 		/>
 	);

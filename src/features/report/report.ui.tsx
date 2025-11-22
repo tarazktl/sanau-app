@@ -1,6 +1,13 @@
 'use client';
 
-import { Button, Grid, Paper, ScrollAreaAutosize } from '@mantine/core';
+import {
+	Button,
+	Grid,
+	Group,
+	Paper,
+	ScrollAreaAutosize,
+	Text,
+} from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
@@ -37,6 +44,7 @@ import {
 
 import { ReportSelect } from './ui/report-select';
 import { ReportTable } from './ui/report-table';
+import { SelectedStructuresSummary } from './ui/selected-structures-summary';
 
 export const Report: TReactFC = () => {
 	const { meterType } = useParams();
@@ -74,7 +82,7 @@ export const Report: TReactFC = () => {
 		defaultValue: dateToDefault.toISOString(),
 	});
 
-	const { checkedKeys, setCheckedKeys } = useTreeStore();
+	const { checkedKeys, setCheckedKeys, checkedNodes } = useTreeStore();
 
 	const report = useMemo(() => {
 		if (!reportType) {
@@ -243,6 +251,19 @@ export const Report: TReactFC = () => {
 				</Grid.Col>
 			</Grid>
 			<StructureTreeSearchBar />
+			{/* <SelectedStructuresSummary /> */}
+			<Group
+				justify="space-between"
+				mb="xs"
+				px="lg"
+				py="xs"
+				bg="var(--mantine-color-gray-0)"
+			>
+				<Text ml="lg" fw={600}>
+					Название объекта
+				</Text>
+				<Text fw={600}>Количество счетчиков</Text>
+			</Group>
 			{match(report?.meterType)
 				.with('GPRS', () => <ReportTable />)
 				.otherwise(() => (
@@ -252,7 +273,7 @@ export const Report: TReactFC = () => {
 						key={'report-structure-tree'}
 						isEditable={false}
 						checkable={reportType !== null}
-						height={height - 300}
+						height={height - 370}
 					/>
 					// </ScrollAreaAutosize>
 				))}
