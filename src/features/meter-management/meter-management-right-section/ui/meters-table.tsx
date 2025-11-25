@@ -108,6 +108,7 @@ export const MetersTable: TReactFC = () => {
 		enabled: deviceType.length > 0 && selectedStructure.length > 0,
 	});
 
+	console.log('meterTableColumns', meterTableColumns);
 	const { mutate: toggleMeterMutation } = useMutation({
 		mutationFn: ({ id, active }: { id: string; active: boolean }) =>
 			active
@@ -212,12 +213,34 @@ export const MetersTable: TReactFC = () => {
 		});
 	};
 
+	console.log('meterTableColumns', meterTableColumns);
+	// const filteredColumns =
+	// 	meterTableColumns?.filter(
+	// 		(column: any) =>
+	// 			column.title !== 'КТТ' &&
+	// 			column.title !== 'КТН' &&
+	// 			column.title !== 'Коэффициент трансформации'
+	// 	) ?? [];
+	const filteredColumns =
+		meterTableColumns?.filter((column: any) => {
+			// Для electric оставляем все колонки
+			if (meterType === 'electric') return true;
+
+			// Для water/gas/warm скрываем эти три
+			return ![
+				'phaseMain', // Коэффициент трансформации
+				'phaseCoeff1', // КТТ
+				'phaseCoeff2', // КТН
+			].includes(column.accessor);
+		}) ?? [];
+
+	console.log('filteredColumns', filteredColumns);
 	return (
 		<StyledDataTable
 			storeColumnsKey={key}
 			records={meterTableData?.content ?? []}
 			columns={[
-				...(meterTableColumns?.map((column: any) => ({
+				...(filteredColumns?.map((column: any) => ({
 					title: column.title,
 					//   draggable: true,
 					//   toggleable: true,
