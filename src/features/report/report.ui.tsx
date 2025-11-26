@@ -95,7 +95,7 @@ export const Report: TReactFC = () => {
 
 	console.log('report = ', reports);
 
-	const { mutate } = useMutation({
+	const { mutate, isPending } = useMutation({
 		mutationKey: ['downloadReport'],
 		mutationFn: downloadReport,
 		onSuccess: (data) => {
@@ -236,7 +236,9 @@ export const Report: TReactFC = () => {
 
 				<Grid.Col span="content">
 					<Button
-						disabled={checkedKeys.length === 0 || reportType === null}
+						disabled={
+							checkedKeys.length === 0 || reportType === null || isPending
+						}
 						onClick={handleDownloadReport}
 					>
 						Сформировать
@@ -244,7 +246,7 @@ export const Report: TReactFC = () => {
 				</Grid.Col>
 				<Grid.Col span="content">
 					<Button
-						disabled={reportType === null}
+						disabled={reportType === null || isPending}
 						onClick={handleDownloadReportForAll}
 					>
 						Сформировать для всех
