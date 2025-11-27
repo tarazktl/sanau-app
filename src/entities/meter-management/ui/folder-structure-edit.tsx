@@ -57,20 +57,21 @@ const useGetStructure = ({
 		useFolderStructureTreeStore();
 
 	const { refetch, isSuccess, data, isLoading } = useQuery({
-		queryKey: ['folder-structure', parentId, deviceTypeCode],
-		enabled: !!parentId || !!searchText,
+		queryKey: ['folder-structure', parentId, deviceTypeCode, searchText],
+		enabled: (!!parentId || !!searchText) && !!deviceTypeCode,
 		queryFn: () =>
 			getFolderStructure({
-				// searchText,
+				searchText: searchText || undefined,
 				parentId,
 				deviceTypeCode,
 			}),
 	});
-	// useEffect(() => {
-	//   if (searchText && data) {
-	//     setTreeData(data);
-	//   }
-	// }, [searchText, data]);
+
+	useEffect(() => {
+		if (searchText && data) {
+			setTreeData(data);
+		}
+	}, [searchText, data, setTreeData]);
 
 	useEffect(() => {
 		if (isSuccess && data && !searchText && parentId) {

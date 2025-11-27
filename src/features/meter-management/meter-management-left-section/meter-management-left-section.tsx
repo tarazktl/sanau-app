@@ -13,6 +13,7 @@ import { StructureTreeSearchBar } from '@/entities/meter-structure/ui/structure-
 
 import { TReactFC } from '@/shared';
 
+import { ConfigurateStructureTreeSearchBar } from './ui/ConfigurateStructureTreeSearchBar';
 import { CreateFolderButton } from './ui/create-folder-button';
 import { DeviceSelect } from './ui/device-list';
 
@@ -21,6 +22,7 @@ export const MeterManagementLeftSection: TReactFC = () => {
 		<>
 			<DeviceSelect />
 			<Space h={10} />
+			<ConfigurateStructureTreeSearchBar />
 			<ConcentratorInfoDrawer />
 			<RenderFolderTreeEdit />
 			<CreateFolderButton variant="default" />
