@@ -186,6 +186,24 @@ const RenderStructureItem = ({
 		return null;
 	};
 
+	const formatConcentratorLabel = (detail: FolderStructure['detail']) => {
+		const ip = detail.ip ?? '';
+		const port = detail.port ?? '';
+		const title = detail.title ?? '';
+
+		// оба пустые → показываем title
+		if (!ip && !port) return title;
+
+		// только IP
+		if (ip && !port) return ip;
+
+		// только Port
+		if (!ip && port) return port;
+
+		// оба есть
+		return `${ip}:${port}`;
+	};
+
 	return (
 		<Group
 			wrap="nowrap"
@@ -216,18 +234,26 @@ const RenderStructureItem = ({
 					{renderIcon()}
 				</ThemeIcon>
 				<Tooltip
+					// label={
+					// 	node.type === 'folder'
+					// 		? node.detail.title
+					// 		: `${node.detail.ip}:${node.detail.port}`
+					// }
 					label={
 						node.type === 'folder'
 							? node.detail.title
-							: `${node.detail.ip}:${node.detail.port}`
+							: formatConcentratorLabel(node.detail)
 					}
 					position="top"
 					withArrow
 				>
 					<Text maw={200} size="sm" truncate style={{ minWidth: 0 }}>
+						{/* {node.type === 'folder'
+							? node.detail.title
+							: `${node.detail.ip}:${node.detail.port}`} */}
 						{node.type === 'folder'
 							? node.detail.title
-							: `${node.detail.ip}:${node.detail.port}`}
+							: formatConcentratorLabel(node.detail)}
 					</Text>
 				</Tooltip>
 			</Group>
