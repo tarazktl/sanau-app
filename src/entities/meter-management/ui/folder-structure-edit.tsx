@@ -67,11 +67,11 @@ const useGetStructure = ({
 			}),
 	});
 
-	useEffect(() => {
-		if (searchText && data) {
-			setTreeData(data);
-		}
-	}, [searchText, data, setTreeData]);
+	// useEffect(() => {
+	// 	if (searchText && data) {
+	// 		setTreeData(data);
+	// 	}
+	// }, [searchText, data, setTreeData]);
 
 	useEffect(() => {
 		if (isSuccess && data && !searchText && parentId) {
@@ -124,7 +124,11 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 			deviceTypeCode: deviceType,
 		});
 
-	const { isLoading, refetch } = useGetStructure({
+	const {
+		isLoading,
+		data: searchData,
+		refetch,
+	} = useGetStructure({
 		searchText: searchQueryText,
 		parentId: selectedStructure,
 		deviceTypeCode: deviceType,
@@ -136,13 +140,21 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 		}
 	}, [rootData, searchQueryText]);
 
+	// 🔹 какие данные реально показываем: поиск или обычное дерево
+	const displayedTreeData = useMemo(() => {
+		if (searchQueryText && Array.isArray(searchData)) {
+			return searchData as FolderStructure[];
+		}
+		return treeData;
+	}, [searchQueryText, searchData, treeData]);
+
 	useEffect(() => {
-		if (searchQueryText && treeData) {
-			const ids = collectIds(treeData);
+		if (searchQueryText && displayedTreeData) {
+			const ids = collectIds(displayedTreeData);
 
 			setExpandedKeys(ids);
 		}
-	}, [searchQueryText, treeData]);
+	}, [searchQueryText, displayedTreeData]);
 
 	const handleExpand = (
 		keys: Key[],
@@ -208,6 +220,10 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 	const onLoadData = (treeNode: any) => {
 		console.log('on load', treeData);
 
+		if (searchQueryText) {
+			return Promise.resolve(false);
+		}
+
 		if (treeNode.hasChild === false) {
 			console.log('no children');
 			return Promise.resolve(false);
@@ -250,8 +266,15 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 				children: item.children ? convertToTreeNodes(item.children) : undefined,
 			}));
 
-		return convertToTreeNodes(treeData);
-	}, [treeData, isEditable, handleAddGroup, handleEditGroup, activeKey]);
+		return convertToTreeNodes(displayedTreeData || []);
+	}, [
+		displayedTreeData,
+		isEditable,
+		handleAddGroup,
+		handleEditGroup,
+		openFrequencyModal,
+		activeKey,
+	]);
 
 	// if (isLoading) {
 	//   return (
@@ -261,10 +284,29 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 	//   );
 	// }
 
-	console.log('treeData', treeData);
+	const isTreeLoading = rootLoading || isLoading;
 
 	return (
-		<div className="draggable-demo">
+		<div className="draggable-demo" style={{ position: 'relative' }}>
+			{isTreeLoading && (
+				<div
+					style={{
+						position: 'absolute',
+						top: 0,
+						left: 0,
+						right: 0,
+						bottom: 0,
+						display: 'flex',
+						justifyContent: 'center',
+						alignItems: 'center',
+						backgroundColor: 'rgba(255, 255, 255, 0.6)',
+						zIndex: 200,
+					}}
+				>
+					<Loader size="lg" color="gray" />
+				</div>
+			)}
+
 			<ScrollAreaAutosize
 				h={'calc(100vh - 220px)'}
 				scrollbarSize={10}
@@ -280,7 +322,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 					onExpand={handleExpand}
 					treeData={treeNodes}
 					selectable={false}
-					//onDrop={handleDrop}
 					expandAction="click"
 					virtual={true}
 					itemHeight={35}
@@ -289,6 +330,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 					loadData={onLoadData}
 				/>
 			</ScrollAreaAutosize>
+
 			{isEditable && (
 				<Group justify="flex-end" mt="md">
 					<Button
