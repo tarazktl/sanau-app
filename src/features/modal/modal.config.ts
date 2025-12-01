@@ -13,6 +13,7 @@ import { FrequencyUpdateModal } from '@/widgets/modals/update-frequency-modal/up
 import { UpdateMeterModal } from '@/widgets/modals/update-meter-modal/update-meter-modal';
 import { RelayUpdateModal } from '@/widgets/modals/update-relay-modal/update-relay.modal';
 import { UploadAttachmentModal } from '@/widgets/modals/upload-attachment-modal/upload-attachment-modal';
+import { VectorChartModal } from '@/widgets/modals/vector-chart.modal/vector-chart.modal';
 
 import { OpenContextModal } from '@/shared/types';
 
@@ -34,6 +35,7 @@ export const globalModalList = {
 	[EditDeviceIpModal.id]: EditDeviceIpModal.Component,
 	[ImportReportModal.id]: ImportReportModal.Component,
 	[FrequencyUpdateModal.id]: FrequencyUpdateModal.Component,
+	[VectorChartModal.id]: VectorChartModal.Component,
 } as const;
 
 export type AppModals = keyof typeof globalModalList;
@@ -83,6 +85,9 @@ type ModalDict = {
 	>['innerProps'];
 	[FrequencyUpdateModal.id]: React.ComponentProps<
 		typeof FrequencyUpdateModal.Component
+	>['innerProps'];
+	[VectorChartModal.id]: React.ComponentProps<
+		typeof VectorChartModal.Component
 	>['innerProps'];
 };
 
@@ -166,6 +171,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
 		size: 480,
 		styles,
 	},
+	[VectorChartModal.id]: {
+		modal: VectorChartModal.id,
+		size: 800,
+		styles,
+	},
 } as const;
 
 export const APP_MODALS_DEFAULT_INNER_PROPS: {
@@ -191,5 +201,11 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
 	[ImportReportModal.id]: {},
 	[FrequencyUpdateModal.id]: {
 		id: '',
+	},
+	[VectorChartModal.id]: {
+		formProps: {
+			meterId: '',
+			deviceType: '',
+		},
 	},
 } as const;

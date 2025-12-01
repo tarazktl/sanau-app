@@ -90,7 +90,11 @@ export const VectorChartDetail: TReactFC<VectorChartDetailProps> = ({
 	return (
 		<Grid>
 			<Grid.Col span="content">
-				<VectorChart deviceType={deviceType} meterId={meterId} />
+				<VectorChart
+					key="vector-chart-detail"
+					deviceType={deviceType}
+					meterId={meterId}
+				/>
 			</Grid.Col>
 			<Grid.Col span="content">
 				<StyledDataTable
