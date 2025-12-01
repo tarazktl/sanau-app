@@ -257,7 +257,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 			link.href = url;
 			const df = queryParams.dateFrom?.slice(0, 10) ?? '';
 			const dt = queryParams.dateTo?.slice(0, 10) ?? '';
-			link.download = `Считывание_${String(meterType ?? 'meter')}_${df}_${dt}.xlsx`;
+			link.download = `Считывание_показаний_${df}_${dt}.xlsx`;
 			document.body.appendChild(link);
 			link.click();
 			document.body.removeChild(link);
