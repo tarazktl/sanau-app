@@ -213,28 +213,53 @@ export const MetersTable: TReactFC = () => {
 		});
 	};
 
-	console.log('meterTableColumns', meterTableColumns);
 	// const filteredColumns =
-	// 	meterTableColumns?.filter(
-	// 		(column: any) =>
-	// 			column.title !== 'КТТ' &&
-	// 			column.title !== 'КТН' &&
-	// 			column.title !== 'Коэффициент трансформации'
-	// 	) ?? [];
+	// 	meterTableColumns?.filter((column: any) => {
+	// 		// Для electric оставляем все колонки
+	// 		if (meterType === 'electric') return true;
+
+	// 		// Для water/gas/warm скрываем эти три
+	// 		return ![
+	// 			'svr',
+	// 			'ip',
+	// 			'port',
+	// 			'phaseMain', // Коэффициент трансформации
+	// 			'phaseCoeff1', // КТТ
+	// 			'phaseCoeff2', // КТН
+	// 		].includes(column.accessor);
+	// 	}) ?? [];
+
+	const records = meterTableData?.content ?? [];
+
+	const hasSvr = records.some((i: any) => !!i.svr);
+	const hasIp = records.some((i: any) => !!i.ip);
+	const hasPort = records.some((i: any) => !!i.port);
+
 	const filteredColumns =
 		meterTableColumns?.filter((column: any) => {
-			// Для electric оставляем все колонки
+			// для электричества показываем всё как есть
 			if (meterType === 'electric') return true;
 
-			// Для water/gas/warm скрываем эти три
-			return ![
-				'phaseMain', // Коэффициент трансформации
-				'phaseCoeff1', // КТТ
-				'phaseCoeff2', // КТН
-			].includes(column.accessor);
+			// № (svr) показываем только если есть хоть одно значение
+			if (column.accessor === 'svr') return hasSvr;
+
+			// IP показываем только если есть хоть одно значение
+			if (column.accessor === 'ip') return hasIp;
+
+			// Порт показываем только если есть хоть одно значение
+			if (column.accessor === 'port') return hasPort;
+
+			// фазные коэффициенты нужны только для electric
+			if (
+				['phaseMain', 'phaseCoeff1', 'phaseCoeff2'].includes(column.accessor)
+			) {
+				return false; // для water/gas/warm прячем
+			}
+
+			// остальные колонки оставляем
+			return true;
 		}) ?? [];
 
-	console.log('filteredColumns', filteredColumns);
 	return (
 		<StyledDataTable
 			storeColumnsKey={key}
