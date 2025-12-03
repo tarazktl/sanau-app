@@ -100,6 +100,9 @@ export const VectorChartDetail: TReactFC<VectorChartDetailProps> = ({
 				<StyledDataTable
 					highlightOnHover
 					minHeight={150}
+					style={{
+						height: 200,
+					}}
 					height={200}
 					striped
 					withBorder
