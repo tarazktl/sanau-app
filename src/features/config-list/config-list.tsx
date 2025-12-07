@@ -1,168 +1,213 @@
-import { addMetersToStructure, uploadGroupByExcel } from "@/entities/configuration/api/configuration-api";
-import { IMeterConfig } from "@/entities/configuration/types/configuration-type";
 import {
-  SELECTED_METER,
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-  TReactFC,
-} from "@/shared";
-import { Button, FileButton, Grid, Space } from "@mantine/core";
-import { IconPlus, IconUpload } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
-import { useQueryState } from "nuqs";
-import { useRef, useState } from "react";
-import { DeviceTypeSelect } from "./ui/device-type-select";
-import { MeterSearch } from "./ui/meter-search";
-import { MeterTable } from "./ui/meter-table";
+	Breadcrumbs,
+	Button,
+	FileButton,
+	Grid,
+	Group,
+	Space,
+	Text,
+} from '@mantine/core';
+import { IconPlus, IconUpload } from '@tabler/icons-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+	parseAsArrayOf,
+	parseAsString,
+	useQueryState,
+	useQueryStates,
+} from 'nuqs';
+
+import { useParams } from 'next/navigation';
+
+import { useRef, useState } from 'react';
+
+import {
+	addMetersToStructure,
+	uploadGroupByExcel,
+} from '@/entities/configuration/api/configuration-api';
+import { IMeterConfig } from '@/entities/configuration/types/configuration-type';
+
+import {
+	SELECTED_METER,
+	TReactFC,
+	showErrorNotification,
+	showLoadingNotification,
+	showSuccessNotification,
+} from '@/shared';
+
+import { DeviceTypeSelect } from './ui/device-type-select';
+import { MeterSearch } from './ui/meter-search';
+import { MeterTable } from './ui/meter-table';
 
 export const ConfigList: TReactFC = () => {
-  const { meterType } = useParams();
-  const resetRef = useRef<() => void>(null);
+	const { meterType } = useParams();
+	const resetRef = useRef<() => void>(null);
 
-  const queryClient = useQueryClient();
+	const queryClient = useQueryClient();
 
-  const [selectedRecords, setSelectedRecords] = useState<IMeterConfig[]>([]);
+	const [selectedRecords, setSelectedRecords] = useState<IMeterConfig[]>([]);
 
-  const [selectedStructure] = useQueryState(SELECTED_METER, {
-    defaultValue: "",
-  });
+	const [selectedStructure] = useQueryState(SELECTED_METER, {
+		defaultValue: '',
+	});
 
-  const onSetSelectedRecords = (records: IMeterConfig[]) => {
-    setSelectedRecords(records);
-  };
+	const onSetSelectedRecords = (records: IMeterConfig[]) => {
+		setSelectedRecords(records);
+	};
 
-  const { mutate: uploadGroupByExcelMutation, isPending: isUploadGroupByExcelPending } = useMutation({
-    mutationKey: ["upload-group-by-excel"],
-    mutationFn: uploadGroupByExcel,
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "upload-group-by-excel",
-        notificationProps: {
-          title: "Успешно",
-          message: "Счетчики загружены",
-        },
-      });
+	const [queryParams, setQueryParams] = useQueryStates({
+		selectedStructure: parseAsString.withDefault(''),
+		selectedStructures: parseAsArrayOf(parseAsString).withDefault([]),
+		selectedStructureTitle: parseAsString.withDefault(''),
+		selectedStructurePath: parseAsArrayOf(parseAsString).withDefault([]),
+	});
 
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
+	const {
+		mutate: uploadGroupByExcelMutation,
+		isPending: isUploadGroupByExcelPending,
+	} = useMutation({
+		mutationKey: ['upload-group-by-excel'],
+		mutationFn: uploadGroupByExcel,
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'upload-group-by-excel',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Счетчики загружены',
+				},
+			});
 
-      window.location.reload();
-    },
+			queryClient.invalidateQueries({
+				queryKey: ['configStructure-edit', meterType],
+			});
 
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "upload-group-by-excel",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Не удалось загрузить счетчики",
-        },
-      });
-    },
-  });
+			window.location.reload();
+		},
 
-  const { mutate } = useMutation({
-    mutationKey: ["add-meters"],
-    mutationFn: addMetersToStructure,
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "add-meters",
-        notificationProps: {
-          title: "Успешно",
-          message: "Счетчики добавлены",
-        },
-      });
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'upload-group-by-excel',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Не удалось загрузить счетчики',
+				},
+			});
+		},
+	});
 
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
-    },
-    onError: (error) => {
-      showErrorNotification({
-        updateId: "add-meters",
-        notificationProps: {
-          title: "Ошибка",
-          message: error.message ?? "Не удалось добавить счетчики",
-        },
-      });
-    },
-  });
+	const { mutate } = useMutation({
+		mutationKey: ['add-meters'],
+		mutationFn: addMetersToStructure,
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'add-meters',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Счетчики добавлены',
+				},
+			});
 
-  const handleSubmit = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "add-meters",
-        title: "Добавление",
-        message: "Добавление счетчиков",
-      },
-    });
+			queryClient.invalidateQueries({
+				queryKey: ['configStructure-edit', meterType],
+			});
+		},
+		onError: (error) => {
+			showErrorNotification({
+				updateId: 'add-meters',
+				notificationProps: {
+					title: 'Ошибка',
+					message: error.message ?? 'Не удалось добавить счетчики',
+				},
+			});
+		},
+	});
 
-    await mutate({
-      groupId: selectedStructure,
-      childId: selectedRecords.map((record) => record.id),
-    });
-  };
+	const handleSubmit = async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'add-meters',
+				title: 'Добавление',
+				message: 'Добавление счетчиков',
+			},
+		});
 
+		await mutate({
+			groupId: selectedStructure,
+			childId: selectedRecords.map((record) => record.id),
+		});
+	};
 
-  const clearFile = () => {
-    resetRef.current?.();
-  };
+	const clearFile = () => {
+		resetRef.current?.();
+	};
 
-  const handleUploadGroupByExcel = async (file: File | null) => {
-    if (!file) return;
+	const handleUploadGroupByExcel = async (file: File | null) => {
+		if (!file) return;
 
-    showLoadingNotification({
-      notificationProps: {
-        id: "upload-group-by-excel",
-        title: "Загрузка",
-        message: "Загрузка счетчиков",
-      },
-    });
+		showLoadingNotification({
+			notificationProps: {
+				id: 'upload-group-by-excel',
+				title: 'Загрузка',
+				message: 'Загрузка счетчиков',
+			},
+		});
 
-    await uploadGroupByExcelMutation({
-      groupId: selectedStructure,
-      file,
-    });
-    clearFile();
-  };
+		await uploadGroupByExcelMutation({
+			groupId: selectedStructure,
+			file,
+		});
+		clearFile();
+	};
 
-  return (
-    <>
-      <Grid>
-        <Grid.Col span="auto">
-          <DeviceTypeSelect />
-        </Grid.Col>
-        <Grid.Col span="content">
-          <Button
-            leftSection={<IconPlus size={18} />}
-            onClick={handleSubmit}
-            disabled={!selectedRecords.length && !selectedStructure}
-          >
-            Добавить
-          </Button>
-        </Grid.Col>
-        <Grid.Col span="content">
-          <FileButton resetRef={resetRef}  onChange={handleUploadGroupByExcel}>
-            {(props) => (
-              <Button
-                color="blue"
-                leftSection={<IconUpload size={18} />}
-                {...props}
-                disabled={!selectedStructure || isUploadGroupByExcelPending}
-
-              >
-                Загрузить из Excel
-              </Button>
-            )}
-          </FileButton>
-        </Grid.Col>
-      </Grid>
-      <Space h="md" />
-      <MeterSearch />
-      <Space h="sm" />
-      <MeterTable setSelectedRecordsParent={onSetSelectedRecords} />
-    </>
-  );
+	return (
+		<>
+			<Group gap="xs" mb="sm" wrap="nowrap">
+				<Text size="md" fw={600}>
+					Выбранная группа:
+				</Text>
+				{queryParams.selectedStructurePath.length > 0 && (
+					<Breadcrumbs>
+						{queryParams.selectedStructurePath.map(
+							(title: string, idx: number) => (
+								<Text size="md" fw={600} key={idx}>
+									{title}
+								</Text>
+							)
+						)}
+					</Breadcrumbs>
+				)}
+			</Group>
+			<Grid>
+				<Grid.Col span="auto">
+					<DeviceTypeSelect />
+				</Grid.Col>
+				<Grid.Col span="content">
+					<Button
+						leftSection={<IconPlus size={18} />}
+						onClick={handleSubmit}
+						disabled={!selectedRecords.length && !selectedStructure}
+					>
+						Добавить
+					</Button>
+				</Grid.Col>
+				<Grid.Col span="content">
+					<FileButton resetRef={resetRef} onChange={handleUploadGroupByExcel}>
+						{(props) => (
+							<Button
+								color="blue"
+								leftSection={<IconUpload size={18} />}
+								{...props}
+								disabled={!selectedStructure || isUploadGroupByExcelPending}
+							>
+								Загрузить из Excel
+							</Button>
+						)}
+					</FileButton>
+				</Grid.Col>
+			</Grid>
+			<Space h="md" />
+			<MeterSearch />
+			<Space h="sm" />
+			<MeterTable setSelectedRecordsParent={onSetSelectedRecords} />
+		</>
+	);
 };

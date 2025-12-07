@@ -25,6 +25,8 @@ import {
 	IconX,
 } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsArrayOf } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
@@ -85,6 +87,59 @@ import { ConfigTreeRow } from './ConfigTreeRow';
 
 // entities/configuration/ui/config-structure-arborist.tsx
 
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+
+// entities/configuration/ui/config-structure-arborist.tsx
+function findPathByKey(
+	nodes: IConfigType[] = [],
+	key: string,
+	path: IConfigType[] = []
+): IConfigType[] {
+	for (const node of nodes) {
+		const currentPath = [...path, node];
+
+		if (String(node.key) === String(key)) {
+			return currentPath;
+		}
+
+		if (node.children?.length) {
+			const result = findPathByKey(
+				node.children as IConfigType[],
+				key,
+				currentPath
+			);
+			if (result.length) return result;
+		}
+	}
+
+	return [];
+}
 type Props = {
 	isEditable?: boolean;
 	openCreateModal?: (
@@ -108,14 +163,32 @@ export function ConfigStructureTreeArborist({
 	selectedKey = null,
 	width = 600,
 }: Props) {
+	console.log('selectedKey', selectedKey);
 	const { meterType } = useParams();
 	const qc = useQueryClient();
 	//const treeRef = useRef<TreeApi<IConfigType>>(null);
 	const { setQueryParam } = useCreateQueryParam();
+
+	const [queryParams, setQueryParams] = useQueryStates({
+		selectedStructure: parseAsString.withDefault(''),
+		selectedStructures: parseAsArrayOf(parseAsString).withDefault([]),
+		selectedStructureTitle: parseAsString.withDefault(''),
+		selectedStructurePath: parseAsArrayOf(parseAsString).withDefault([]),
+	});
+
 	const { data, isLoading } = useQuery({
 		queryKey: ['configStructure-edit', meterType],
 		queryFn: () => getStructureList(meterType as TMeterType),
 		staleTime: 120_000,
+		// select: (data) => data.map((item) => ({
+		// 	...item,
+		// 	children: item.children.map((child) => ({
+		// 		...child,
+		// 		children: child.children.map((grandchild) => ({
+		// 			...grandchild,
+		// 		})),
+		// 	})),
+		// })),
 	});
 	// const { data, isLoading } = useQuery({
 	// 	queryKey: ['configStructure-edit', meterType],
@@ -260,38 +333,34 @@ export function ConfigStructureTreeArborist({
 		},
 	});
 
-	const onDeleteNode = (id: string, parentId: string | null) => {
-		openConfirmModal({
-			title: 'Удалить структуру?',
-			children: 'Вы уверены, что хотите удалить структуру?',
-			labels: { confirm: 'Удалить', cancel: 'Отмена' },
-			confirmProps: { color: 'red' },
-			onConfirm: () => {
-				// визуально переключим выбор на родителя (и не триггерим onActivate)
-				if (parentId && treeRef.current) {
-					const api = treeRef.current;
-					programmaticSelect.current = true;
-					api.openParents(parentId);
-					api.scrollTo(parentId, 'smart');
-					api.select(parentId);
-					queueMicrotask(() => {
-						programmaticSelect.current = false;
-					});
-				}
-				// вызов мутации (включит оптимистику)
-				doDelete({ id });
-			},
-		});
-	};
+	// const onDeleteNode = (id: string, parentId: string | null) => {
+	// 	openConfirmModal({
+	// 		title: 'Удалить структуру?',
+	// 		children: 'Вы уверены, что хотите удалить структуру?',
+	// 		labels: { confirm: 'Удалить', cancel: 'Отмена' },
+	// 		confirmProps: { color: 'red' },
+	// 		onConfirm: () => {
+	// 			// визуально переключим выбор на родителя (и не триггерим onActivate)
+	// 			if (parentId && treeRef.current) {
+	// 				const api = treeRef.current;
+	// 				programmaticSelect.current = true;
+	// 				api.openParents(parentId);
+	// 				api.scrollTo(parentId, 'smart');
+	// 				api.select(parentId);
+	// 				queueMicrotask(() => {
+	// 					programmaticSelect.current = false;
+	// 				});
+	// 			}
+	// 			// вызов мутации (включит оптимистику)
+	// 			doDelete({ id });
+	// 		},
+	// 	});
+	// };
+
+	// Вычисляем, на какой узел перейти после удаления
+
 	// внутри компонента
 	const programmaticSelect = useRef(false);
-
-	const onActivate = (n: any) => {
-		if (programmaticSelect.current) return; // <-- не реагируем на свою же селекцию
-		const key = n?.data?.key ?? null;
-		if (!key) return;
-		setQueryParam('selectedStructure', String(key), ['selectedStructures']);
-	};
 
 	// 2) держим локальный “черновик”
 	const [draftData, setDraftData] = useState<IConfigType[]>([]);
@@ -302,6 +371,8 @@ export function ConfigStructureTreeArborist({
 
 		// если пришли свежие данные с сервера — принимаем их, но только когда не в процессе клиента
 	}, [data]);
+
+	console.log('draftData', draftData);
 
 	// 3) буфер “изменённых перемещений”
 	const [pendingMoves, setPendingMoves] = useState<
@@ -470,6 +541,134 @@ export function ConfigStructureTreeArborist({
 		setPendingMoves([]);
 	};
 
+	const getNextSelectionAfterDelete = useCallback(
+		(id: string, parentId: string | null): string | null => {
+			// 1) Если есть родитель — по требованиям всегда фокус на него
+			if (parentId) return parentId;
+
+			// 2) Удаляем корневую группу
+			const roots = draftData;
+			if (!roots.length) return null;
+
+			const idx = roots.findIndex((n) => n.key === id);
+
+			// Если не нашли — просто оставим первый
+			if (idx === -1) {
+				return roots[0]?.key ?? null;
+			}
+
+			// Если это единственный элемент на корне — после удаления дерево пустое
+			if (roots.length === 1) {
+				return null;
+			}
+
+			// Пытаемся взять следующий по списку
+			const next = roots[idx + 1];
+			if (next) return next.key;
+
+			// Если это был последний — берём первый
+			return roots[0]?.key ?? null;
+		},
+		[draftData]
+	);
+
+	// const onActivate = (n: any) => {
+	// 	if (programmaticSelect.current) return; // <-- не реагируем на свою же селекцию
+	// 	const key = n?.data?.key ?? null;
+	// 	if (!key) return;
+	// 	// 	setQueryParam('selectedStructure', String(key), ['selectedStructures']);
+	// 	setQueryParams({
+	// 		selectedStructure: String(key),
+	// 		selectedStructures: [String(key)],
+	// 	});
+	// };
+
+	const onActivate = (n: any) => {
+		if (programmaticSelect.current) return;
+
+		const key = n?.data?.key ?? null;
+
+		if (!n.data.isGroup) return;
+
+		if (!key) return;
+
+		const pathNodes = findPathByKey(draftData, String(key));
+		const pathTitles = pathNodes.map((node) => node.title ?? '');
+		const lastTitle = pathTitles[pathTitles.length - 1] ?? '';
+
+		setQueryParams({
+			selectedStructure: String(key),
+			selectedStructures: [],
+			selectedStructureTitle: lastTitle,
+			selectedStructurePath: pathTitles,
+		});
+	};
+
+	// const onDeleteNode = (id: string, parentId: string | null) => {
+	// 	const nextSelection = getNextSelectionAfterDelete(id, parentId);
+
+	// 	openConfirmModal({
+	// 		title: 'Удалить структуру?',
+	// 		children: 'Вы уверены, что хотите удалить структуру?',
+	// 		labels: { confirm: 'Удалить', cancel: 'Отмена' },
+	// 		confirmProps: { color: 'red' },
+	// 		onConfirm: () => {
+	// 			// 1) Обновляем selectedStructure в урле — это источник правды для selection
+	// 			if (nextSelection) {
+	// 				// setQueryParam('selectedStructure', String(nextSelection), [
+	// 				// 	'selectedStructures',
+	// 				// ]);
+	// 				setQueryParams({
+	// 					selectedStructure: String(nextSelection),
+	// 					selectedStructures: [String(nextSelection)],
+	// 				});
+	// 			} else {
+	// 				// Если дерева не осталось – очищаем выбор
+	// 				//setQueryParam('selectedStructure', '', ['selectedStructures']);
+	// 				setQueryParams({ selectedStructure: '', selectedStructures: [] });
+	// 			}
+
+	// 			// 2) Запускаем удаление (оптимистическое)
+	// 			doDelete({ id });
+	// 		},
+	// 	});
+	// };
+
+	const onDeleteNode = (id: string, parentId: string | null) => {
+		const nextSelection = getNextSelectionAfterDelete(id, parentId);
+
+		openConfirmModal({
+			title: 'Удалить структуру?',
+			children: 'Вы уверены, что хотите удалить структуру?',
+			labels: { confirm: 'Удалить', cancel: 'Отмена' },
+			confirmProps: { color: 'red' },
+			onConfirm: () => {
+				if (nextSelection) {
+					const pathNodes = findPathByKey(draftData, String(nextSelection));
+					const pathTitles = pathNodes.map((node) => node.title ?? '');
+					const lastTitle = pathTitles[pathTitles.length - 1] ?? '';
+
+					setQueryParams({
+						selectedStructure: String(nextSelection),
+						selectedStructures: [],
+						selectedStructureTitle: lastTitle,
+						selectedStructurePath: pathTitles,
+					});
+				} else {
+					// дерево пустое – очищаем всё
+					setQueryParams({
+						selectedStructure: '',
+						selectedStructures: [],
+						selectedStructureTitle: '',
+						selectedStructurePath: [],
+					});
+				}
+
+				doDelete({ id });
+			},
+		});
+	};
+
 	if (isLoading) {
 		return (
 			<Center h={'calc(100vh - 180px)'}>
@@ -557,7 +756,7 @@ export function ConfigStructureTreeArborist({
 					<ConfigTreeRow
 						{...p}
 						width={width}
-						selectedKey={selectedKey}
+						selectedKey={queryParams.selectedStructure}
 						onAddGroup={onAddGroup}
 						onEditGroup={onEditGroup}
 						onDeleteNode={onDeleteNode}

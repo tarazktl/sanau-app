@@ -30,6 +30,10 @@ import { Caret } from './IconCaret';
 
 // entities/configuration/ui/ConfigTreeRow.tsx
 
+// entities/configuration/ui/ConfigTreeRow.tsx
+
+// entities/configuration/ui/ConfigTreeRow.tsx
+
 // ты уже его показал — используй тот же
 
 type RowProps = NodeRendererProps<IConfigType> & {
@@ -105,7 +109,7 @@ function RowImpl(props: RowProps) {
 				⋮⋮
 			</span>
 
-			{node.isInternal && (
+			{node.isInternal && s.isGroup && (
 				<Caret
 					open={node.isOpen}
 					hasChildren={hasChildren}
