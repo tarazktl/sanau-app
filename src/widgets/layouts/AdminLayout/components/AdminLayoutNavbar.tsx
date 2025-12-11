@@ -46,12 +46,12 @@ export const AdminLayoutNavbar: TReactFC = () => {
 	const { opened, toggle } = useBurgerStore();
 	const isMobile = useMediaQuery('(max-width: 48em)');
 	const { meterType } = useParams();
-	const { data, isLoading } = useQuery({
-		queryKey: ['configStructure-edit', 'electric'],
-		queryFn: () =>
-			getStructureList(meterType ? (meterType as TMeterType) : 'electric'),
-		//enabled: !!meterType,
-	});
+	// const { data, isLoading } = useQuery({
+	// 	queryKey: ['configStructure-edit', 'electric'],
+	// 	queryFn: () =>
+	// 		getStructureList(meterType ? (meterType as TMeterType) : 'electric'),
+	// 	//enabled: !!meterType,
+	// });
 
 	return (
 		<AppShellNavbar p="xs" bg="#E9EEF3" zIndex={100} pt="xs" withBorder={false}>

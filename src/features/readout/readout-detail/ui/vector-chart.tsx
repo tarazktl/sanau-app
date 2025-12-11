@@ -26,6 +26,16 @@ interface VectorDto {
 	ic: number;
 }
 
+const toScreenAngle = (angle: number) => {
+	let a = (angle + 90) % 360;
+	return a < 0 ? a + 360 : a;
+};
+
+const phaseDiff = (a: number, b: number) => {
+	let d = Math.abs(a - b) % 360;
+	return d > 180 ? 360 - d : d;
+};
+
 interface VectorChartProps {
 	baseUDegree?: 'degreeUA' | 'degreeUB' | 'degreeUC';
 	baseIDegree?: 'degreeIA' | 'degreeIB' | 'degreeIC';
@@ -65,57 +75,133 @@ export const VectorChart: TReactFC<VectorChartProps> = ({
 		queryFn: () => getPieGraph({ meterId, deviceType }),
 	});
 
+	// const vectors = useMemo<VectorItem[]>(() => {
+	// 	if (!data) return [];
+
+	// 	return [
+	// 		// U
+	// 		{
+	// 			label: 'Ua',
+	// 			degree: data[baseUDegree] || 0,
+	// 			value: data.ua,
+	// 			color: '#FFC800',
+	// 			type: 'U',
+	// 		},
+	// 		{
+	// 			label: 'Ub',
+	// 			degree: (data[baseUDegree] || 0) + (data.degreeUB - data.degreeUA),
+	// 			value: data.ub,
+	// 			color: '#44B96B',
+	// 			type: 'U',
+	// 		},
+	// 		{
+	// 			label: 'Uc',
+	// 			degree: (data[baseUDegree] || 0) + (data.degreeUC - data.degreeUA),
+	// 			value: data.uc,
+	// 			color: '#FF4C2E',
+	// 			type: 'U',
+	// 		},
+
+	// 		// I
+	// 		{
+	// 			label: 'Ia',
+	// 			degree: data[baseIDegree] || 0,
+	// 			value: data.ia,
+	// 			color: '#FFD900',
+	// 			type: 'I',
+	// 		},
+	// 		{
+	// 			label: 'Ib',
+	// 			degree: (data[baseIDegree] || 0) + (data.degreeIB - data.degreeIA),
+	// 			value: data.ib,
+	// 			color: '#78DF77',
+	// 			type: 'I',
+	// 		},
+	// 		{
+	// 			label: 'Ic',
+	// 			degree: (data[baseIDegree] || 0) + (data.degreeIC - data.degreeIA),
+	// 			value: data.ic,
+	// 			color: '#FF6E00',
+	// 			type: 'I',
+	// 		},
+	// 	];
+	// }, [data, baseUDegree, baseIDegree]);
+
 	const vectors = useMemo<VectorItem[]>(() => {
 		if (!data) return [];
 
+		const {
+			degreeUA,
+			degreeUB,
+			degreeUC,
+			degreeIA,
+			degreeIB,
+			degreeIC,
+			ua,
+			ub,
+			uc,
+			ia,
+			ib,
+			ic,
+		} = data;
+
+		// Поворачиваем всё на +90°, как в ТЗ
+		const uaAngle = toScreenAngle(degreeUA ?? 0);
+		const ubAngle = toScreenAngle(degreeUB ?? 0);
+		const ucAngle = toScreenAngle(degreeUC ?? 0);
+
+		const iaAngle = toScreenAngle(degreeIA ?? 0);
+		const ibAngle = toScreenAngle(degreeIB ?? 0);
+		const icAngle = toScreenAngle(degreeIC ?? 0);
+
 		return [
-			// U
+			// -------- Напряжения --------
 			{
 				label: 'Ua',
-				degree: data[baseUDegree] || 0,
-				value: data.ua,
+				degree: uaAngle,
+				value: ua,
 				color: '#FFC800',
 				type: 'U',
 			},
 			{
 				label: 'Ub',
-				degree: (data[baseUDegree] || 0) + (data.degreeUB - data.degreeUA),
-				value: data.ub,
+				degree: ubAngle,
+				value: ub,
 				color: '#44B96B',
 				type: 'U',
 			},
 			{
 				label: 'Uc',
-				degree: (data[baseUDegree] || 0) + (data.degreeUC - data.degreeUA),
-				value: data.uc,
+				degree: ucAngle,
+				value: uc,
 				color: '#FF4C2E',
 				type: 'U',
 			},
 
-			// I
+			// -------- Токи (только по своим углам!) --------
 			{
 				label: 'Ia',
-				degree: data[baseIDegree] || 0,
-				value: data.ia,
+				degree: iaAngle,
+				value: ia,
 				color: '#FFD900',
 				type: 'I',
 			},
 			{
 				label: 'Ib',
-				degree: (data[baseIDegree] || 0) + (data.degreeIB - data.degreeIA),
-				value: data.ib,
+				degree: ibAngle,
+				value: ib,
 				color: '#78DF77',
 				type: 'I',
 			},
 			{
 				label: 'Ic',
-				degree: (data[baseIDegree] || 0) + (data.degreeIC - data.degreeIA),
-				value: data.ic,
+				degree: icAngle,
+				value: ic,
 				color: '#FF6E00',
 				type: 'I',
 			},
 		];
-	}, [data, baseUDegree, baseIDegree]);
+	}, [data]);
 
 	useEffect(() => {
 		if (!canvasRef.current || !data) return;
@@ -173,10 +259,17 @@ export const VectorChart: TReactFC<VectorChartProps> = ({
 			return minLen + clamped * (maxLen - minLen);
 		};
 
+		// const polarToCartesian = (degree: number, length: number) => {
+		// 	const radians = (degree - 90) * (Math.PI / 180);
+		// 	const x = centerX + length * Math.cos(radians);
+		// 	const y = centerY + length * Math.sin(radians);
+		// 	return { x, y };
+		// };
+
 		const polarToCartesian = (degree: number, length: number) => {
-			const radians = (degree - 90) * (Math.PI / 180);
+			const radians = (degree * Math.PI) / 180;
 			const x = centerX + length * Math.cos(radians);
-			const y = centerY + length * Math.sin(radians);
+			const y = centerY - length * Math.sin(radians); // минус, т.к. в Canvas ось Y направлена вниз
 			return { x, y };
 		};
 
@@ -258,7 +351,8 @@ export const VectorChart: TReactFC<VectorChartProps> = ({
 
 			// наконечник
 			const headLength = 8;
-			const radians = (degree - 90) * (Math.PI / 180);
+			// const radians = (degree - 90) * (Math.PI / 180);
+			const radians = (degree * Math.PI) / 180;
 
 			ctx.beginPath();
 			ctx.moveTo(x, y);
