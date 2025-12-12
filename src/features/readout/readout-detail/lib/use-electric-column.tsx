@@ -74,22 +74,27 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 					return <> {record.positiveActiveEnergy?.t1 || '-'} </>;
 				},
 			},
-			{
-				accessor: 't2',
-				title: period === 'QUARTERLY' ? 'Q2' : 'Т2',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.positiveActiveEnergy?.t2 || '-'} </>;
-				},
-			},
-			{
-				accessor: 't3',
-				title: period === 'QUARTERLY' ? 'Q3' : 'Т3',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.positiveActiveEnergy?.t3 || '-'} </>;
-				},
-			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 't2',
+							title: 'Т2',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.positiveActiveEnergy?.t2 || '-'} </>;
+							},
+						},
+						{
+							accessor: 't3',
+							title: 'Т3',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.positiveActiveEnergy?.t3 || '-'} </>;
+							},
+						},
+					]
+				: []),
+
 			{
 				accessor: 't4',
 				title: period === 'QUARTERLY' ? 'Q4' : 'Т4',
@@ -130,14 +135,19 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 					return <> {record.reverseActiveEnergy?.total || '-'} </>;
 				},
 			},
-			{
-				accessor: 't12',
-				title: period === 'QUARTERLY' ? 'Q1' : 'Т1',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.reverseActiveEnergy?.t1 || '-'} </>;
-				},
-			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 't12',
+							title: 'Т1',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.reverseActiveEnergy?.t1 || '-'} </>;
+							},
+						},
+					]
+				: []),
+
 			{
 				accessor: 't22',
 				title: period === 'QUARTERLY' ? 'Q2' : 'Т2',
@@ -154,14 +164,19 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 					return <> {record.reverseActiveEnergy?.t3 || '-'} </>;
 				},
 			},
-			{
-				accessor: 't42',
-				title: period === 'QUARTERLY' ? 'Q4' : 'Т4',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.reverseActiveEnergy?.t4 || '-'} </>;
-				},
-			},
+
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 't42',
+							title: 'Т4',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.reverseActiveEnergy?.t4 || '-'} </>;
+							},
+						},
+					]
+				: []),
 		],
 	};
 	const positiveReactiveEnergy = {
@@ -209,22 +224,26 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 					return <> {record.positiveReactiveEnergy?.t2 || '-'} </>;
 				},
 			},
-			{
-				accessor: 't33',
-				title: period === 'QUARTERLY' ? 'Q3' : 'Т3',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.positiveReactiveEnergy?.t3 || '-'} </>;
-				},
-			},
-			{
-				accessor: 't43',
-				title: period === 'QUARTERLY' ? 'Q4' : 'Т4',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.positiveReactiveEnergy?.t4 || '-'} </>;
-				},
-			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 't33',
+							title: 'Т3',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.positiveReactiveEnergy?.t3 || '-'} </>;
+							},
+						},
+						{
+							accessor: 't43',
+							title: 'Т4',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.positiveReactiveEnergy?.t4 || '-'} </>;
+							},
+						},
+					]
+				: []),
 		],
 	};
 	const reverseReactiveEnergy = {
@@ -256,22 +275,27 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 					return <> {record.reverseReactiveEnergy?.total || '-'} </>;
 				},
 			},
-			{
-				accessor: 't14',
-				title: period === 'QUARTERLY' ? 'Q1' : 'Т1',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.reverseReactiveEnergy?.t1 || '-'} </>;
-				},
-			},
-			{
-				accessor: 't24',
-				title: period === 'QUARTERLY' ? 'Q2' : 'Т2',
-				textAlignment: 'center',
-				render: (record: IElectricReadout) => {
-					return <> {record.reverseReactiveEnergy?.t2 || '-'} </>;
-				},
-			},
+
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 't14',
+							title: 'Т1',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.reverseReactiveEnergy?.t1 || '-'} </>;
+							},
+						},
+						{
+							accessor: 't24',
+							title: 'Т2',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <> {record.reverseReactiveEnergy?.t2 || '-'} </>;
+							},
+						},
+					]
+				: []),
 			{
 				accessor: 't34',
 				title: period === 'QUARTERLY' ? 'Q3' : 'Т3',
