@@ -149,14 +149,18 @@ const NavLinkComponent: TReactFC<{ link: TAdminNavLink; pathname: string }> = ({
 			active={isLinkActive(link, pathname)}
 			className={classes.link}
 			leftSection={
-				<ThemeIcon size="lg" c="#737980" bg="#E5F1FF">
+				<ThemeIcon
+					size="lg"
+					c={isLinkActive(link, pathname) ? '#0f0f0f' : '#737980'}
+					bg={isLinkActive(link, pathname) ? '#e3f1ff' : 'transparent'}
+				>
 					{link.icon}
 				</ThemeIcon>
 			}
 			label={link.label}
-			fw={500}
+			fw={isLinkActive(link, pathname) ? 600 : 500}
 			c={isLinkActive(link, pathname) ? '#3B3B3B' : '#737980'}
-			bg={isLinkActive(link, pathname) ? '#F9FCFF' : 'transparent'}
+			bg={isLinkActive(link, pathname) ? '#e3f1ff' : 'transparent'}
 			style={{ borderRadius: 8 }}
 			childrenOffset={32}
 			classNames={{
