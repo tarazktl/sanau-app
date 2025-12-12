@@ -246,7 +246,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 				<Group justify="space-between">
 					<HeaderTitle
 						title="Считывание показаний"
-						href={`/readout/${meterType}?selectedStructure=${selectedStructure}&searchQueryText=${searchQueryText}`}
+						href={`/readout/${meterType}?selectedStructure=${selectedStructure}&searchQueryText=${searchQueryText === null ? '' : searchQueryText}`}
 					/>
 					<Group wrap="nowrap" w={isMobile ? '100%' : 'auto'}>
 						<Button
