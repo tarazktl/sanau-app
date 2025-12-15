@@ -11,7 +11,7 @@
 	// Если используешь ESLint fix/import-sort в проекте — лучше так:
 	"editor.codeActionsOnSave": {
 		"source.fixAll.eslint": "always",
-		"source.organizeImports": "never"
+		"source.organizeImports": "explicit"
 	},
 
 	// (Опционально) брать локальный prettier из node_modules, если нужны плагины
@@ -62,9 +62,70 @@
 
 	// Scrollbars
 	"editor.scrollbar.horizontal": "hidden",
-	"editor.scrollbar.vertical": "hidden",
+	//"editor.scrollbar.vertical": "hidden",
 
 	// Brackets (включай если надо — сейчас выключено как у тебя)
 	"editor.bracketPairColorization.enabled": false,
-	"editor.glyphMargin": false
+	"editor.glyphMargin": false,
+
+	"editor.cursorStyle": "line-thin",
+	"editor.cursorBlinking": "expand",
+	"editor.cursorSmoothCaretAnimation": "explicit",
+
+	"debug.showBreakpointsInOverviewRuler": false,
+	"debug.showInlineBreakpointCandidates": false,
+
+	"prettier.arrowParens": "avoid",
+	"editor.inlineSuggest.enabled": true,
+
+	//Breadcrumbs
+	"breadcrumbs.icons": false,
+	"breadcrumbs. showKeys": false,
+	"breadcrumbs.showFiles": false,
+	"breadcrumbs.symbolPath": "off",
+	"breadcrumbs.showArrays": false,
+	"breadcrumbs.showEvents": false,
+	"breadcrumbs.showFields": false,
+	"breadcrumbs.showClasses": false,
+	"breadcrumbs.showMethods": false,
+	"breadcrumbs.showBooleans": false,
+	"breadcrumbs.showFunctions": false,
+	"breadcrumbs.showConstants": false,
+	"breadcrumbs.showEnumMembers": false,
+	"breadcrumbs. showConstructors": false,
+
+	// Настройки для JS u TS
+	"javascript.updateImportsOnFileMove.enabled": "always",
+	"typescript.updateImportsOnFileMove.enabled": "always",
+	"typescript.preferences.quoteStyle": "single",
+	"javascript.preferences.quoteStyle": "single",
+	"javascript.format.semicolons": "remove",
+	"typescript. format.semicolons": "remove",
+	"js/ts.implicitProjectConfig.experimentalDecorators": true,
+
+	// Прочие настройки
+	"files.defaultLanguage": "plaintext",
+	"diffEditor.ignoreTrimWhitespace": false,
+	"security.workspace.trust.untrustedFiles": "open",
+	"vsintellicode.modify.editor.suggestSelection": "automaticallyOverrodeDefaultValue",
+	"window.confirmBeforeClose": "keyboardOnly",
+	"git.openRepositoryInParentFolders": "never",
+	"editor.gotoLocation.multipleDefinitions": "goto",
+	"window.zoomLevel": 1,
+	"editor.stickyScroll.scrollWithEditor": false,
+	"workbench.tree.enableStickyScroll": false,
+	"editor.stickyScroll.enabled": false,
+	"redhat.telemetry.enabled": true,
+	"github.copilot.editor.enableAutoCompletions": true,
+	"window.commandCenter": false,
+	"workbench.statusBar.visible": true,
+
+	"workbench.editor.customLabels.patterns": {
+		"**/app/**/[[]*[]]/[[]*[]]/page.tsx": "${dirname(2)}/${dirname(1)}/${dirname}/page.tsx",
+		"**/app/**/[[]*[]]/page.tsx": "${dirname(1)}/${dirname}/page.tsx",
+		"**/app/**/page.tsx": "${dirname}/page.tsx",
+		"**/app/**/[[]*[]]/[[]*[]]/layout.tsx": "${dirname(2)}/${dirname(1)}/${dirname}/layout.tsx",
+		"**/app/**/[[]*[]]/Layout.tsx": "${dirname (1)}/${dirname}/layout.tsx",
+		"**/app/**/layout.tsx": "${dirname}/layout.tsx"
+	}
 }
