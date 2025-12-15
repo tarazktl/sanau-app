@@ -1,21 +1,70 @@
 {
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+	// === Formatting / Save ===
+	"editor.formatOnSave": true,
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"prettier.requireConfig": true,
 
-    "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-    "[javascriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-    "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-    "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+	// Автосохранение
+	"files.autoSave": "afterDelay",
+	"files.autoSaveDelay": 1200,
 
-    // просим расширение брать локальный prettier из node_modules,
-    // чтобы оно смогло подхватить плагин сортировки импортов
-    "prettier.prettierPath": "node_modules/prettier",
+	// Если используешь ESLint fix/import-sort в проекте — лучше так:
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "always",
+		"source.organizeImports": "never"
+	},
 
-    // опционально: не даём VS Code сам сортировать импорты (конфликтует с плагином)
-    "editor.codeActionsOnSave": {
-        "source.organizeImports": "never"
-    },
+	// (Опционально) брать локальный prettier из node_modules, если нужны плагины
+	// "prettier.prettierPath": "node_modules/prettier",
 
-    // если хочется, чтобы Prettier запускался только при наличии конфига:
-    "prettier.requireConfig": true
+	// === Editor basics ===
+	"window.openFilesInNewWindow": "off",
+	"editor.tabSize": 2,
+	"editor.insertSpaces": true,
+	"editor.detectIndentation": true,
+	"editor.folding": false,
+	"editor.minimap.enabled": false,
+	"editor.smoothScrolling": true,
+	"editor.suggestSelection": "first",
+	"editor.multiCursorModifier": "ctrlCmd",
+	"editor.scrollBeyondLastLine": true,
+	"editor.linkedEditing": true,
+
+	// === Wrapping ===
+	"editor.wordWrap": "bounded",
+	"editor.wordWrapColumn": 80,
+	"editor.wrappingIndent": "same",
+
+	// === IntelliSense / Completion ===
+	"editor.quickSuggestionsDelay": 0,
+	"html.completion.attributeDefaultValue": "singlequotes",
+
+	// === Auto closing tags ===
+	"html.autoClosingTags": true,
+	"javascript.autoClosingTags": true,
+	"typescript.autoClosingTags": true,
+
+	// === Rendering / Unicode ===
+	"editor.renderControlCharacters": false,
+	"editor.unicodeHighlight.ambiguousCharacters": false,
+
+	// === UI / Theme ===
+	"workbench.colorTheme": "Darcula",
+	"workbench.iconTheme": "quill-icons",
+	"workbench.productIconTheme": "el-vsc-v1-icons",
+	"workbench.activityBar.location": "hidden",
+	"workbench.layoutControl.enabled": false,
+	"workbench.editor.editorActionsLocation": "hidden",
+	"workbench.editor.empty.hint": "hidden",
+	"symbols.hidesExplorerArrows": false,
+	"window.density.editorTabHeight": "compact",
+	"editor.accessibilitySupport": "off",
+
+	// Scrollbars
+	"editor.scrollbar.horizontal": "hidden",
+	"editor.scrollbar.vertical": "hidden",
+
+	// Brackets (включай если надо — сейчас выключено как у тебя)
+	"editor.bracketPairColorization.enabled": false,
+	"editor.glyphMargin": false
 }
