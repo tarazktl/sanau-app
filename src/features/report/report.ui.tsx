@@ -190,9 +190,7 @@ export const Report: TReactFC = () => {
 	//DAILY_ARCHIVE
 	//DAILY_DATA_WITH_DATA_OBJECT
 
-	const onlyOneDateInput =
-		reportType === 'DAILY_DATA_ARCHIVE_GQ_ALMATY' ||
-		reportType === 'DAILY_DATA_ARCHIVE';
+	const onlyOneDateInput = reportType === 'DAILY_DATA_ARCHIVE';
 
 	return (
 		<Paper
