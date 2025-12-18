@@ -312,7 +312,7 @@ export const MonitoringTable2 = ({ meters, dateRange }) => {
 			{/* Header Section */}
 			<div
 				style={{
-					marginBottom: '32px',
+					marginBottom: '10px',
 					background: 'rgba(255, 255, 255, 0.03)',
 					borderRadius: '16px',
 					padding: '28px 32px',
@@ -595,7 +595,7 @@ export const MonitoringTable2 = ({ meters, dateRange }) => {
 					style={{
 						overflowX: 'auto',
 						overflowY: 'auto',
-						maxHeight: 'calc(100vh - 350px)',
+						maxHeight: 'calc(100vh - 320px)',
 						scrollbarWidth: 'thin',
 						scrollbarColor: 'rgba(255, 255, 255, 0.2) transparent',
 					}}
