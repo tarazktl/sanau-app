@@ -1,0 +1,112 @@
+.root {
+	width: 100%;
+}
+
+.toolbar {
+	padding: 8px 0 12px 0;
+}
+
+.scrollWrap {
+	position: relative;
+	width: 100%;
+	overflow: auto; /* общий скролл X/Y */
+	border: 1px solid var(--mantine-color-gray-3);
+	border-radius: 8px;
+	background: var(--mantine-color-body);
+}
+
+/* Липкая плашка текущего месяца */
+.activeMonthBadge {
+	position: sticky;
+	top: 0;
+	left: 280px; /* после 2 липких колонок (130+150) */
+	z-index: 8;
+	padding: 10px 12px;
+	background: var(--mantine-color-body);
+	border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.table {
+	border-collapse: separate;
+	border-spacing: 0;
+	width: max-content; /* важно: расширяемся по контенту */
+	min-width: max-content;
+}
+
+.thead th {
+	background: var(--mantine-color-body);
+}
+
+.table th,
+.table td {
+	border-bottom: 1px solid var(--mantine-color-gray-3);
+	padding: 10px 12px;
+	white-space: nowrap;
+}
+
+.monthTh {
+	text-align: center;
+	border-left: 1px solid var(--mantine-color-gray-2);
+}
+
+.daysTh {
+	border-left: 1px solid var(--mantine-color-gray-2);
+	padding: 8px 12px;
+}
+
+.monthTd {
+	border-left: 1px solid var(--mantine-color-gray-2);
+}
+
+/* Дни внутри месяца */
+.daysRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: nowrap;
+}
+
+.dayChip,
+.dayChipHead {
+	width: 32px;
+	height: 28px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	font-weight: 600;
+	font-size: 12px;
+	user-select: none;
+}
+
+.dayChip {
+	color: white;
+}
+
+.dayChipHead {
+	background: var(--mantine-color-gray-1);
+	color: var(--mantine-color-dark-6);
+}
+
+/* Sticky columns */
+.stickyHead {
+	position: sticky;
+	top: 0;
+	z-index: 9;
+	background: var(--mantine-color-body);
+	border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.stickyCell {
+	position: sticky;
+	z-index: 7;
+	background: var(--mantine-color-body);
+}
+
+.stickyCol1 {
+	left: 0;
+}
+
+.stickyCol2 {
+	left: 130px; /* ширина первой колонки */
+}

@@ -1,170 +1,167 @@
-import { MonitoringList } from "@/entities/monitoring/types/monitoring-type";
-import {
-  Divider,
-  Group,
-  Stack,
-  Text,
-  Grid,
-  Tooltip,
-  Center,
-  Box,
-} from "@mantine/core";
+import classes from './MonitoringTable.module.css';
 
-import dayjs from "dayjs";
-import { DataTableColumn } from "mantine-datatable";
+import {
+	Box,
+	Center,
+	Divider,
+	Group,
+	Stack,
+	Text,
+	Tooltip,
+} from '@mantine/core';
+import dayjs from 'dayjs';
+import type { DataTableColumn } from 'mantine-datatable';
+
+import { useMemo } from 'react';
+
+import type { MonitoringList } from '@/entities/monitoring/types/monitoring-type';
 
 function getBgColor(qtyOfCorrectData: number, qtyOfInvalidData: number) {
-  const sum = qtyOfCorrectData + qtyOfInvalidData;
-  if (sum === 0 || qtyOfCorrectData === 0) {
-    return "var(--mantine-color-red-7)"; // вообще нет корректных данных
-  }
-  const percent = (100 * qtyOfCorrectData) / sum;
+	const sum = qtyOfCorrectData + qtyOfInvalidData;
+	if (sum === 0 || qtyOfCorrectData === 0) return 'var(--mantine-color-red-7)';
 
-  if (percent >= 60) {
-    return "var(--mantine-color-green-7)"; // 60–100% успешно
-  } else if (percent >= 40) {
-    return "var(--mantine-color-yellow-7)"; // 40–60%
-  } else if (percent >= 20) {
-    return "var(--mantine-color-orange-7)"; // 20–40%
-  } else {
-    return "var(--mantine-color-red-7)"; // < 20%
-  }
+	const percent = (100 * qtyOfCorrectData) / sum;
+	if (percent >= 60) return 'var(--mantine-color-green-7)';
+	if (percent >= 40) return 'var(--mantine-color-yellow-7)';
+	if (percent >= 20) return 'var(--mantine-color-orange-7)';
+	return 'var(--mantine-color-red-7)';
 }
 
-/**
- * Хук, возвращающий колонки таблицы
- * @param data Массив объектов MonitoringList
- * @returns Массив колонок для mantine-datatable
- */
+const clamp = (n: number, min: number, max: number) =>
+	Math.max(min, Math.min(max, n));
+
+const BASE_COLS = {
+	serial: 130,
+	name: 150,
+};
+
+const LAYOUT = {
+	// ширина одного "дня"
+	cellW: 32,
+	// служебная ширина (паддинги и т.п.)
+	innerPadding: 28,
+	// ограничения на ширину динамической колонки
+	minDayCol: 220,
+	maxDayCol: 1600,
+};
+
+type DayItem = MonitoringList['data'][number];
+
+function computeDynamicWidths(days: DayItem[]) {
+	// ✅ НЕ подгоняем под tableWidth, чтобы DataTable сам включал horizontal scroll
+	return days.map((d) => {
+		const natural = LAYOUT.innerPadding + d.meterData.length * LAYOUT.cellW;
+		return clamp(natural, LAYOUT.minDayCol, LAYOUT.maxDayCol);
+	});
+}
+
 export const useGetMonitoringColumns = (
-  data: MonitoringList | undefined
+	data: MonitoringList | undefined
 ): DataTableColumn<MonitoringList>[] => {
-  if (!data) {
-    return [];
-  }
+	return useMemo(() => {
+		if (!data) return [];
 
-  // Базовые столбцы
-  const baseColumns: DataTableColumn<MonitoringList>[] = [
-    {
-      accessor: "serialNumber",
-      title: "Серийный №",
-    },
-    {
-      accessor: "name",
-      title: "Наименование ПУ",
-    },
-  ];
+		const baseColumns: DataTableColumn<MonitoringList>[] = [
+			{
+				accessor: 'serialNumber',
+				title: 'Серийный №',
+				width: BASE_COLS.serial,
+				titleClassName: classes.sticky1Head,
+				cellsClassName: classes.sticky1Cell,
+			},
+			{
+				accessor: 'name',
+				title: 'Наименование ПУ',
+				width: BASE_COLS.name,
+				titleClassName: classes.sticky2Head,
+				cellsClassName: classes.sticky2Cell,
+			},
+		];
 
-  console.log("data", data);
+		if (!data.data?.length) return baseColumns;
 
-  // Если данных нет - возвращаем только базовые столбцы
-  if (!data.data.length) {
-    return baseColumns;
-  }
+		const widths = computeDynamicWidths(data.data);
 
-  // Предположим, что "динамические" столбцы зависят
-  // от data[0].data — т.е. берем массив дат/показаний
-  const dynamicColumns: DataTableColumn<MonitoringList>[] = data.data.map(
-    (dayItem, idx) => {
-      return {
-        // Уникальный accessor. Можно, например, использовать индекс
-        // или саму дату (но дату - лучше очистить от потенциально
-        // «опасных» символов, если она содержит двоеточия и т.д.)
-        accessor: `date-${idx}`,
-        // Вычисляем ширину: в примере, как у вас
-        width:
-          dayItem.meterData.length === 1
-            ? "220px"
-            : `calc(40px + ${dayItem.meterData.length * 30}px)`,
-        title: <>Показания за {dayItem.date}</>,
-        textAlignment: "center",
+		const dynamicColumns: DataTableColumn<MonitoringList>[] = data.data.map(
+			(dayItem, idx) => {
+				const colWidth = widths[idx];
 
-        // render - это отрисовка ячейки:
-        render: (record) => {
-          /**
-           * record — весь объект MonitoringList, т.е. одна «строка» таблицы
-           * dayItem  — «эталонная» дата/показания из data[0].data,
-           *           по которой мы строим колонку
-           */
-          const found = record.data.find((elem) => elem.date === dayItem.date);
+				return {
+					accessor: `date-${idx}`,
+					width: colWidth,
+					title: <>Показания за {dayItem.date}</>,
+					textAlignment: 'center',
 
-          // Если не нашли нужную дату, показываем какую-нибудь заглушку:
-          if (!found) {
-            return <Text color="dimmed">—</Text>;
-          }
+					render: (record) => {
+						const found = record.data.find(
+							(elem) => elem.date === dayItem.date
+						);
+						if (!found) return <Text c="dimmed">—</Text>;
 
-          // Иначе рисуем Grid с ячейками:
-          return (
-            <Box
-              pl="xs"
-              style={{
-                cursor: "pointer",
-              }}
-            >
-              <Grid justify="revert" align="center">
-                {found.meterData.map((e) => (
-                  <Grid.Col
-                    key={e.date}
-                    pl={2}
-                    pr={2}
-                    w="50px"
-                    span="auto"
-                    style={{
-                      maxWidth: "31px",
+						return (
+							<Box pl="xs" style={{ cursor: 'pointer' }}>
+								<Box
+									style={{
+										display: 'flex',
+										alignItems: 'center',
+										gap: 4,
+										flexWrap: 'nowrap', // ✅ не переносить
+										overflow: 'hidden', // ✅ без локального скролла
+									}}
+								>
+									{found.meterData.map((e) => (
+										<Tooltip
+											key={e.date}
+											withArrow
+											position="bottom"
+											color="blue"
+											label={
+												<Stack gap={1}>
+													<Center>
+														<Text>{e.date}</Text>
+													</Center>
+													<Divider />
+													<Group justify="space-between">
+														<Text>Корректные данные</Text>
+														<Text>{e.qtyOfCorrectData}</Text>
+													</Group>
+													<Group justify="space-between">
+														<Text>Некорректные данные</Text>
+														<Text>{e.qtyOfInvalidData}</Text>
+													</Group>
+													<Group justify="space-between">
+														<Text>Не считалось</Text>
+														<Text>{e.qtyOfUnreadData}</Text>
+													</Group>
+												</Stack>
+											}
+										>
+											<Text
+												fw={500}
+												size="xs"
+												c="white"
+												bg={getBgColor(e.qtyOfCorrectData, e.qtyOfInvalidData)}
+												style={{
+													width: LAYOUT.cellW,
+													flex: '0 0 auto',
+													borderRadius: 5,
+													padding: 4,
+													textAlign: 'center',
+													userSelect: 'none',
+												}}
+											>
+												{dayjs(e.date).format('DD')}
+											</Text>
+										</Tooltip>
+									))}
+								</Box>
+							</Box>
+						);
+					},
+				};
+			}
+		);
 
-                      justifyContent: "revert",
-                    }}
-                  >
-                    <Tooltip
-                      withArrow
-                      position="bottom"
-                      color="blue"
-                      label={
-                        <Stack gap={1}>
-                          <Center>
-                            <Text>{e.date}</Text>
-                          </Center>
-                          <Divider />
-                          <Group justify="space-between">
-                            <Text>Корректные данные</Text>
-                            <Text>{e.qtyOfCorrectData}</Text>
-                          </Group>
-                          <Group justify="space-between">
-                            <Text>Некорректные данные</Text>
-                            <Text>{e.qtyOfInvalidData}</Text>
-                          </Group>
-                          <Group justify="space-between">
-                            <Text>Не считалось</Text>
-                            <Text>{e.qtyOfUnreadData}</Text>
-                          </Group>
-                        </Stack>
-                      }
-                    >
-                      <Text
-                        style={{
-                          borderRadius: "5px",
-                          padding: "4px",
-                          textAlign: "center",
-                          maxWidth: "28px",
-                        }}
-                        fw={500}
-                        size="xs"
-                        c="white"
-                        maw="50px"
-                        bg={getBgColor(e.qtyOfCorrectData, e.qtyOfInvalidData)}
-                      >
-                        {dayjs(e.date).format("DD")}
-                      </Text>
-                    </Tooltip>
-                  </Grid.Col>
-                ))}
-              </Grid>
-            </Box>
-          );
-        },
-      };
-    }
-  );
-
-  return [...baseColumns, ...dynamicColumns];
+		return [...baseColumns, ...dynamicColumns];
+	}, [data]);
 };

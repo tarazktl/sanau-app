@@ -1,46 +1,68 @@
-"use client";
+'use client';
 
-import {
-  TMeterType,
-  SELECTED_METERS,
-  TReactFC,
-  StyledDataTable,
-} from "@/shared";
-import { useGetMonitoringColumns } from "../lib/use-get-monitoring-table";
-import { useQuery } from "@tanstack/react-query";
-import { getMonitoringList } from "@/entities/monitoring/api/monitoring-api";
-import { useQueryState } from "nuqs";
-import { paramSelectData } from "@/entities/readout/lib/param-select-options";
-import { periodSelectData } from "@/entities/readout/lib/period-select-options";
-import { useParams } from "next/navigation";
+import { useElementSize } from '@mantine/hooks';
+import { useQuery } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
+
+import { useParams } from 'next/navigation';
+
+import { useMemo } from 'react';
+
+import { getMonitoringList } from '@/entities/monitoring/api/monitoring-api';
+
+import { TReactFC } from '@/shared';
+
+import { convertApiDataToTableFormat } from '../lib/convertApiDataToTableFormat';
+import { mapBackendToSmartModel } from '../lib/monitoring-smart-table.mapper';
+import { toSmartTableModel } from '../lib/toSmartTableModel';
+import { useGetMonitoringColumns } from '../lib/use-get-monitoring-table';
+
+import { MonitoringTable2 } from './monit-table';
 
 export const MonitoringTable: TReactFC = () => {
-  const { token } = useParams();
+	const { token } = useParams();
+	const { ref, width } = useElementSize();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["monitoring"],
-    staleTime: 8 * 60 * 60 * 1000,
-    queryFn: () => getMonitoringList(token as string),
-    select(data) {
-      return data?.map((item) => ({
-        key: item.meterId,
-        id: item.meterId,
-        ...item,
-      }));
-    },
-  });
+	const { data, isLoading } = useQuery({
+		queryKey: ['monitoring'],
+		staleTime: 8 * 60 * 60 * 1000,
+		queryFn: () => getMonitoringList(token as string),
+		select(data) {
+			return data?.map((item) => ({
+				key: item.meterId,
+				id: item.meterId,
+				...item,
+			}));
+		},
+	});
 
-  const columns = useGetMonitoringColumns(data && data[0]);
+	const columns = useGetMonitoringColumns(data && data[0]);
+	const model = useMemo(() => toSmartTableModel(data ?? []), [data]);
+	// const sampleData = useMemo(() => generateSampleData(), []);
 
-  return (
-    <StyledDataTable
-      records={data || []}
-      fetching={isLoading}
-      columns={columns}
-      pinFirstColumn
-      withBorder
-      withColumnBorders
-      highlightOnHover
-    />
-  );
+	const smartModel = useMemo(() => {
+		return mapBackendToSmartModel(data ?? [], { daysOrder: 'desc' }); // как на скринах
+	}, [data]);
+
+	const currentDate = new Date();
+	const previousMonthDate = new Date(
+		currentDate.setMonth(currentDate.getMonth() - 1)
+	);
+	const [dateFrom] = useQueryState('dateFrom', {
+		defaultValue: previousMonthDate.toISOString(),
+	});
+	const [dateTo] = useQueryState('dateTo', {
+		defaultValue: new Date().toISOString(),
+	});
+
+	console.log(data);
+
+	return (
+		<>
+			<MonitoringTable2
+				meters={convertApiDataToTableFormat(data ?? [])?.meters ?? []}
+				dateRange={convertApiDataToTableFormat(data ?? [])?.dateRange ?? null}
+			/>
+		</>
+	);
 };

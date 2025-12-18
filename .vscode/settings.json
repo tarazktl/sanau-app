@@ -49,8 +49,8 @@
 	"editor.unicodeHighlight.ambiguousCharacters": false,
 
 	// === UI / Theme ===
-	"workbench.colorTheme": "Darcula",
-	"workbench.iconTheme": "quill-icons",
+	"workbench.colorTheme": "GitHub Dark",
+	"workbench.iconTheme": "material-icon-theme",
 	"workbench.productIconTheme": "el-vsc-v1-icons",
 	"workbench.activityBar.location": "hidden",
 	"workbench.layoutControl.enabled": false,
