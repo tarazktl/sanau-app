@@ -27,6 +27,7 @@ export type IReadoutMeter = {
 	isActive: boolean;
 	isValveClose: null | string;
 	lastFixDate: null | string;
+	startTime: null | string;
 	lastTimeConnected: null | string;
 	location: null | string;
 	manufacturer: null | string;

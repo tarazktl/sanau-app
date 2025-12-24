@@ -21,6 +21,8 @@ import { getMeterInfoByMeterIds } from '../api';
 import { getMeterInfo } from '../api/readout-api';
 import { IWaterReadout } from '../types';
 
+import MeterTimeline2 from './meter-line-2';
+
 interface IMeterDetailDrawerProps {
 	meterId: string;
 	opened: boolean;
@@ -49,7 +51,12 @@ export const getRenderWaterBatteryStatus = ({
 	}
 };
 
-const renderRelayStatus = (relayUpdatedAt: string, relayStatus: boolean) => {
+const renderRelayStatus = (
+	relayUpdatedAt: string,
+	relayStatus: boolean,
+	checkTime: string
+) => {
+	const { meterType } = useParams();
 	return (
 		<>
 			<Group justify="space-between" wrap="nowrap">
@@ -102,12 +109,16 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 		enabled: !!meterId,
 	});
 
+	console.log('getMeterInfoType', getMeterInfoType);
+
 	const { data: detailMeterInfo } = useQuery({
 		queryKey: ['detail-meter-info', meterId],
 		queryFn: () =>
 			getMeterInfo(meterId, getMeterInfoType?.type as TElectricDeviceType),
 		enabled: !!getMeterInfoType,
 	});
+
+	console.log('detailMeterInfo', detailMeterInfo);
 
 	return (
 		<Drawer
@@ -118,6 +129,14 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 			size="lg"
 		>
 			<Stack mb="md">
+				<MeterTimeline2
+					meterType={meterType as 'electric' | 'water' | 'gas' | 'warm'}
+					checkTime={
+						detailMeterInfo?.checkTime ?? getMeterInfoType?.lastFixDate ?? ''
+					}
+					//startTime="2020-12-24T17:00:30.55Z"
+				/>
+
 				<Group justify="space-between" wrap="nowrap">
 					<Text>Серийный номер:</Text>
 					<Text c="dimmed">
@@ -172,25 +191,29 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 					.with('lorawan', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false
+							getMeterInfoType?.relay ?? false,
+							detailMeterInfo?.checkTime ?? ''
 						)
 					)
 					.with('gprs', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false
+							getMeterInfoType?.relay ?? false,
+							detailMeterInfo?.checkTime ?? ''
 						)
 					)
 					.with('uspdMeter', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false
+							getMeterInfoType?.relay ?? false,
+							detailMeterInfo?.checkTime ?? ''
 						)
 					)
 					.with('alpha-meter', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false
+							getMeterInfoType?.relay ?? false,
+							detailMeterInfo?.checkTime ?? ''
 						)
 					)
 					.otherwise(() => null)}

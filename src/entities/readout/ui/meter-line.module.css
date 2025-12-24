@@ -1,0 +1,372 @@
+.meter-timeline {
+	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+	border-radius: 20px;
+	padding: 2rem;
+	margin: 1rem 0;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.05);
+	opacity: 0;
+	transform: translateY(20px);
+	transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.meter-timeline.mounted {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* Header */
+.meter-header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 2.5rem;
+	padding-bottom: 1.5rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.meter-icon {
+	font-size: 2.5rem;
+	width: 60px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.05);
+	border-radius: 16px;
+	border: 2px solid var(--meter-color);
+	animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+	0%,
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 var(--meter-color);
+	}
+	50% {
+		transform: scale(1.05);
+		box-shadow: 0 0 0 8px transparent;
+	}
+}
+
+.meter-info {
+	flex: 1;
+}
+
+.meter-name {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #f1f5f9;
+	margin-bottom: 0.25rem;
+}
+
+.meter-duration {
+	font-size: 0.9rem;
+	color: #94a3b8;
+	font-weight: 500;
+}
+
+.meter-status {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.75rem 1.25rem;
+	border-radius: 12px;
+	font-weight: 600;
+	font-size: 0.95rem;
+	transition: all 0.3s ease;
+}
+
+.meter-status.active {
+	background: rgba(16, 185, 129, 0.1);
+	color: #10b981;
+	border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.meter-status.warning {
+	background: rgba(245, 158, 11, 0.1);
+	color: #f59e0b;
+	border: 1px solid rgba(245, 158, 11, 0.3);
+	animation: warningPulse 2s ease-in-out infinite;
+}
+
+.meter-status.expired {
+	background: rgba(239, 68, 68, 0.1);
+	color: #ef4444;
+	border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+@keyframes warningPulse {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.05);
+	}
+}
+
+.status-icon {
+	font-size: 1.2rem;
+}
+
+/* Timeline */
+.timeline-wrapper {
+	position: relative;
+	padding: 3rem 0;
+}
+
+.timeline-track {
+	position: relative;
+	height: 6px;
+	background: rgba(255, 255, 255, 0.08);
+	border-radius: 10px;
+	overflow: visible;
+	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.timeline-progress {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	border-radius: 10px;
+	transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+	box-shadow: 0 0 20px currentColor;
+	animation: progressGlow 2s ease-in-out infinite;
+}
+
+@keyframes progressGlow {
+	0%,
+	100% {
+		opacity: 0.8;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+/* Timeline Points */
+.timeline-point {
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 10;
+}
+
+.point-marker {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 4px solid #0f172a;
+	box-shadow:
+		0 0 0 4px rgba(255, 255, 255, 0.1),
+		0 4px 12px rgba(0, 0, 0, 0.4);
+	transition: all 0.3s ease;
+	cursor: pointer;
+}
+
+.timeline-point:hover .point-marker {
+	transform: scale(1.3);
+	box-shadow:
+		0 0 0 6px rgba(255, 255, 255, 0.15),
+		0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.today-marker {
+	width: 24px;
+	height: 24px;
+	background: linear-gradient(135deg, #10b981, #059669) !important;
+	border: 4px solid #0f172a;
+	position: relative;
+	animation: todayBounce 2s ease-in-out infinite;
+}
+
+@keyframes todayBounce {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.15);
+	}
+}
+
+.today-pulse {
+	position: absolute;
+	inset: -8px;
+	border-radius: 50%;
+	background: #10b981;
+	opacity: 0.3;
+	animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 0.3;
+	}
+	50% {
+		transform: scale(1.8);
+		opacity: 0;
+	}
+}
+
+/* Point Labels */
+.point-label {
+	position: absolute;
+	white-space: nowrap;
+	text-align: center;
+	transition: all 0.3s ease;
+	cursor: pointer;
+}
+
+.start-point .point-label,
+.check-point .point-label {
+	top: calc(100% + 20px);
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.today-point .point-label,
+.end-point .point-label {
+	bottom: calc(100% + 20px);
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.point-date {
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: #f1f5f9;
+	margin-bottom: 0.25rem;
+	text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.point-title {
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: #94a3b8;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.today-label .point-date {
+	color: #10b981;
+	font-size: 1.1rem;
+}
+
+.today-label .point-title {
+	color: #6ee7b7;
+}
+
+/* Animations for points */
+.start-point {
+	animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+.check-point {
+	animation: fadeInUp 0.6s ease-out 0.4s both;
+}
+
+.today-point {
+	animation: fadeInDown 0.6s ease-out 0.6s both;
+}
+
+.end-point {
+	animation: fadeInDown 0.6s ease-out 0.8s both;
+}
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 20px);
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, -50%);
+	}
+}
+
+@keyframes fadeInDown {
+	from {
+		opacity: 0;
+		transform: translate(-50%, -70%);
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, -50%);
+	}
+}
+
+/* Hover effects */
+.timeline-point:hover .point-label {
+	transform: translateX(-50%) scale(1.1);
+}
+
+.start-point:hover .point-label,
+.check-point:hover .point-label {
+	transform: translate(-50%, 5px) scale(1.1);
+}
+
+.today-point:hover .point-label,
+.end-point:hover .point-label {
+	transform: translate(-50%, -5px) scale(1.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+	.meter-timeline {
+		padding: 1.5rem;
+	}
+
+	.meter-header {
+		flex-wrap: wrap;
+	}
+
+	.meter-icon {
+		width: 50px;
+		height: 50px;
+		font-size: 2rem;
+	}
+
+	.meter-name {
+		font-size: 1.25rem;
+	}
+
+	.meter-status {
+		width: 100%;
+		justify-content: center;
+		margin-top: 1rem;
+	}
+
+	.point-date {
+		font-size: 0.8rem;
+	}
+
+	.point-title {
+		font-size: 0.65rem;
+	}
+
+	.timeline-wrapper {
+		padding: 4rem 0;
+	}
+}
+
+@media (max-width: 480px) {
+	.point-label {
+		font-size: 0.7rem;
+	}
+
+	.point-marker {
+		width: 16px;
+		height: 16px;
+	}
+
+	.today-marker {
+		width: 20px;
+		height: 20px;
+	}
+}
