@@ -657,7 +657,7 @@ export const MonitoringTable2 = ({ meters, dateRange }) => {
 										textTransform: 'uppercase',
 									}}
 								>
-									Наименование ПУ
+									Тип соединения
 								</th>
 								{monthGroups.map((group) => (
 									<th
@@ -684,7 +684,7 @@ export const MonitoringTable2 = ({ meters, dateRange }) => {
 							<tr
 								style={{
 									position: 'sticky',
-									top: currentVisibleMonth ? '70px' : '70px',
+									top: currentVisibleMonth ? '50px' : '50px',
 									zIndex: 23,
 									background: 'rgba(15, 23, 42, 0.98)',
 									backdropFilter: 'blur(10px)',
