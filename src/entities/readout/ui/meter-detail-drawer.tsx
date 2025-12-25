@@ -51,12 +51,7 @@ export const getRenderWaterBatteryStatus = ({
 	}
 };
 
-const renderRelayStatus = (
-	relayUpdatedAt: string,
-	relayStatus: boolean,
-	checkTime: string
-) => {
-	const { meterType } = useParams();
+const renderRelayStatus = (relayUpdatedAt: string, relayStatus: boolean) => {
 	return (
 		<>
 			<Group justify="space-between" wrap="nowrap">
@@ -191,29 +186,25 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 					.with('lorawan', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false,
-							detailMeterInfo?.checkTime ?? ''
+							getMeterInfoType?.relay ?? false
 						)
 					)
 					.with('gprs', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false,
-							detailMeterInfo?.checkTime ?? ''
+							getMeterInfoType?.relay ?? false
 						)
 					)
 					.with('uspdMeter', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false,
-							detailMeterInfo?.checkTime ?? ''
+							getMeterInfoType?.relay ?? false
 						)
 					)
 					.with('alpha-meter', () =>
 						renderRelayStatus(
 							getMeterInfoType?.lastFixDate ?? '',
-							getMeterInfoType?.relay ?? false,
-							detailMeterInfo?.checkTime ?? ''
+							getMeterInfoType?.relay ?? false
 						)
 					)
 					.otherwise(() => null)}
