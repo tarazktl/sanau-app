@@ -1,6 +1,15 @@
 'use client';
 
-import { IconColumnRemove, IconColumns3 } from '@tabler/icons-react';
+import {
+	Button,
+	Checkbox,
+	Group,
+	Popover,
+	ScrollArea,
+	Stack,
+	Text,
+} from '@mantine/core';
+import { IconEye, IconEyeOff, IconFilter } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useContextMenu } from 'mantine-contextmenu';
 import { parseAsString, useQueryStates } from 'nuqs';
@@ -40,7 +49,13 @@ export const ReadoutMeterTable: TReactFC = () => {
 	const [queryParams, setQueryParams] = useQueryStates({
 		searchQueryText: parseAsString.withDefault(''),
 	});
-	const { columns, resetColumnsOrder, resetColumnsToggle } = useColumns(key);
+	const {
+		columns,
+		rawColumns,
+		columnsToggle,
+		setColumnsToggle,
+		resetColumnsToggle,
+	} = useColumns(key);
 
 	const [page, setPage] = useState(pageFromQuery);
 
@@ -172,8 +187,112 @@ export const ReadoutMeterTable: TReactFC = () => {
 	// isMainMeter
 	// :
 	// false
+
+	const toggleable = columnsToggle.filter((c) => c.toggleable);
+
+	const getLabel = (accessor: string) => {
+		const col = rawColumns.find((x) => x.accessor === accessor);
+		return typeof col?.title === 'string' ? col.title : accessor;
+	};
+
+	const setOne = (accessor: string, next: boolean) => {
+		setColumnsToggle((prev) =>
+			prev.map((c) => (c.accessor === accessor ? { ...c, toggled: next } : c))
+		);
+	};
+
+	const showAll = () => {
+		setColumnsToggle((prev) =>
+			prev.map((c) => (c.toggleable ? { ...c, toggled: true } : c))
+		);
+	};
+
+	const hideAll = () => {
+		const newState = columnsToggle.map((c) =>
+			c.toggleable ? { ...c, toggled: false } : c
+		);
+
+		// Проверка: хотя бы 1 колонка должна быть видна
+		const hasVisible = newState.some((c) => c.toggled);
+
+		if (!hasVisible) {
+			// Показать первую toggleable колонку
+			const firstToggleable = newState.findIndex((c) => c.toggleable);
+			if (firstToggleable !== -1) {
+				newState[firstToggleable].toggled = true;
+			}
+		}
+
+		setColumnsToggle(newState);
+	};
+
+	const getFilter = () => {
+		return (
+			<Popover width={320} position="bottom-end" shadow="md" withinPortal>
+				<Popover.Target>
+					{/* <ActionIcon variant="light" size="lg" aria-label="Колонки">
+						<IconColumns size={18} />
+					</ActionIcon> */}
+					<Button
+						variant="light"
+						size="xs"
+						leftSection={<IconFilter size={16} />}
+					>
+						Управление колонками
+					</Button>
+				</Popover.Target>
+
+				<Popover.Dropdown>
+					<Stack gap="xs">
+						<Group justify="space-between">
+							<Text fw={600}>Колонки</Text>
+							<Button variant="subtle" size="xs" onClick={resetColumnsToggle}>
+								Сбросить
+							</Button>
+						</Group>
+
+						<Group gap="xs">
+							<Button
+								leftSection={<IconEye size={16} />}
+								variant="light"
+								size="xs"
+								onClick={showAll}
+							>
+								Показать все
+							</Button>
+							<Button
+								leftSection={<IconEyeOff size={16} />}
+								variant="light"
+								size="xs"
+								onClick={hideAll}
+							>
+								Скрыть все
+							</Button>
+						</Group>
+
+						<ScrollArea h={220} type="auto">
+							<Stack gap={6} pr="xs">
+								{toggleable.map((c) => (
+									<Checkbox
+										key={c.accessor}
+										checked={c.toggled}
+										label={getLabel(c.accessor)}
+										onChange={(e) =>
+											setOne(c.accessor, e.currentTarget.checked)
+										}
+									/>
+								))}
+							</Stack>
+						</ScrollArea>
+					</Stack>
+				</Popover.Dropdown>
+			</Popover>
+		);
+	};
+
 	return (
 		<>
+			{/* {getFilter()} */}
 			<StyledDataTable
 				columns={columns}
 				records={pageRecords}
@@ -189,10 +308,20 @@ export const ReadoutMeterTable: TReactFC = () => {
 				setPage={setPage}
 				onPageChange={(p) => setPage(p)}
 				recordsPerPage={PAGE_SIZE}
-				paginationText={() =>
-					`Всего: ${data?.elementsSize ?? 0} — Выбрано: ${selectedMeterIds.length}`
-				}
+				paginationText={() => (
+					// `Всего: ${data?.elementsSize ?? 0} — Выбрано: ${selectedMeterIds.length}`
+					<>
+						<Group justify="space-between">
+							<Group gap="xs">
+								<Text size="xs">Всего: {data?.elementsSize ?? 0}</Text>
+								<Text size="xs">Выбрано: {selectedMeterIds.length}</Text>
+							</Group>
+							{getFilter()}
+						</Group>
+					</>
+				)}
 				fetching={isLoading}
+				pinLastColumn
 				highlightOnHover
 				storeColumnsKey={key}
 				// теперь контролируем выбранные записи по объектам ТЕКУЩЕЙ СТРАНИЦЫ
@@ -234,27 +363,6 @@ export const ReadoutMeterTable: TReactFC = () => {
 					if (record?.isFider) return 'green.8';
 					return undefined;
 				}}
-				onRowContextMenu={({ event }) =>
-					showContextMenu([
-						{
-							key: 'reset-toggled-columns',
-							title: 'Сбросить отображаемые колонки',
-							style: {
-								padding: '8px 12px',
-								borderBottom: '1px solid var(--mantine-color-pastelBlack-0)',
-							},
-							icon: <IconColumnRemove size={16} />,
-							onClick: resetColumnsToggle,
-						},
-						{
-							style: { padding: '8px 12px' },
-							key: 'reset-columns-order',
-							title: 'Сбросить порядок колонок',
-							icon: <IconColumns3 size={16} />,
-							onClick: resetColumnsOrder,
-						},
-					])(event)
-				}
 			/>
 
 			<MeterDetailDrawer

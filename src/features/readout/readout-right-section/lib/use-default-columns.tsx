@@ -2,7 +2,7 @@
 'use client';
 
 import { Anchor, Group, Text } from '@mantine/core';
-import { IconAd2, IconBolt, IconGauge } from '@tabler/icons-react';
+import { IconAd2, IconGauge } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
@@ -27,22 +27,6 @@ import {
 import { useSelectedMetersStore } from '../../readout-detail/lib/selected-meters-store';
 
 import { useBaseColumns } from './use-base-columns';
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
-
-// src/features/readout/readout-right-section/ui/use-default-columns.ts
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
@@ -113,7 +97,9 @@ export const useDefaultColumns = () => {
 	const hasSelection = selectedMeterIds.length > 0;
 	const [queryParams, setQueryParams] = useQueryStates({
 		searchQueryText: parseAsString.withDefault(''),
-	}); // получить токен и перейти на деталь по одному счётчику
+	});
+
+	// получить токен и перейти на деталь по одному счётчику
 	const { mutate: getMeterIdsTokenMutate, isPending: isGetTokenPending } =
 		useMutation({
 			mutationKey: ['get-meter-ids-token'],
@@ -222,13 +208,6 @@ export const useDefaultColumns = () => {
 						</Anchor>
 					),
 			},
-			// {
-			// 	accessor: 'svr',
-			// 	title: 'Номер',
-			// 	draggable: true,
-			// 	toggleable: true,
-			// 	render: ({ svr }) => <Text fz={13}>{svr}</Text>,
-			// },
 			{
 				accessor: 'ip',
 				title: 'IP адрес',
@@ -273,7 +252,7 @@ export const useDefaultColumns = () => {
 				: []),
 			...baseColumns,
 		];
-	}, [baseColumns, hasSelection, isGetTokenPending, handleOpenOne]);
+	}, [baseColumns, hasSelection, isGetTokenPending, handleOpenOne, meterType]);
 
 	return columns;
 };

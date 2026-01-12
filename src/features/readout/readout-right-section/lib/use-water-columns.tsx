@@ -1,7 +1,7 @@
 // src/features/readout/readout-right-section/ui/use-water-columns.ts
 'use client';
 
-import { Anchor, Box, Group, Text, Tooltip } from '@mantine/core';
+import { Anchor, Box, Text, Tooltip } from '@mantine/core';
 import {
 	IconAlertTriangle,
 	IconBattery1,

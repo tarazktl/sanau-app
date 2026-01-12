@@ -1,29 +1,45 @@
-import { useParams } from "next/navigation";
-import { useDefaultColumns } from "./use-default-columns";
-import { useWaterColumns } from "./use-water-columns";
-import { TMeterType } from "@/shared";
-import { useDataTableColumns } from "mantine-datatable";
+import { useDataTableColumns } from 'mantine-datatable';
+
+import { useParams } from 'next/navigation';
+
+import { useMemo } from 'react';
+
+import type { IReadoutMeter } from '@/entities/readout/types';
+
+import { TMeterType } from '@/shared';
+
+import { useDefaultColumns } from './use-default-columns';
+import { useWaterColumns } from './use-water-columns';
 
 export const useColumns = (key: string) => {
-  const { meterType } = useParams() as { meterType: TMeterType };
+	const { meterType } = useParams() as { meterType: TMeterType };
 
-  const waterColumns = useWaterColumns();
-  const defaultColumns = useDefaultColumns();
+	const waterColumns = useWaterColumns();
+	const defaultColumns = useDefaultColumns();
 
-  const {
-    effectiveColumns,
-    resetColumnsToggle,
-    resetColumnsOrder,
-    setColumnsToggle,
-  } = useDataTableColumns({
-    key,
-    columns: meterType === "water" ? waterColumns : defaultColumns,
-  });
+	// Стабилизируем выбор между water/default колонками
+	const rawColumns = useMemo(
+		() => (meterType === 'water' ? waterColumns : defaultColumns),
+		[meterType, waterColumns, defaultColumns]
+	);
 
-  return {
-    columns: effectiveColumns,
-    resetColumnsToggle,
-    resetColumnsOrder,
-    setColumnsToggle,
-  };
+	const {
+		effectiveColumns,
+		resetColumnsToggle,
+		resetColumnsOrder,
+		setColumnsToggle,
+		columnsToggle,
+	} = useDataTableColumns<IReadoutMeter>({
+		key,
+		columns: rawColumns,
+	});
+
+	return {
+		columns: effectiveColumns,
+		rawColumns,
+		columnsToggle,
+		setColumnsToggle,
+		resetColumnsToggle,
+		resetColumnsOrder,
+	};
 };

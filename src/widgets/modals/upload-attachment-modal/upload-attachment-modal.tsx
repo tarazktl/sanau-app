@@ -155,14 +155,14 @@ function UploadAttachmentModalComponent({
       await uploadPhotoMutation({
         file,
         id: activeSelectedMeterId,
-        dateTime: dateTime?.toISOString() ?? null,
+        dateTime: dateTime ? new Date(dateTime).toISOString() : null,
         total: parseFloat(totalFLoatNumber) ?? null,
       });
     } else {
       await uploadDocumentMutation({
         file,
         id: activeSelectedMeterId,
-        dateTime: dateTime?.toISOString() ?? null,
+        dateTime: dateTime ? new Date(dateTime).toISOString() : null,
         name: name,
       });
     }
