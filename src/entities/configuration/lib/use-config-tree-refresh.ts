@@ -19,6 +19,8 @@ import {
 
 // entities/configuration/lib/use-config-tree-refresh.ts
 
+// entities/configuration/lib/use-config-tree-refresh.ts
+
 type RefreshOpts =
 	| {
 			type: 'add';
@@ -79,17 +81,28 @@ export const useConfigTreeRefresh = () => {
 			});
 		}
 
-		// 2) Опционально — выставляем выбранный узел в query
+		// // 2) Опционально — выставляем выбранный узел в query
+		// if (opts.selectId) {
+		// 	setQueryParam('selectedStructure', String(opts.selectId), [
+		// 		'selectedStructures',
+		// 	]);
+		// }
+
+		// // 3) Фоновая синхронизация с сервером (быстрее, чем полная инвалидация)
+		// //    Можно вызвать refetch только для активного запроса, не ломая UI
+		// qc.refetchQueries({ queryKey: key, type: 'active' }); // не блокирует UI
+		// // если хочешь жёстче — раскомментируй:
+		// // qc.invalidateQueries({ queryKey: key, refetchType: 'active' });
+
 		if (opts.selectId) {
 			setQueryParam('selectedStructure', String(opts.selectId), [
 				'selectedStructures',
 			]);
 		}
 
-		// 3) Фоновая синхронизация с сервером (быстрее, чем полная инвалидация)
-		//    Можно вызвать refetch только для активного запроса, не ломая UI
-		qc.refetchQueries({ queryKey: key, type: 'active' }); // не блокирует UI
-		// если хочешь жёстче — раскомментируй:
-		// qc.invalidateQueries({ queryKey: key, refetchType: 'active' });
+		// ✅ Добавьте небольшую задержку или используйте onSuccess мутации
+		setTimeout(() => {
+			qc.refetchQueries({ queryKey: key, type: 'active' });
+		}, 100);
 	};
 };

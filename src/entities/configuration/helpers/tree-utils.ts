@@ -102,14 +102,15 @@ function insertInto<T extends Keyed>(
 const clamp = (v: number, min: number, max: number) =>
 	Math.max(min, Math.min(max, v));
 
-
 export function removeNode<T extends { key: string }>(
-    nodes: Array<T & { children?: any[] }>,
-    key: string
-  ): Array<T & { children?: any[] }> {
-    const walk = (arr: any[]): any[] =>
-      arr
-        .filter((n) => n.key !== key)
-        .map((n) => (n.children?.length ? { ...n, children: walk(n.children) } : n));
-    return walk(nodes);
-  }
+	nodes: Array<T & { children?: any[] }>,
+	key: string
+): Array<T & { children?: any[] }> {
+	const walk = (arr: any[]): any[] =>
+		arr
+			.filter((n) => n.key !== key)
+			.map((n) =>
+				n.children?.length ? { ...n, children: walk(n.children) } : n
+			);
+	return walk(nodes);
+}
