@@ -15,6 +15,10 @@ export const useGetColumns = (): DataTableColumn<IMeterConfig>[] => {
       title: "Название",
     },
     {
+      accessor: "ip",
+      title: "IP адрес",
+    },
+    {
       accessor: "meterType",
       title: "Тип счетчика",
     },
