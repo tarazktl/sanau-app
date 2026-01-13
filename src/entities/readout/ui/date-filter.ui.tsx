@@ -67,36 +67,17 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
 	// === ДИНАМИЧЕСКИЕ ОГРАНИЧЕНИЯ ДЛЯ DISABLED-ДАТ ===
 	// Окно ровно 1 календарный месяц вокруг соседней даты
 
-	// автокорректировка второй даты, чтобы всегда держать окно = 1 месяц
-	const clampPairOnSelect = (picked: Date, pickingTo: boolean) => {
-		if (pickingTo) {
-			// выбрали dateTo: dateFrom ∈ [dateTo - 1м, dateTo]
-			const fromFloor = addMonthsClamped(picked, -1);
-			const curFrom = siblingDate;
-			if (!curFrom || curFrom < fromFloor || curFrom > picked) {
-				setSiblingISO(fromFloor.toISOString());
-			}
-			setSelfISO(picked.toISOString());
-		} else {
-			// выбрали dateFrom: dateTo ∈ [dateFrom, dateFrom + 1м]
-			const toCeil = addMonthsClamped(picked, +1);
-			const curTo = siblingDate;
-			if (!curTo || curTo > toCeil || curTo < picked) {
-				setSiblingISO(toCeil.toISOString());
-			}
-			setSelfISO(picked.toISOString());
-		}
-	};
-
 	const onChange = (val: DateValue) => {
 		if (!val) {
 			setSelfISO('');
 			return;
 		}
 		const pickingTo = queryKey === 'dateTo';
-		const picked = val as Date;
+		const picked = val as string;
 
-		setSelfISO(picked.toISOString());
+		console.log('picked', picked);
+
+		setSelfISO(picked);
 
 		// // базовый порядок
 		// if (pickingTo && siblingDate && picked < siblingDate) {
