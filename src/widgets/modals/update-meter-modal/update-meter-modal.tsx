@@ -64,6 +64,8 @@ function UpdateMeterModalComponent({
 	const { formProps } = innerProps;
 	const queryClient = useQueryClient();
 
+	console.log('formProps', formProps);
+
 	const [createdMeterId, setCreatedMeterId] = useState<string | null>(null);
 
 	const [deviceType, setDeviceType] = useQueryState('deviceType', {
@@ -91,6 +93,10 @@ function UpdateMeterModalComponent({
 	const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
 		defaultValue: '',
 	});
+
+	const onClose = () => {
+		closeModal();
+	};
 
 	const { mutate: update } = useMutation({
 		mutationKey: ['update-meter'],
@@ -180,10 +186,6 @@ function UpdateMeterModalComponent({
 			}),
 		enabled: !!formProps?.meterId,
 	});
-
-	const onClose = () => {
-		closeModal();
-	};
 
 	const form = useForm<{
 		createdAt: Date | null;
@@ -283,20 +285,21 @@ function UpdateMeterModalComponent({
 					: 'Счетчик создается...',
 			},
 		});
+		console.log('values', values);
+
+		console.log('formProps?.meterId', formProps?.meterId);
 
 		const { createdAt, lastCheck, ...rest } = values;
 
-		if (formProps?.meterId) {
-			await update({
-				id: formProps?.meterId,
-				deviceTypeCode: deviceType ?? '',
-				body: {
-					...rest,
-					createdAt: createdAt?.toISOString(),
-					lastCheck: lastCheck?.toISOString(),
-				},
-			});
-		}
+		update({
+			id: formProps?.meterId ?? '',
+			deviceTypeCode: deviceType ?? '',
+			body: {
+				...rest,
+				createdAt: createdAt ? new Date(createdAt).toISOString() : null,
+				lastCheck: lastCheck ? new Date(lastCheck).toISOString() : null,
+			},
+		});
 	});
 
 	const handlePersonalAccountSubmit = personalAccountForm.onSubmit((values) => {
@@ -316,25 +319,18 @@ function UpdateMeterModalComponent({
 
 		const { firstname, lastname, fathersname, legalType, ...rest } = values;
 
-		try {
-			if (formProps?.meterId) {
-				updatePersonalAccount({
-					///personalAccountId: formProps?.meterId,
-					body: {
-						...rest,
-						firstname: firstname,
-						lastname: lastname,
-						fathersname: fathersname,
-						roleName: legalType === 'LEGAL_ENTITY' ? 'ROLE_LEGAL' : 'ROLE_USER',
-					},
-					id: formProps?.meterId,
-					deviceTypeCode: deviceType ?? '',
-				});
-				return;
-			}
-		} catch (e) {
-			console.log(e);
-		}
+		updatePersonalAccount({
+			///personalAccountId: formProps?.meterId,
+			body: {
+				...rest,
+				firstname: firstname,
+				lastname: lastname,
+				fathersname: fathersname,
+				roleName: legalType === 'LEGAL_ENTITY' ? 'ROLE_LEGAL' : 'ROLE_USER',
+			},
+			id: formProps?.meterId ?? '',
+			deviceTypeCode: deviceType ?? '',
+		});
 	});
 
 	// const dateParserKzFormat = (dateString: string) =>
