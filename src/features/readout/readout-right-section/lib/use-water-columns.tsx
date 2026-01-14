@@ -12,7 +12,12 @@ import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import {
+	useParams,
+	usePathname,
+	useRouter,
+	useSearchParams,
+} from 'next/navigation';
 
 import { useCallback, useMemo } from 'react';
 
@@ -31,6 +36,10 @@ import {
 import { useSelectedMetersStore } from '../../readout-detail/lib/selected-meters-store';
 
 import { useBaseColumns } from './use-base-columns';
+
+// src/features/readout/readout-right-section/ui/use-water-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-water-columns.ts
 
 // src/features/readout/readout-right-section/ui/use-water-columns.ts
 
@@ -81,6 +90,7 @@ export const useWaterColumns = () => {
 	const baseColumns = useBaseColumns();
 
 	const params = useSearchParams();
+	const pathname = usePathname();
 	const { meterType } = useParams<{ meterType: TMeterType }>();
 	const { push } = useRouter();
 
@@ -131,7 +141,11 @@ export const useWaterColumns = () => {
 					isSelectAll: 'true',
 				});
 
-				push(`/readout/${meterType}/detail?${sp.toString()}`);
+				if (pathname.includes('readout')) {
+					push(`/readout/${meterType}/detail?${sp.toString()}`);
+				} else {
+					push(`/monitoring/${meterType}/detail?${sp.toString()}`);
+				}
 			},
 			onError: (error: any) => {
 				showErrorNotification({
@@ -167,7 +181,7 @@ export const useWaterColumns = () => {
 			draggable: true,
 			toggleable: true,
 			render: ({ serialNumber, title, id }) =>
-				hasSelection ? (
+				hasSelection || pathname.includes('monitoring') ? (
 					<Text fz={13}>{serialNumber ?? title}</Text>
 				) : (
 					<Anchor

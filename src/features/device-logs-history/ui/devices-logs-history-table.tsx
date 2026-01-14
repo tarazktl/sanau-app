@@ -5,13 +5,13 @@ import { useDebouncedCallback } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { useState } from 'react';
 
 import { getSystemHistory } from '@/entities/device-logs-history/api/devices-logs-history-api';
 
-import { PAGE_SIZE, StyledDataTable, TReactFC, useQueryParam } from '@/shared';
+import { PAGE_SIZE, StyledDataTable, TReactFC } from '@/shared';
 
 import { useDefaultColumns } from '../lib/use-default-columns';
 
@@ -100,6 +100,9 @@ export const DevicesLogsHistoryTable: TReactFC = () => {
 				paginationText={() =>
 					`Всего страниц: ${devicesHistory?.totalPage} - Текущая страница: ${page}`
 				}
+				style={{
+					height: 'calc(100vh - 138px)',
+				}}
 			/>
 		</>
 	);

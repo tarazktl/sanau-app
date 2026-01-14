@@ -6,8 +6,9 @@ import {
 	Group,
 	Space,
 	Text,
+	Tooltip,
 } from '@mantine/core';
-import { IconPlus, IconUpload } from '@tabler/icons-react';
+import { IconHelpCircle, IconPlus, IconUpload } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
 	parseAsArrayOf,
@@ -94,7 +95,7 @@ export const ConfigList: TReactFC = () => {
 		},
 	});
 
-	const { mutate } = useMutation({
+	const { mutate, isPending: isAddMetersPending } = useMutation({
 		mutationKey: ['add-meters'],
 		mutationFn: addMetersToStructure,
 		onSuccess: () => {
@@ -184,7 +185,17 @@ export const ConfigList: TReactFC = () => {
 					<Button
 						leftSection={<IconPlus size={18} />}
 						onClick={handleSubmit}
-						disabled={!selectedRecords.length && !selectedStructure}
+						// disabled={!selectedRecords.length && !selectedStructure}
+						disabled={!selectedStructure || isAddMetersPending}
+						rightSection={
+							<Tooltip
+								label="Добавить счетчик в выбранную группу"
+								multiline
+								w={300}
+							>
+								<IconHelpCircle size={18} />
+							</Tooltip>
+						}
 					>
 						Добавить
 					</Button>
@@ -197,6 +208,15 @@ export const ConfigList: TReactFC = () => {
 								leftSection={<IconUpload size={18} />}
 								{...props}
 								disabled={!selectedStructure || isUploadGroupByExcelPending}
+								rightSection={
+									<Tooltip
+										label="Массовая загрузка через шаблон: автоматическое разделение на Группы/ТП, головные счетчики, фидеры и подчиненные устройства"
+										multiline
+										w={300}
+									>
+										<IconHelpCircle size={18} />
+									</Tooltip>
+								}
 							>
 								Загрузить из Excel
 							</Button>

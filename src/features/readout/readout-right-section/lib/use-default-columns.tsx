@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { useCallback, useMemo } from 'react';
 
@@ -76,6 +76,7 @@ export const useDefaultColumns = () => {
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: TMeterType }>();
 	const { push } = useRouter();
+	const pathname = usePathname();
 
 	// единый источник query-значений
 	const { values } = useReadoutQuery({
@@ -187,7 +188,7 @@ export const useDefaultColumns = () => {
 				draggable: true,
 				toggleable: true,
 				render: ({ serialNumber, title, id, isFider, isMain }) =>
-					hasSelection ? (
+					hasSelection || pathname.includes('monitoring') ? (
 						<Text fz={13}>{serialNumber ?? title}</Text>
 					) : (
 						<Anchor
