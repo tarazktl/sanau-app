@@ -162,6 +162,9 @@ export const RelayHistoryTable: TReactFC = () => {
 				highlightOnHover
 				storeColumnsKey={key}
 				onRowClick={handleRowClick}
+				style={{
+					height: 'calc(100vh - 150px)',
+				}}
 			/>
 		</>
 	);
