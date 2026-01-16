@@ -1,136 +1,141 @@
-import { BaseQueryResponse, getBaseApi, PAGE_SIZE } from "@/shared";
+import { BaseQueryResponse, PAGE_SIZE, getBaseApi } from '@/shared';
+
 import {
-  DownloadReportParam,
-  IConcentrator,
-  IReportMeter,
-  IReportType,
-} from "../types/report-type";
+	DownloadReportParam,
+	IConcentrator,
+	IReportMeter,
+	IReportType,
+} from '../types/report-type';
 
 export const getMeter = async (type: string): Promise<IReportMeter[]> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`admin-system/group/meter/search-group`, {
-    method: "GET",
-    params: {
-      type,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`admin-system/group/meter/search-group`, {
+		method: 'GET',
+		params: {
+			type,
+		},
+	});
 };
 
 // Функция для получения отчетов
 export const getReports = async (type: string): Promise<IReportType[]> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`record/read/group`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    params: {
-      type,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`record/read/group`, {
+		method: 'GET',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		params: {
+			type,
+		},
+	});
 };
 
 export const getConcentrators = async (): Promise<IConcentrator[]> => {
-  const baseApi = await getBaseApi();
-  return baseApi("admin-system/all/concentrators?text=", {
-    method: "GET",
-  });
+	const baseApi = await getBaseApi();
+	return baseApi('admin-system/all/concentrators?text=', {
+		method: 'GET',
+	});
 };
 
 export const downloadReport = async (
-  body: DownloadReportParam
+	body: DownloadReportParam
 ): Promise<Blob> => {
-  const baseApi = await getBaseApi();
-  const res = baseApi(`record/read/group`, {
-    method: "POST",
-    body,
-    responseType: "blob",
-  });
+	const baseApi = await getBaseApi();
+	const res = baseApi(`record/read/group`, {
+		method: 'POST',
+		body: {
+			...body,
+			from: body.from ? new Date(body.from).toISOString() : null,
+			to: body.to ? new Date(body.to).toISOString() : null,
+		},
+		responseType: 'blob',
+	});
 
-  return res;
+	return res;
 };
 
 export const getReportTypesByMeterType = async (
-  meterType: string
+	meterType: string
 ): Promise<
-  {
-    description: string;
-    recordId: string;
-  }[]
+	{
+		description: string;
+		recordId: string;
+	}[]
 > => {
-  const baseApi = await getBaseApi();
-  return baseApi(`record`, {
-    method: "GET",
-    params: {
-      type: meterType,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`record`, {
+		method: 'GET',
+		params: {
+			type: meterType,
+		},
+	});
 };
 
 export const getDynamicReportColumns = async (
-  recordId: string
+	recordId: string
 ): Promise<
-  {
-    accessor: string;
-    title: string;
-    type: "string" | "number" | "boolean" | "date";
-  }[]
+	{
+		accessor: string;
+		title: string;
+		type: 'string' | 'number' | 'boolean' | 'date';
+	}[]
 > => {
-  const baseApi = await getBaseApi();
-  return baseApi(`record/table-columns`, {
-    method: "GET",
-    params: {
-      recordId,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`record/table-columns`, {
+		method: 'GET',
+		params: {
+			recordId,
+		},
+	});
 };
 
 export const getDynamicReportData = async ({
-  recordId,
-  page,
-  filter,
-  sort,
+	recordId,
+	page,
+	filter,
+	sort,
 }: {
-  recordId: string;
-  page: number;
-  filter: string;
-  sort: string;
-}): Promise<BaseQueryResponse<any, "content">> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`record/table-data`, {
-    method: "GET",
-    params: {
-      recordId,
-      page,
-      filter,
-      sort,
-      size: PAGE_SIZE,
-    },
-  });
+	recordId: string;
+	page: number;
+	filter: string;
+	sort: string;
+}): Promise<BaseQueryResponse<any, 'content'>> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`record/table-data`, {
+		method: 'GET',
+		params: {
+			recordId,
+			page,
+			filter,
+			sort,
+			size: PAGE_SIZE,
+		},
+	});
 };
 
 type ExportReportParam = {
-  recordId: string;
-  filter: string;
-  sort: string;
-  selected: string;
+	recordId: string;
+	filter: string;
+	sort: string;
+	selected: string;
 };
 
 export const exportReport = async ({
-  recordId,
-  filter,
-  sort,
-  selected,
+	recordId,
+	filter,
+	sort,
+	selected,
 }: ExportReportParam): Promise<Blob> => {
-  const baseApi = await getBaseApi();
-  return baseApi(`record/table-data/download`, {
-    method: "POST",
-    responseType: "blob",
-    body: {
-      recordId,
-      filter,
-      sort,
-      selected,
-    },
-  });
+	const baseApi = await getBaseApi();
+	return baseApi(`record/table-data/download`, {
+		method: 'POST',
+		responseType: 'blob',
+		body: {
+			recordId,
+			filter,
+			sort,
+			selected,
+		},
+	});
 };
