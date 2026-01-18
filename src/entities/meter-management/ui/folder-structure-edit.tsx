@@ -308,7 +308,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 			)}
 
 			<ScrollAreaAutosize
-				h={'calc(100vh - 220px)'}
+				h={'calc(100vh - 240px)'}
 				scrollbarSize={10}
 				scrollHideDelay={0}
 				offsetScrollbars

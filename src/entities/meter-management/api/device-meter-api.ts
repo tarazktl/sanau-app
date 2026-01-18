@@ -26,6 +26,43 @@ export const createMeter = async (meter: {
 	});
 };
 
+export type DirectMeterPeriodType = 'legacy' | 'modern';
+
+export const createDirectMeter = async ({
+	deviceTypeCode,
+	concentratorId,
+	serialNumber,
+	periodType,
+}: {
+	deviceTypeCode: string;
+	concentratorId: string;
+	serialNumber: string;
+	periodType: DirectMeterPeriodType;
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/direct`, {
+		method: 'POST',
+		body: {
+			concentratorId,
+			serialNumber,
+			periodType,
+		},
+	});
+};
+
+export const deleteDirectMeter = async ({
+	id,
+	deviceTypeCode,
+}: {
+	id: string;
+	deviceTypeCode: string;
+}): Promise<any> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/direct/${id}`, {
+		method: 'DELETE',
+	});
+};
+
 export const updateMeter = async (meter: any): Promise<any> => {
 	const baseApi = await getBaseApi();
 	const { deviceTypeCode, folderId, ...rest } = meter;

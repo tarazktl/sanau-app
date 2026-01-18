@@ -1,5 +1,5 @@
-import { Button, FileButton, Grid } from '@mantine/core';
-import { IconPlus, IconTableImport } from '@tabler/icons-react';
+import { Button, Grid } from '@mantine/core';
+import { IconPlus } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 
@@ -21,7 +21,7 @@ import {
 } from '@/shared';
 import {
 	MODAL_ID_CREATE_METER,
-	MODAL_ID_IMPORT_REPORT,
+	MODAL_ID_DIRECT_METER,
 } from '@/shared/global-id/modal-id.constants';
 
 import { downloadExcelTemplate } from './lib/download-template';
@@ -36,6 +36,8 @@ export const MeterManagementRightSection: TReactFC = () => {
 	const [selectedStructure] = useQueryState(SELECTED_METER, {
 		defaultValue: '',
 	});
+	const directDeviceTypeCode =
+		deviceType === 'uspd-meter' ? 'uspd' : deviceType;
 
 	const {
 		mutateAsync: reloadUspdMeterListMutation,
@@ -209,19 +211,31 @@ export const MeterManagementRightSection: TReactFC = () => {
 					<Button onClick={handleDownloadTemplate}>Скачать шаблон</Button>
 				</Grid.Col> */}
 
-				{/* «Добавить ПУ» как и было */}
-				{deviceType === 'uspd' || deviceType === 'uspd-meter' ? null : (
-					<Grid.Col span="content">
-						<Button
-							disabled={!deviceType || !selectedStructure || isCreatePending}
-							onClick={handleCreateMeter}
-							leftSection={<IconPlus size={18} />}
-							loading={isCreatePending}
-						>
-							Добавить ПУ
-						</Button>
-					</Grid.Col>
-				)}
+				{/* «Добавить ПУ» */}
+				<Grid.Col span="content">
+					<Button
+						disabled={!deviceType || !selectedStructure || isCreatePending}
+						onClick={() => {
+							if (directDeviceTypeCode === 'uspd') {
+								openAppModal(MODAL_ID_DIRECT_METER, {
+									title: 'Прямое добавление счетчика',
+									innerProps: {
+										formProps: {
+											concentratorId: selectedStructure,
+											deviceTypeCode: directDeviceTypeCode,
+										},
+									},
+								});
+								return;
+							}
+							handleCreateMeter();
+						}}
+						leftSection={<IconPlus size={18} />}
+						loading={isCreatePending}
+					>
+						Добавить ПУ
+					</Button>
+				</Grid.Col>
 			</Grid>
 
 			<MeterInfoDrawer />

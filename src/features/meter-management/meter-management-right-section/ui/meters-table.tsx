@@ -22,6 +22,7 @@ import { openAppModal } from '@/features/modal/open-app-modal';
 import {
 	activateMeter,
 	deactivateMeter,
+	deleteDirectMeter,
 	deleteMeter,
 	getMeterTableColumns,
 	getMeterTableData,
@@ -56,6 +57,8 @@ export const MetersTable: TReactFC = () => {
 	const [deviceType, setDeviceType] = useQueryState('deviceType', {
 		defaultValue: '',
 	});
+	const directDeviceTypeCode =
+		deviceType === 'uspd-meter' ? 'uspd' : deviceType;
 
 	const [pageNumber, setPageNumber] = useQueryState(
 		'pageNumber',
@@ -170,13 +173,34 @@ export const MetersTable: TReactFC = () => {
 
 	const { mutate: deleteMeterMutation } = useMutation({
 		mutationKey: ['deleteMeter'],
-		mutationFn: deleteMeter,
+		mutationFn: ({
+			id,
+			deviceTypeCode,
+			isDirect,
+		}: {
+			id: string;
+			deviceTypeCode: string;
+			isDirect: boolean;
+		}) =>
+			isDirect
+				? deleteDirectMeter({ id, deviceTypeCode })
+				: deleteMeter({ id, deviceTypeCode }),
 		onSuccess: () => {
 			showSuccessNotification({
 				updateId: 'deleteMeter',
 				notificationProps: {
 					title: 'Счетчик успешно удален',
 				},
+			});
+			queryClient.invalidateQueries({
+				queryKey: [
+					'meter-table-data',
+					deviceType,
+					selectedStructure,
+					debouncedValue,
+					searchType,
+					pageNumber,
+				],
 			});
 		},
 		onError: (error) => {
@@ -198,7 +222,11 @@ export const MetersTable: TReactFC = () => {
 				message: 'Удаление счетчика...',
 			},
 		});
-		deleteMeterMutation({ id, deviceTypeCode: deviceType });
+		deleteMeterMutation({
+			id,
+			deviceTypeCode: directDeviceTypeCode,
+			isDirect: directDeviceTypeCode === 'uspd',
+		});
 	};
 
 	const openConfirmDeleteMeterModal = (id: string) => {
@@ -209,6 +237,9 @@ export const MetersTable: TReactFC = () => {
 			labels: {
 				cancel: 'Отмена',
 				confirm: 'Удалить',
+			},
+			confirmProps: {
+				color: 'red',
 			},
 		});
 	};
@@ -401,7 +432,8 @@ export const MetersTable: TReactFC = () => {
 										>
 											Деактивировать
 										</Menu.Item>
-										{meterType === 'water' && (
+										{(meterType === 'water' ||
+											directDeviceTypeCode === 'uspd') && (
 											<Menu.Item
 												key="delete-meter"
 												leftSection={<IconTrash size={18} />}

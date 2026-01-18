@@ -2,6 +2,7 @@ import { BillingModal } from '@/widgets/modals/billing-modal/billing-modal';
 import { CoefTransformModal } from '@/widgets/modals/coef-transform-modal/coef-transform-modal';
 import { CreateFolderModal } from '@/widgets/modals/create-folder-modal/create-folder-modal';
 import { CreateMeterModal } from '@/widgets/modals/create-meter-modal/create-meter-modal';
+import { DirectMeterModal } from '@/widgets/modals/direct-meter-modal/direct-meter-modal';
 import { EditConfigStructureModal } from '@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal';
 import { EditDeviceIpModal } from '@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal';
 import { ExportModal } from '@/widgets/modals/export-report-modal/export-report-modal';
@@ -28,6 +29,7 @@ export const globalModalList = {
 	[CreateFolderModal.id]: CreateFolderModal.Component,
 	[UpdateMeterModal.id]: UpdateMeterModal.Component,
 	[CreateMeterModal.id]: CreateMeterModal.Component,
+	[DirectMeterModal.id]: DirectMeterModal.Component,
 	[CoefTransformModal.id]: CoefTransformModal.Component,
 	[BillingModal.id]: BillingModal.Component,
 	[ExportModal.id]: ExportModal.Component,
@@ -64,6 +66,9 @@ type ModalDict = {
 	>['innerProps'];
 	[CreateMeterModal.id]: React.ComponentProps<
 		typeof CreateMeterModal.Component
+	>['innerProps'];
+	[DirectMeterModal.id]: React.ComponentProps<
+		typeof DirectMeterModal.Component
 	>['innerProps'];
 	[CoefTransformModal.id]: React.ComponentProps<
 		typeof CoefTransformModal.Component
@@ -146,6 +151,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
 		size: 550,
 		styles,
 	},
+	[DirectMeterModal.id]: {
+		modal: DirectMeterModal.id,
+		size: 420,
+		styles,
+	},
 	[ExportModal.id]: {
 		modal: ExportModal.id,
 		size: 550,
@@ -189,6 +199,7 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
 	[CreateFolderModal.id]: {},
 	[UpdateMeterModal.id]: {},
 	[CreateMeterModal.id]: {},
+	[DirectMeterModal.id]: {},
 	[CoefTransformModal.id]: {},
 	[BillingModal.id]: {},
 	[ExportModal.id]: {},

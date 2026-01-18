@@ -5,6 +5,7 @@ export const MODAL_ID_CONFIG_SETTINGS = 'modal-id-config-settings';
 export const MODAL_ID_EDIT_CONFIG_STRUCTURE = 'modal-id-edit-config-structure';
 export const MODAL_ID_CREATE_FOLDER = 'modal-id-create-folder';
 export const MODAL_ID_CREATE_METER = 'modal-id-create-meter';
+export const MODAL_ID_DIRECT_METER = 'modal-id-direct-meter';
 export const MODAL_ID_UPDATE_METER = 'modal-id-update-meter';
 export const MODAL_ID_COEF_TRANSFORM = 'modal-id-coef-transform';
 export const MODAL_ID_BILLING = 'modal-id-billing';
