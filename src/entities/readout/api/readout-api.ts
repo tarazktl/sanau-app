@@ -125,8 +125,8 @@ export const getReadout = async ({
 			page,
 			parameterValue,
 			timeType,
-			dateFrom: timeType === 'CURRENT' ? null : dateFrom,
-			dateTo: timeType === 'CURRENT' ? null : dateTo,
+			dateFrom: timeType === 'CURRENT' ? null : dateFrom ? new Date(dateFrom).toISOString() : null,
+			dateTo: timeType === 'CURRENT' ? null : dateTo ? new Date(dateTo).toISOString() : null,
 			deviceType,
 			size: PAGE_SIZE,
 			meterId,
@@ -151,8 +151,8 @@ export const getReadoutIntegration = async (credentials: {
 		body: {
 			meterIds: credentials.meterIds,
 			dateFrom:
-				credentials.timeType === 'CURRENT' ? null : credentials.dateFrom,
-			dateTo: credentials.timeType === 'CURRENT' ? null : credentials.dateTo,
+				credentials.timeType === 'CURRENT' ? null : credentials.dateFrom ? new Date(credentials.dateFrom).toISOString() : null,
+			dateTo: credentials.timeType === 'CURRENT' ? null : credentials.dateTo ? new Date(credentials.dateTo).toISOString() : null,
 			timeType: credentials.timeType,
 			parameterValue: credentials.parameterValue,
 		},
@@ -237,8 +237,8 @@ export const getReadoutExcel = async ({
 		method: 'POST',
 		responseType: 'blob',
 		body: {
-			dateFrom,
-			dateTo,
+			dateFrom: dateFrom ? new Date(dateFrom).toISOString() : null,
+			dateTo: dateTo ? new Date(dateTo).toISOString() : null,
 			timeType,
 			token,
 			meterIds,
