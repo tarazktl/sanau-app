@@ -18,6 +18,7 @@ export const createMeter = async (meter: {
 	port: boolean;
 	serial: boolean;
 	type: boolean;
+	periodType: string;
 }> => {
 	const baseApi = await getBaseApi();
 	return baseApi('meter', {

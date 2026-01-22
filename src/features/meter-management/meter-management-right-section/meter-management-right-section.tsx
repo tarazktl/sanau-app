@@ -6,10 +6,10 @@ import { useQueryState } from 'nuqs';
 import { openAppModal } from '@/features/modal/open-app-modal';
 
 import {
-	type UploadPersonsExcelType,
 	createMeter,
 	reloadUspdMeterList,
 	uploadPersonsExcel,
+	type UploadPersonsExcelType,
 } from '@/entities/meter-management/api/device-meter-api';
 
 import {
@@ -20,8 +20,7 @@ import {
 	showSuccessNotification,
 } from '@/shared';
 import {
-	MODAL_ID_CREATE_METER,
-	MODAL_ID_DIRECT_METER,
+	MODAL_ID_CREATE_METER
 } from '@/shared/global-id/modal-id.constants';
 
 import { downloadExcelTemplate } from './lib/download-template';
@@ -216,18 +215,18 @@ export const MeterManagementRightSection: TReactFC = () => {
 					<Button
 						disabled={!deviceType || !selectedStructure || isCreatePending}
 						onClick={() => {
-							if (directDeviceTypeCode === 'uspd') {
-								openAppModal(MODAL_ID_DIRECT_METER, {
-									title: 'Прямое добавление счетчика',
-									innerProps: {
-										formProps: {
-											concentratorId: selectedStructure,
-											deviceTypeCode: directDeviceTypeCode,
-										},
-									},
-								});
-								return;
-							}
+							// if (directDeviceTypeCode === 'uspd') {
+							// 	openAppModal(MODAL_ID_DIRECT_METER, {
+							// 		title: 'Прямое добавление счетчика',
+							// 		innerProps: {
+							// 			formProps: {
+							// 				concentratorId: selectedStructure,
+							// 				deviceTypeCode: directDeviceTypeCode,
+							// 			},
+							// 		},
+							// 	});
+							// 	return;
+							// }
 							handleCreateMeter();
 						}}
 						leftSection={<IconPlus size={18} />}

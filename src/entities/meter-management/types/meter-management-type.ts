@@ -54,4 +54,5 @@ export type CreateMeterType = {
   port: boolean;
   serial: boolean;
   type: boolean;
+  periodType: string;
 };

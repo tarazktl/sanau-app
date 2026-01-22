@@ -1,59 +1,40 @@
 import { ContextModalProps } from "@mantine/modals";
 
 import {
-  MODAL_ID_ADD_ATTACHMENT,
-  MODAL_ID_CONFIG_SETTINGS,
-  MODAL_ID_CREATE_FOLDER,
-  MODAL_ID_CREATE_METER,
+  MODAL_ID_CREATE_METER
 } from "@/shared/global-id/modal-id.constants";
-import { useParams, useRouter } from "next/navigation";
 import {
-  ActionIcon,
+  Alert,
   Box,
   Button,
-  FileButton,
   Group,
-  InputBase,
-  Stack,
-  TextInput,
-  Text,
-  Select,
   PasswordInput,
-  Alert,
+  Select,
+  Stack,
+  TextInput
 } from "@mantine/core";
-import { DatePickerInput, DateValue } from "@mantine/dates";
 
-import { IconFileText, IconUpload, IconX } from "@tabler/icons-react";
-import { IMaskInput } from "react-imask";
-import { useQueryState } from "nuqs";
-import { ATTACHMENT_TYPE } from "@/entities/meter-attachment/lib/segmented-control-query";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { useForm, zodResolver } from "@mantine/form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  uploadDocument,
-  uploadPhoto,
-} from "@/entities/meter-attachment/api/meter-attachment-api";
-import { useForm } from "@mantine/form";
-import { RenderTreeEdit } from "@/entities/configuration/render-tree";
+import { useQueryState } from "nuqs";
+import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 
-import { useFolderStructureTreeStore } from "@/entities/meter-management/lib/config-structure-tree";
 import {
-  CreateMeterType,
-  FolderStructure,
-} from "@/entities/meter-management/types/meter-management-type";
-import {
-  createMeter,
   getAlphaMeterTypes,
   getConnectionTypes,
-  updateMeter,
+  updateMeter
 } from "@/entities/meter-management/api/device-meter-api";
+import { useFolderStructureTreeStore } from "@/entities/meter-management/lib/config-structure-tree";
 import {
+  CreateMeterType
+} from "@/entities/meter-management/types/meter-management-type";
+import {
+  TReactFC,
+  showErrorNotification,
   showLoadingNotification,
   showSuccessNotification,
-  TReactFC,
 } from "@/shared";
-import { showErrorNotification } from "@/shared";
-import { match } from "assert";
 import { useSubscription } from "react-stomp-hooks";
 
 interface WsSocketResponse {
@@ -66,6 +47,101 @@ interface WsSocketResponse {
 export interface CreateMeterProps {
   data: CreateMeterType;
 }
+
+const periodTypeOptions = [
+	{ value: 'legacy', label: 'До 2013 (legacy)' },
+	{ value: 'modern', label: 'После 2013 (modern)' },
+];
+
+const createMeterFormSchema = (options: {
+	serial: boolean;
+	deviceId: boolean;
+	ip: boolean;
+	port: boolean;
+	password: boolean;
+	type: boolean;
+	periodType: boolean;
+	connectionType: boolean;
+}) =>
+	z
+		.object({
+			alphaType: z.string().optional(),
+			periodType: z.string().optional(),
+			connectionType: z.string().optional(),
+			deviceId: z.string().optional(),
+			deviceTypeCode: z.string().optional(),
+			folderId: z.string().optional(),
+			ip: z.string().optional(),
+			password: z.string().optional(),
+			port: z.string().optional(),
+			serial: z.string().optional(),
+			type: z.string().optional(),
+		})
+		.superRefine((values, ctx) => {
+			const isEmpty = (value?: string) => !value || value.trim().length === 0;
+
+			if (options.serial && isEmpty(values.serial)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["serial"],
+					message: "Введите серийный номер",
+				});
+			}
+			if (options.deviceId && isEmpty(values.deviceId)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["deviceId"],
+					message: "Введите идентификатор устройства",
+				});
+			}
+			if (options.ip && isEmpty(values.ip)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["ip"],
+					message: "Введите IP-адрес",
+				});
+			}
+			if (options.port && isEmpty(values.port)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["port"],
+					message: "Введите порт",
+				});
+			}
+			if (options.password && isEmpty(values.password)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["password"],
+					message: "Введите пароль",
+				});
+			}
+			if (options.type && isEmpty(values.type)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					path: ["type"],
+					message: "Выберите тип счетчика",
+				});
+			}
+			if (options.periodType) {
+				const allowed = new Set(["legacy", "modern"]);
+				if (!values.periodType || !allowed.has(values.periodType)) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						path: ["periodType"],
+						message: "Выберите период производства",
+					});
+				}
+			}
+			if (options.connectionType && values.alphaType !== "AS220") {
+				if (isEmpty(values.connectionType)) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						path: ["connectionType"],
+						message: "Выберите тип соединения",
+					});
+				}
+			}
+		});
 
 export type CreateMeterModalProps = {
   formProps?: CreateMeterProps;
@@ -114,6 +190,7 @@ export const CreateMeterModalForm: TReactFC<{
 }> = ({ formProps, onClose }) => {
   const {
     alphaType,
+    periodType,
     connectionType,
     deviceId,
     folderId,
@@ -125,9 +202,25 @@ export const CreateMeterModalForm: TReactFC<{
     deviceTypeCode,
   } = formProps.data || {};
 
+  const validationSchema = useMemo(
+    () =>
+      createMeterFormSchema({
+        serial: !!serial,
+        deviceId: !!deviceId,
+        ip: !!ip,
+        port: !!port,
+        password: !!password,
+        type: !!type,
+        periodType: !!periodType,
+        connectionType: !!connectionType,
+      }),
+    [serial, deviceId, ip, port, password, type, periodType, connectionType]
+  );
+
   const form = useForm({
     initialValues: {
       alphaType: "",
+      periodType: "",
       connectionType: "",
       deviceId: "",
       deviceTypeCode: deviceTypeCode,
@@ -138,6 +231,7 @@ export const CreateMeterModalForm: TReactFC<{
       serial: "",
       type: "",
     },
+    validate: (values) => zodResolver(validationSchema)(values),
   });
 
   const { data: alphaMeterTypes } = useQuery({
@@ -265,7 +359,8 @@ export const CreateMeterModalForm: TReactFC<{
         {serial && (
           <TextInput
             label="Серийный номер"
-            required
+            
+            withAsterisk
             placeholder="Введите серийный номер"
             {...form.getInputProps("serial")}
           />
@@ -274,13 +369,15 @@ export const CreateMeterModalForm: TReactFC<{
           <TextInput
             label={deviceTypeCode === "gprs" ? "Серийный номер счетчика " : "Идентификатор устройства"}
             placeholder={deviceTypeCode === "gprs" ? "Введите серийный номер счетчика" : "Введите идентификатор устройства"}
+            withAsterisk
             {...form.getInputProps("deviceId")}
           />
         )}
         {ip && (
           <TextInput
             label="IP-адрес"
-            required
+            
+            withAsterisk
             placeholder="Введите IP-адрес"
             {...form.getInputProps("ip")}
           />
@@ -288,7 +385,8 @@ export const CreateMeterModalForm: TReactFC<{
         {port && (
           <TextInput
             label="Порт"
-            required
+            
+            withAsterisk
             placeholder="Введите порт"
             {...form.getInputProps("port")}
           />
@@ -296,7 +394,8 @@ export const CreateMeterModalForm: TReactFC<{
         {password && (
           <PasswordInput
             label="Пароль"
-            required
+            
+            withAsterisk
             placeholder="Введите пароль"
             {...form.getInputProps("password")}
           />
@@ -304,6 +403,7 @@ export const CreateMeterModalForm: TReactFC<{
         {type && (
           <Select
             label="Тип счетчика по фазе"
+            withAsterisk
             placeholder="Выберите тип счетчика"
             data={[
               {
@@ -318,9 +418,22 @@ export const CreateMeterModalForm: TReactFC<{
             {...form.getInputProps("type")}
           />
         )}
+        {
+          periodType && (
+            <Select
+            label="Период производства"
+            withAsterisk
+            placeholder="Выберите период"
+            
+            data={periodTypeOptions}
+            {...form.getInputProps('periodType')}
+          />
+          )
+        }
         {alphaType && (
           <Select
             label="Тип счетчика Alpha "
+            withAsterisk
             placeholder="Выберите тип счетчика"
             data={alphaMeterTypes?.types.map((type) => ({
               label: type,
@@ -332,6 +445,7 @@ export const CreateMeterModalForm: TReactFC<{
         {connectionType && form.values.alphaType !== "AS220" && (
           <Select
             label="Тип соединения"
+            withAsterisk
             placeholder="Выберите тип соединения"
             data={connectionTypes?.connectionTypes ? connectionTypes?.connectionTypes.map((type) => ({
               label: type.text,
