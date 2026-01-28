@@ -1,13 +1,18 @@
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 'use client';
 
-import { Anchor, Group, Text } from '@mantine/core';
+import { Anchor, CopyButton, Group, Text, Tooltip } from '@mantine/core';
 import { IconAd2, IconGauge } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { parseAsString, useQueryStates } from 'nuqs';
 
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import {
+	useParams,
+	usePathname,
+	useRouter,
+	useSearchParams,
+} from 'next/navigation';
 
 import { useCallback, useMemo } from 'react';
 
@@ -27,6 +32,40 @@ import {
 import { useSelectedMetersStore } from '../../readout-detail/lib/selected-meters-store';
 
 import { useBaseColumns } from './use-base-columns';
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
@@ -214,6 +253,49 @@ export const useDefaultColumns = () => {
 				title: 'IP адрес',
 				draggable: true,
 				toggleable: true,
+				render: ({ ip }: { ip: string | null }) => {
+					if (!ip) {
+						return <Text fz={13}>-</Text>;
+					}
+					return (
+						<Group gap={4} wrap="nowrap" align="center">
+							<CopyButton value={ip} timeout={2000}>
+								{({ copied, copy }) => (
+									<Tooltip
+										label={copied ? 'Скопировано' : 'Скопировать'}
+										withArrow
+										position="right"
+									>
+										{/* <ActionIcon
+											color={copied ? 'teal' : 'gray'}
+											variant="subtle"
+											onClick={(e) => {
+												e.stopPropagation();
+												copy();
+											}}
+										>
+											{copied ? (
+												<IconCheck size={16} />
+											) : (
+												<IconCopy size={16} />
+											)}
+										</ActionIcon> */}
+										<Text
+											fz={13}
+											c={copied ? 'teal' : 'black'}
+											onClick={(e) => {
+												e.stopPropagation();
+												copy();
+											}}
+										>
+											{ip}
+										</Text>
+									</Tooltip>
+								)}
+							</CopyButton>
+						</Group>
+					);
+				},
 			},
 			...(meterType === 'electric'
 				? [
