@@ -12,7 +12,12 @@ import {
 import { IconEye, IconEyeOff, IconFilter } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useContextMenu } from 'mantine-contextmenu';
-import { parseAsString, useQueryStates } from 'nuqs';
+import {
+	parseAsInteger,
+	parseAsString,
+	useQueryState,
+	useQueryStates,
+} from 'nuqs';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
@@ -58,7 +63,10 @@ export const ReadoutMeterTable: TReactFC = () => {
 	} = useColumns(key);
 
 	const [page, setPage] = useState(pageFromQuery);
-
+	const [recordsPerPage, setRecordsPerPage] = useQueryState(
+		'recordsPerPage',
+		parseAsInteger.withDefault(PAGE_SIZE)
+	);
 	// ---- ЗАПРОСЫ ----
 	const { data, isLoading } = useQuery({
 		queryKey: [
@@ -68,6 +76,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 				selectedMeterIdFromStructure ? searchText : queryParams.searchQueryText,
 				meterStatus,
 				page,
+				recordsPerPage,
 				meterType,
 			],
 		],
@@ -80,6 +89,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 				searchField,
 				meterStatus,
 				page,
+				recordsPerPage,
 				meterType: meterType || '',
 			}),
 	});
@@ -308,7 +318,8 @@ export const ReadoutMeterTable: TReactFC = () => {
 				setPage={setPage}
 				noRecordsText="По вашему запросу ничего не найдено"
 				onPageChange={(p) => setPage(p)}
-				recordsPerPage={PAGE_SIZE}
+				onRecordsPerPageChange={(p: number) => setRecordsPerPage(p)}
+				recordsPerPage={recordsPerPage}
 				paginationText={() => (
 					// `Всего: ${data?.elementsSize ?? 0} — Выбрано: ${selectedMeterIds.length}`
 					<>

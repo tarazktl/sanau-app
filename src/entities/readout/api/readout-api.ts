@@ -25,12 +25,14 @@ export const getReadoutMeters = async ({
 	searchField,
 	meterStatus,
 	page,
+	recordsPerPage,
 	meterType,
 }: {
 	meterId: string | null;
 	searchText: string;
 	searchField: SearchField;
 	meterStatus: TMeterStatus;
+	recordsPerPage: number;
 	meterType: TElectricDeviceType | string;
 } & IPagination): Promise<BaseQueryResponse<IReadoutMeter>> => {
 	const baseApi = await getBaseApi();
@@ -42,7 +44,7 @@ export const getReadoutMeters = async ({
 			key: meterId || '',
 			status: meterStatus,
 			page,
-			size: PAGE_SIZE,
+			size: recordsPerPage,
 			type: meterType,
 		},
 	});
@@ -125,8 +127,18 @@ export const getReadout = async ({
 			page,
 			parameterValue,
 			timeType,
-			dateFrom: timeType === 'CURRENT' ? null : dateFrom ? new Date(dateFrom).toISOString() : null,
-			dateTo: timeType === 'CURRENT' ? null : dateTo ? new Date(dateTo).toISOString() : null,
+			dateFrom:
+				timeType === 'CURRENT'
+					? null
+					: dateFrom
+						? new Date(dateFrom).toISOString()
+						: null,
+			dateTo:
+				timeType === 'CURRENT'
+					? null
+					: dateTo
+						? new Date(dateTo).toISOString()
+						: null,
 			deviceType,
 			size: PAGE_SIZE,
 			meterId,
@@ -151,8 +163,17 @@ export const getReadoutIntegration = async (credentials: {
 		body: {
 			meterIds: credentials.meterIds,
 			dateFrom:
-				credentials.timeType === 'CURRENT' ? null : credentials.dateFrom ? new Date(credentials.dateFrom).toISOString() : null,
-			dateTo: credentials.timeType === 'CURRENT' ? null : credentials.dateTo ? new Date(credentials.dateTo).toISOString() : null,
+				credentials.timeType === 'CURRENT'
+					? null
+					: credentials.dateFrom
+						? new Date(credentials.dateFrom).toISOString()
+						: null,
+			dateTo:
+				credentials.timeType === 'CURRENT'
+					? null
+					: credentials.dateTo
+						? new Date(credentials.dateTo).toISOString()
+						: null,
 			timeType: credentials.timeType,
 			parameterValue: credentials.parameterValue,
 		},
