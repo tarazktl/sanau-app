@@ -306,6 +306,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 				withBorder
 				page={page}
 				setPage={setPage}
+				noRecordsText="По вашему запросу ничего не найдено"
 				onPageChange={(p) => setPage(p)}
 				recordsPerPage={PAGE_SIZE}
 				paginationText={() => (
