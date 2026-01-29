@@ -13,7 +13,12 @@ import {
 	IconTemperatureSun,
 } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { parseAsArrayOf, parseAsString, useQueryStates } from 'nuqs';
+import {
+	parseAsArrayOf,
+	parseAsInteger,
+	parseAsString,
+	useQueryStates,
+} from 'nuqs';
 import Tree from 'rc-tree';
 import { EventDataNode, Key } from 'rc-tree/lib/interface';
 
@@ -23,8 +28,7 @@ import React, { useEffect } from 'react';
 
 import { useSelectedMetersStore } from '@/features/readout/readout-detail/lib/selected-meters-store';
 
-import { TMeterType } from '@/shared';
-import { useServiceProbe } from '@/shared/hooks/useServiceProbe';
+import { PAGE_SIZE, TMeterType } from '@/shared';
 
 import {
 	getStructureChildren,
@@ -211,6 +215,8 @@ export const RCStructureTree = ({
 		meterStatus: parseAsString.withDefault('ALL'),
 		searchQueryText: parseAsString.withDefault(''),
 		searchQueryField: parseAsString.withDefault('title'),
+		page: parseAsInteger.withDefault(1),
+		recordsPerPage: parseAsInteger.withDefault(PAGE_SIZE),
 	});
 	const isSearching = queryParams.searchQueryText.length > 0;
 
@@ -678,7 +684,11 @@ export const RCStructureTree = ({
 				const key = info.node.key.toString();
 				const node = info.node as IStructure;
 
-				setQueryParams({ selectedStructure: key });
+				setQueryParams({
+					selectedStructure: key,
+					page: 1,
+					recordsPerPage: PAGE_SIZE,
+				});
 				setActiveKey(key);
 				setActiveHasChild(!!node.hasChild); // лист → false → запрос не пойдет
 			}}

@@ -12,12 +12,7 @@ import {
 import { IconEye, IconEyeOff, IconFilter } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useContextMenu } from 'mantine-contextmenu';
-import {
-	parseAsInteger,
-	parseAsString,
-	useQueryState,
-	useQueryStates,
-} from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
@@ -50,9 +45,10 @@ export const ReadoutMeterTable: TReactFC = () => {
 	const searchText = params.get('searchText') || '';
 	const searchField = (params.get('searchField') ||
 		'serialNumber') as SearchField;
-	const pageFromQuery = Number(params.get('page') || 1);
 	const [queryParams, setQueryParams] = useQueryStates({
 		searchQueryText: parseAsString.withDefault(''),
+		page: parseAsInteger.withDefault(1),
+		recordsPerPage: parseAsInteger.withDefault(PAGE_SIZE),
 	});
 	const {
 		columns,
@@ -62,11 +58,6 @@ export const ReadoutMeterTable: TReactFC = () => {
 		resetColumnsToggle,
 	} = useColumns(key);
 
-	const [page, setPage] = useState(pageFromQuery);
-	const [recordsPerPage, setRecordsPerPage] = useQueryState(
-		'recordsPerPage',
-		parseAsInteger.withDefault(PAGE_SIZE)
-	);
 	// ---- ЗАПРОСЫ ----
 	const { data, isLoading } = useQuery({
 		queryKey: [
@@ -75,9 +66,9 @@ export const ReadoutMeterTable: TReactFC = () => {
 				selectedMeterIdFromStructure,
 				selectedMeterIdFromStructure ? searchText : queryParams.searchQueryText,
 				meterStatus,
-				page,
-				recordsPerPage,
+				queryParams.page,
 				meterType,
+				queryParams.recordsPerPage,
 			],
 		],
 		queryFn: () =>
@@ -88,8 +79,8 @@ export const ReadoutMeterTable: TReactFC = () => {
 					: queryParams.searchQueryText,
 				searchField,
 				meterStatus,
-				page,
-				recordsPerPage,
+				page: queryParams.page,
+				recordsPerPage: queryParams.recordsPerPage,
 				meterType: meterType || '',
 			}),
 	});
@@ -314,12 +305,20 @@ export const ReadoutMeterTable: TReactFC = () => {
 				}}
 				totalRecords={data?.elementsSize || 0}
 				withBorder
-				page={page}
-				setPage={setPage}
+				page={queryParams.page}
+				setPage={(p) => setQueryParams({ page: p })}
 				noRecordsText="По вашему запросу ничего не найдено"
-				onPageChange={(p) => setPage(p)}
-				onRecordsPerPageChange={(p: number) => setRecordsPerPage(p)}
-				recordsPerPage={recordsPerPage}
+				onPageChange={(p) => setQueryParams({ page: p })}
+				onRecordsPerPageChange={(p: number) =>
+					setQueryParams({ recordsPerPage: p })
+				}
+				recordsPerPage={queryParams.recordsPerPage}
+				recordsPerPageOptions={
+					data?.elementsSize && data?.elementsSize > PAGE_SIZE
+						? [PAGE_SIZE, 50, 100]
+						: undefined
+				}
+				recordsPerPageLabel="Записей на странице"
 				paginationText={() => (
 					// `Всего: ${data?.elementsSize ?? 0} — Выбрано: ${selectedMeterIds.length}`
 					<>
