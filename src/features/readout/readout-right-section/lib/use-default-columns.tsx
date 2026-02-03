@@ -110,6 +110,8 @@ import { useBaseColumns } from './use-base-columns';
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
 // ── утилиты для безопасного диапазона
 const isValidIso = (v?: string | null) =>
 	!!v && !Number.isNaN(new Date(v).getTime());
@@ -202,7 +204,7 @@ export const useDefaultColumns = () => {
 					param: values.param ?? 'ALL',
 					dateFrom: safeDates.dateFrom,
 					dateTo: safeDates.dateTo,
-					page: page.toString(),
+					page: pageFromQuery.toString(),
 					searchQueryText: queryParams.searchQueryText,
 					isSelectAll: 'true', // смарт-логика на детале сама подстроится при одном счётчике
 				});

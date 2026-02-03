@@ -1,367 +1,385 @@
-"use client";
+'use client';
+
+import '../lib/mainStyle.scss';
+import '../lib/style.css';
 
 import {
-  Button,
-  Center,
-  Group,
-  Loader,
-  ScrollAreaAutosize
-} from "@mantine/core";
-import Tree from "rc-tree";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+	Button,
+	Center,
+	Group,
+	Loader,
+	ScrollAreaAutosize,
+} from '@mantine/core';
+import {
+	IconCaretDownFilled,
+	IconCaretRight,
+	IconCaretRightFilled,
+	IconGripVertical,
+	IconPlus,
+	IconPointFilled,
+} from '@tabler/icons-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Tree from 'rc-tree';
+import { DataNode, EventDataNode, Key } from 'rc-tree/lib/interface';
+
+import { useParams } from 'next/navigation';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
-  showErrorNotification,
-  showLoadingNotification,
-  showSuccessNotification,
-  TMeterType,
-  TReactFC,
-  useCreateQueryParam
-} from "@/shared";
-import {
-  IconCaretDownFilled,
-  IconCaretRight,
-  IconCaretRightFilled,
-  IconGripVertical,
-  IconPlus,
-  IconPointFilled
-} from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
-import { DataNode, EventDataNode, Key } from "rc-tree/lib/interface";
-import { getStructureList, reorderConfig } from "../api/configuration-api";
+	TMeterType,
+	TReactFC,
+	showErrorNotification,
+	showLoadingNotification,
+	showSuccessNotification,
+	useCreateQueryParam,
+} from '@/shared';
 
-import { useConfigTreeStore } from "../lib/config-structure-tree";
-import "../lib/mainStyle.scss";
-import "../lib/style.css";
-import { IConfigType } from "../types/configuration-type";
-import { StructureItem } from "./render-structure-item";
+import { getStructureList, reorderConfig } from '../api/configuration-api';
+import { useConfigTreeStore } from '../lib/config-structure-tree';
+import { IConfigType } from '../types/configuration-type';
+
+import { StructureItem } from './render-structure-item';
 
 interface IConfigStructureTreeProps {
-  isEditable?: boolean;
-  openCreateModal?: (
-    parentKey: string | null,
-    parentName: string | null,
-    icon: string | null
-  ) => void;
-  openEditModal?: (structureName: string | null, key: string, icon: string | null ) => void;
+	isEditable?: boolean;
+	openCreateModal?: (
+		parentKey: string | null,
+		parentName: string | null,
+		icon: string | null
+	) => void;
+	openEditModal?: (
+		structureName: string | null,
+		key: string,
+		icon: string | null
+	) => void;
 }
 
 const useGetStructure = (meterType: TMeterType) => {
-  const { setTreeData } = useConfigTreeStore();
+	const { setTreeData } = useConfigTreeStore();
 
-  const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["configStructure-edit", meterType],
-    queryFn: () => getStructureList(meterType),
-  });
+	const { data, isLoading, isFetching } = useQuery({
+		queryKey: ['configStructure-edit', meterType],
+		queryFn: () => getStructureList(meterType),
+	});
 
-  useEffect(() => {
-    if (data) {
-      setTreeData(data);
-    }
-  }, [data]);
+	useEffect(() => {
+		if (data) {
+			setTreeData(data);
+		}
+	}, [data]);
 
-  return { isLoading, isFetching };
+	return { isLoading, isFetching };
 };
 
 export const ConfigStructureTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
-  isEditable = false,
-  openCreateModal,
-  openEditModal,
+	isEditable = false,
+	openCreateModal,
+	openEditModal,
 }) => {
-  const { expandedKeys, setExpandedKeys, setTreeData, treeData } =
-    useConfigTreeStore();
-  const [activeKey, setActiveKey] = React.useState<string | null>(null);
-  const { setQueryParam } = useCreateQueryParam();
-  const queryClient = useQueryClient();
+	const { expandedKeys, setExpandedKeys, setTreeData, treeData } =
+		useConfigTreeStore();
+	const [activeKey, setActiveKey] = React.useState<string | null>(null);
+	const { setQueryParam } = useCreateQueryParam();
+	const queryClient = useQueryClient();
 
-  const { mutate: reorderStructure } = useMutation({
-    mutationKey: ["reorderStructure"],
-    mutationFn: reorderConfig,
-    onError: (e) => {
-      showErrorNotification({
-        updateId: "reorderMeter",
-        notificationProps: {
-          title: "Ошибка",
-          message: e.message ?? "Не удалось изменить структуру",
-        },
-      });
-    },
-    onSuccess: () => {
-      showSuccessNotification({
-        updateId: "reorderMeter",
-        notificationProps: {
-          title: "Успешно",
-          message: "Структура успешно изменена",
-        },
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["configStructure-edit", meterType],
-      });
-    },
-  });
-  const { meterType } = useParams();
+	const { mutate: reorderStructure } = useMutation({
+		mutationKey: ['reorderStructure'],
+		mutationFn: reorderConfig,
+		onError: (e) => {
+			showErrorNotification({
+				updateId: 'reorderMeter',
+				notificationProps: {
+					title: 'Ошибка',
+					message: e.message ?? 'Не удалось изменить структуру',
+				},
+			});
+		},
+		onSuccess: () => {
+			showSuccessNotification({
+				updateId: 'reorderMeter',
+				notificationProps: {
+					title: 'Успешно',
+					message: 'Структура успешно изменена',
+				},
+			});
+			queryClient.invalidateQueries({
+				queryKey: ['configStructure-edit', meterType],
+			});
+		},
+	});
+	const { meterType } = useParams();
 
-  const { isLoading, isFetching } = useGetStructure(meterType as TMeterType);
+	const { isLoading, isFetching } = useGetStructure(meterType as TMeterType);
 
-  const [parentAndDragKey, setParentAndDragKey] = useState<any>([]);
+	const [parentAndDragKey, setParentAndDragKey] = useState<any>([]);
 
-  const handleExpand = (
-    keys: Key[],
-    info: {
-      node: EventDataNode<any>;
-      expanded: boolean;
-      nativeEvent: MouseEvent;
-    }
-  ) => {
-    setQueryParam("selectedStructure", info.node.key.toString(), [
-      "selectedStructures",
-    ]);
-    setActiveKey(info.node.key.toString());
-    setExpandedKeys(keys);
-  };
+	const handleExpand = (
+		keys: Key[],
+		info: {
+			node: EventDataNode<any>;
+			expanded: boolean;
+			nativeEvent: MouseEvent;
+		}
+	) => {
+		setQueryParam('selectedStructure', info.node.key.toString(), [
+			'selectedStructures',
+		]);
+		setActiveKey(info.node.key.toString());
+		setExpandedKeys(keys);
+	};
 
-  const handleDrop = (info: any) => {
-    const dropKey = info.node.key;
-    const dragKey = info.dragNode.key;
-    const dropPos = info.node.pos.split("-");
-    const dropPosition =
-      info.dropPosition - Number(dropPos[dropPos.length - 1]);
+	const handleDrop = (info: any) => {
+		const dropKey = info.node.key;
+		const dragKey = info.dragNode.key;
+		const dropPos = info.node.pos.split('-');
+		const dropPosition =
+			info.dropPosition - Number(dropPos[dropPos.length - 1]);
 
-    const loop = (
-      data: DataNode[],
-      key: string,
-      callback: (item: DataNode, index: number, arr: DataNode[]) => void
-    ) => {
-      if (!data) return;
+		const loop = (
+			data: DataNode[],
+			key: string,
+			callback: (item: DataNode, index: number, arr: DataNode[]) => void
+		) => {
+			if (!data) return;
 
-      for (let i = 0; i < data.length; i++) {
-        if (data[i].key === key) {
-          return callback(data[i], i, data);
-        }
+			for (let i = 0; i < data.length; i++) {
+				if (data[i].key === key) {
+					return callback(data[i], i, data);
+				}
 
-        // Используем optional chaining
-        if (data[i].children) {
-          loop((data[i].children as DataNode[]) ?? [], key, callback);
-        }
-      }
-    };
+				// Используем optional chaining
+				if (data[i].children) {
+					loop((data[i].children as DataNode[]) ?? [], key, callback);
+				}
+			}
+		};
 
-    const data = [...treeData];
-    let dragObj: any;
+		const data = [...treeData];
+		let dragObj: any;
 
-    loop(data, dragKey, (item: any, index: number, arr: any[]) => {
-      arr.splice(index, 1);
-      dragObj = item;
-    });
+		loop(data, dragKey, (item: any, index: number, arr: any[]) => {
+			arr.splice(index, 1);
+			dragObj = item;
+		});
 
-    if (!info.dropToGap) {
-      loop(data, dropKey, (item: any) => {
-        item.children = item.children || [];
-        item.children.unshift(dragObj);
-      });
-    } else if (info.node.children && info.node.expanded && dropPosition === 1) {
-      loop(data, dropKey, (item: any) => {
-        item.children = item.children || [];
-        item.children.unshift(dragObj);
-      });
-    } else {
-      let array: any[] | undefined;
-      let i: number | undefined;
+		if (!info.dropToGap) {
+			loop(data, dropKey, (item: any) => {
+				item.children = item.children || [];
+				item.children.unshift(dragObj);
+			});
+		} else if (info.node.children && info.node.expanded && dropPosition === 1) {
+			loop(data, dropKey, (item: any) => {
+				item.children = item.children || [];
+				item.children.unshift(dragObj);
+			});
+		} else {
+			let array: any[] | undefined;
+			let i: number | undefined;
 
-      loop(data, dropKey, (item: any, index: number, arr: any[]) => {
-        array = arr;
-        i = index;
-      });
+			loop(data, dropKey, (item: any, index: number, arr: any[]) => {
+				array = arr;
+				i = index;
+			});
 
-      if (array && i !== undefined) {
-        if (dropPosition === -1) {
-          array.splice(i, 0, dragObj);
-        } else {
-          array.splice(i + 1, 0, dragObj);
-        }
-      }
-    }
+			if (array && i !== undefined) {
+				if (dropPosition === -1) {
+					array.splice(i, 0, dragObj);
+				} else {
+					array.splice(i + 1, 0, dragObj);
+				}
+			}
+		}
 
-    setParentAndDragKey((prev: any) => [
-      ...prev,
-      {
-        parentKey:
-          getParentKey(dragKey, data) === undefined
-            ? null
-            : getParentKey(dragKey, data),
-        childKey: dragKey,
-      },
-    ]);
+		setParentAndDragKey((prev: any) => [
+			...prev,
+			{
+				parentKey:
+					getParentKey(dragKey, data) === undefined
+						? null
+						: getParentKey(dragKey, data),
+				childKey: dragKey,
+			},
+		]);
 
-    setTreeData(data);
-  };
+		setTreeData(data);
+	};
 
-  const getParentKey = (key: string, tree: any): any => {
-    let parentKey;
-    for (let i = 0; i < tree.length; i++) {
-      const node = tree[i];
-      if (node.children) {
-        if (node.children.some((item: any) => item.key === key)) {
-          parentKey = node.key;
-        } else if (getParentKey(key, node.children)) {
-          parentKey = getParentKey(key, node.children);
-        }
-      }
-    }
-    return parentKey;
-  };
+	const getParentKey = (key: string, tree: any): any => {
+		let parentKey;
+		for (let i = 0; i < tree.length; i++) {
+			const node = tree[i];
+			if (node.children) {
+				if (node.children.some((item: any) => item.key === key)) {
+					parentKey = node.key;
+				} else if (getParentKey(key, node.children)) {
+					parentKey = getParentKey(key, node.children);
+				}
+			}
+		}
+		return parentKey;
+	};
 
-  const onReorderGroup = async () => {
-    showLoadingNotification({
-      notificationProps: {
-        id: "reorderMeter",
-      },
-    });
+	const onReorderGroup = async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'reorderMeter',
+			},
+		});
 
-    const uniqueElements: any = {};
-    // Проходим по исходному массиву и сохраняем последний элемент с каждым childKey
-    for (const item of parentAndDragKey) {
-      uniqueElements[item.childKey] = item;
-    }
+		const uniqueElements: any = {};
+		// Проходим по исходному массиву и сохраняем последний элемент с каждым childKey
+		for (const item of parentAndDragKey) {
+			uniqueElements[item.childKey] = item;
+		}
 
-    // Преобразуем объект обратно в массив
-    const res = Object.values(uniqueElements) as unknown as {
-      parentKey: string | null;
-      childKey: string;
-    }[];
-    await reorderStructure(res);
-  };
+		// Преобразуем объект обратно в массив
+		const res = Object.values(uniqueElements) as unknown as {
+			parentKey: string | null;
+			childKey: string;
+		}[];
+		await reorderStructure(
+			res.map((item) => ({
+				childKey: item.childKey,
+				newParentKey: item.parentKey,
+				newOrder: 0,
+			}))
+		);
+	};
 
-  function allowDrop({
-    dropNode,
-    dropPosition,
-  }: {
-    dropNode: any;
-    dropPosition: any;
-  }) {
-    if (!isEditable) {
-      return false;
-    }
+	function allowDrop({
+		dropNode,
+		dropPosition,
+	}: {
+		dropNode: any;
+		dropPosition: any;
+	}) {
+		if (!isEditable) {
+			return false;
+		}
 
-    if (!dropNode.isGroup) {
-      return false;
-    }
+		if (!dropNode.isGroup) {
+			return false;
+		}
 
-    return true;
-  }
+		return true;
+	}
 
-  const switcherIcon = (obj: any) => {
-    if (!obj.data.isGroup) {
-      return <IconPointFilled size={18} />;
-    }
+	const switcherIcon = (obj: any) => {
+		if (!obj.data.isGroup) {
+			return <IconPointFilled size={18} />;
+		}
 
-    if (
-      obj.data.isGroup &&
-      obj.data.children &&
-      obj.data.children.length === 0
-    ) {
-      return <IconCaretRight size={18} />;
-    }
-    if (obj.expanded) {
-      return <IconCaretDownFilled size={18} />;
-    }
-    return <IconCaretRightFilled size={18} />;
-  };
+		if (
+			obj.data.isGroup &&
+			obj.data.children &&
+			obj.data.children.length === 0
+		) {
+			return <IconCaretRight size={18} />;
+		}
+		if (obj.expanded) {
+			return <IconCaretDownFilled size={18} />;
+		}
+		return <IconCaretRightFilled size={18} />;
+	};
 
-  const handleAddGroup = useCallback(
-    (parentId: string | null, parentName: string | null, icon: string | null) => {
-      openCreateModal && openCreateModal(parentId, parentName, icon);
-    },
-    [openCreateModal]
-  );
+	const handleAddGroup = useCallback(
+		(
+			parentId: string | null,
+			parentName: string | null,
+			icon: string | null
+		) => {
+			openCreateModal && openCreateModal(parentId, parentName, icon);
+		},
+		[openCreateModal]
+	);
 
-  const handleEditGroup = useCallback(
-    (structureName: string | null, key: string, icon: string | null) => {
-      openEditModal && openEditModal(structureName, key, icon);
-    },
-    [openEditModal]
-  );
+	const handleEditGroup = useCallback(
+		(structureName: string | null, key: string, icon: string | null) => {
+			openEditModal && openEditModal(structureName, key, icon);
+		},
+		[openEditModal]
+	);
 
-  const treeNodes = useMemo(() => {
-    const convertToTreeNodes = (data: IConfigType[]): DataNode[] =>
-      data.map((item) => ({
-        isGroup: item.isGroup,
-        key: item.key,
-        title: (
-          <StructureItem
-            activeKey={activeKey}
-            isEditable={isEditable}
-            node={item}
-            openCreateModal={handleAddGroup}
-            openEditModal={handleEditGroup}
-          />
-        ),
-        children: item.children ? convertToTreeNodes(item.children) : undefined,
-      }));
+	const treeNodes = useMemo(() => {
+		const convertToTreeNodes = (data: IConfigType[]): DataNode[] =>
+			data.map((item) => ({
+				isGroup: item.isGroup,
+				key: item.key,
+				title: (
+					<StructureItem
+						activeKey={activeKey}
+						isEditable={isEditable}
+						node={item}
+						openCreateModal={handleAddGroup}
+						openEditModal={handleEditGroup}
+					/>
+				),
+				children: item.children ? convertToTreeNodes(item.children) : undefined,
+			}));
 
-    return convertToTreeNodes(treeData);
-  }, [treeData, isEditable, handleAddGroup, handleEditGroup, activeKey]);
+		return convertToTreeNodes(treeData);
+	}, [treeData, isEditable, handleAddGroup, handleEditGroup, activeKey]);
 
-  const [checkedKeys, setCheckedKeys] = useState<any>([]);
+	const [checkedKeys, setCheckedKeys] = useState<any>([]);
 
-  const onCheck = (checkedKeys: any, info: any) => {
-    console.log("onCheck", checkedKeys, info);
-    setCheckedKeys(checkedKeys);
-  };
+	const onCheck = (checkedKeys: any, info: any) => {
+		console.log('onCheck', checkedKeys, info);
+		setCheckedKeys(checkedKeys);
+	};
 
-  if (isLoading) {
-    return (
-      <Center h={"calc(100vh - 220px)"}>
-        <Loader size="md" />
-      </Center>
-    );
-  }
+	if (isLoading) {
+		return (
+			<Center h={'calc(100vh - 220px)'}>
+				<Loader size="md" />
+			</Center>
+		);
+	}
 
-  return (
-    <div className="draggable-demo">
-      <ScrollAreaAutosize
-        h={"calc(100vh - 220px)"}
-        scrollbarSize={10}
-        scrollHideDelay={0}
-        offsetScrollbars
-      >
-        <Tree
-          aria-label="Structure Tree"
-          draggable={{
-            icon: isEditable ? <IconGripVertical size={18} /> : undefined,
-          }}
-          allowDrop={allowDrop}
-          expandedKeys={expandedKeys}
-          onExpand={handleExpand}
-          treeData={treeNodes}
-          onDrop={handleDrop}
-          expandAction="click"
-          virtual={true}
-          itemHeight={35}
-          switcherIcon={switcherIcon}
-          checkable={false}
-          // onCheck={onCheck}
-          // checkedKeys={checkedKeys}
-        />
-      </ScrollAreaAutosize>
-      {isEditable && (
-        <Group justify="flex-end" mt="md">
-          <Button
-            leftSection={<IconPlus size={18} />}
-            onClick={() => handleAddGroup(null, null, null)}
-          >
-            Добавить группу
-          </Button>
-          <Button
-            onClick={onReorderGroup}
-            disabled={parentAndDragKey.length === 0}
-            leftSection={<IconGripVertical size={18} />}
-          >
-            Сохранить
-          </Button>
-        </Group>
-      )}
-    </div>
-  );
+	return (
+		<div className="draggable-demo">
+			<ScrollAreaAutosize
+				h={'calc(100vh - 220px)'}
+				scrollbarSize={10}
+				scrollHideDelay={0}
+				offsetScrollbars
+			>
+				<Tree
+					aria-label="Structure Tree"
+					draggable={{
+						icon: isEditable ? <IconGripVertical size={18} /> : undefined,
+					}}
+					allowDrop={allowDrop}
+					expandedKeys={expandedKeys}
+					onExpand={handleExpand}
+					treeData={treeNodes}
+					onDrop={handleDrop}
+					expandAction="click"
+					virtual={true}
+					itemHeight={35}
+					switcherIcon={switcherIcon}
+					checkable={false}
+					// onCheck={onCheck}
+					// checkedKeys={checkedKeys}
+				/>
+			</ScrollAreaAutosize>
+			{isEditable && (
+				<Group justify="flex-end" mt="md">
+					<Button
+						leftSection={<IconPlus size={18} />}
+						onClick={() => handleAddGroup(null, null, null)}
+					>
+						Добавить группу
+					</Button>
+					<Button
+						onClick={onReorderGroup}
+						disabled={parentAndDragKey.length === 0}
+						leftSection={<IconGripVertical size={18} />}
+					>
+						Сохранить
+					</Button>
+				</Group>
+			)}
+		</div>
+	);
 };

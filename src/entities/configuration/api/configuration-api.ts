@@ -216,10 +216,10 @@ import { IConfigType, IMeterConfig } from "../types/configuration-type";
 // }),
 
 export const reorderConfig = async (
-  body: { parentKey: string | null; childKey: string }[]
+  body: { childKey: string; newParentKey: string | null; newOrder: number }[]
 ): Promise<void> => {
   const baseApi = await getBaseApi();
-  return baseApi("admin-system/group/meter/save", {
+  return baseApi("admin-system/group/meter/reorder", {
     method: "POST",
     body,
   });
