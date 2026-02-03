@@ -31,7 +31,7 @@ import { TMeterType, showErrorNotification, showLoadingNotification, showSuccess
 
 
 
-import { moveInTree, removeNode } from '../helpers/tree-utils';
+import { findNodeLocation, moveInTree, removeNode } from '../helpers/tree-utils';
 import { buildFlatIndex, searchInIndex } from '../lib/search-index';
 import type { IConfigType } from '../types/configuration-type';
 
@@ -205,17 +205,33 @@ export const ConfigStructureTreeArborist = memo(function ConfigStructureTreeArbo
 	const onMoveBuffered = useThrottledCallback(
 		({ dragIds, parentId, index }: { dragIds: string[]; parentId: string | null; index: number }) => {
 			const movedKey = dragIds[0];
+			const currentData = qc.getQueryData<IConfigType[]>(queryKeyRef.current) ?? [];
+
+			// Находим текущего родителя для определения типа перемещения
+			const { parentKey: fromParentKey, index: fromIndex } = findNodeLocation(currentData, movedKey);
+			const isMovingToNewGroup = fromParentKey !== parentId && parentId !== null;
+
+			// Рассчитываем финальный индекс для сервера
+			let finalIndex = index;
+			if (isMovingToNewGroup) {
+				// Перемещение в другую группу → позиция 0
+				finalIndex = 0;
+			} else if (fromParentKey === parentId && fromIndex !== -1 && fromIndex < index) {
+				// Перемещение вниз в той же группе → корректируем индекс
+				finalIndex = index - 1;
+			}
 
 			// startTransition — React 18, не блокирует UI
 			startTransition(() => {
 				qc.setQueryData<IConfigType[]>(queryKeyRef.current, (prev) =>
-					moveInTree(prev ?? [], movedKey, parentId, index)
+					// insertAtStart: true — при перемещении в другую группу вставляем на позицию 0
+					moveInTree(prev ?? [], movedKey, parentId, index, true)
 				);
 			});
 
 			setPendingMoves((prev) => {
 				const rest = prev.filter((m) => m.childKey !== movedKey);
-				return [...rest, { childKey: movedKey, parentKey: parentId, index }];
+				return [...rest, { childKey: movedKey, parentKey: parentId, index: finalIndex }];
 			});
 		},
 		32 // ~30fps — более стабильно для больших деревьев

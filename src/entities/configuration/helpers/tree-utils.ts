@@ -101,12 +101,15 @@ export function removeNode<T extends Keyed>(
  * ВАЖНО: react-arborist даёт индекс в исходном массиве.
  * Если элемент перемещается вниз в том же родителе,
  * нужно скорректировать индекс (-1).
+ *
+ * @param insertAtStart - если true, при перемещении в ДРУГУЮ группу вставляем на позицию 0
  */
 export function moveInTree<T extends Keyed>(
 	tree: Array<TreeNode<T>>,
 	dragKey: string,
 	toParentKey: string | null,
-	toIndex: number
+	toIndex: number,
+	insertAtStart: boolean = false
 ): Array<TreeNode<T>> {
 	// Находим текущего родителя и позицию элемента
 	const { parentKey: fromParentKey, index: fromIndex } = findNodeLocation(tree, dragKey);
@@ -114,9 +117,15 @@ export function moveInTree<T extends Keyed>(
 	const { without, extracted } = extractNode(tree, dragKey);
 	if (!extracted) return tree; // узел не найден — без изменений
 
-	// Корректируем индекс если перемещаем вниз в том же родителе
+	// Определяем финальный индекс
 	let adjustedIndex = toIndex;
-	if (fromParentKey === toParentKey && fromIndex !== -1 && fromIndex < toIndex) {
+
+	// Если перемещаем в ДРУГУЮ группу и insertAtStart = true — вставляем на 0
+	if (insertAtStart && fromParentKey !== toParentKey && toParentKey !== null) {
+		adjustedIndex = 0;
+	}
+	// Корректируем индекс если перемещаем вниз в том же родителе
+	else if (fromParentKey === toParentKey && fromIndex !== -1 && fromIndex < toIndex) {
 		adjustedIndex = toIndex - 1;
 	}
 
@@ -134,7 +143,7 @@ export function moveInTree<T extends Keyed>(
 /**
  * Находит родителя и индекс узла в дереве
  */
-function findNodeLocation<T extends Keyed>(
+export function findNodeLocation<T extends Keyed>(
 	nodes: Array<TreeNode<T>>,
 	key: string,
 	parentKey: string | null = null
