@@ -454,7 +454,7 @@ export const MetersTable: TReactFC = () => {
 			page={pageNumber}
 			noRecordsText={!deviceType ? 'Выберите устройство' : 'Нет данных'}
 			style={{
-				height: 'calc(100vh - 200px)',
+				height: 'calc(100vh - 290px)',
 			}}
 			withBorder
 			setPage={setPageNumber}
