@@ -85,6 +85,23 @@ export const deleteFolder = async ({
 	});
 };
 
+export const moveFolder = async ({
+	id,
+	parentId,
+}: {
+	id: string;
+	parentId: string | null;
+}): Promise<void> => {
+	const baseApi = await getBaseApi();
+	return baseApi('device-type/folder/move', {
+		method: 'POST',
+		body: {
+			id,
+			parentId,
+		},
+	});
+};
+
 // URL:
 
 // POST /api/v1/upload/excel/{deviceType}/bulk-prefix

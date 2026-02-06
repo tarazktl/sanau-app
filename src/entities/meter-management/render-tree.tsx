@@ -15,7 +15,7 @@ export const RenderFolderTreeEdit: TReactFC<IConfigStructureTreeProps> = ({
 
   return (
     <FolderStructureTree
-      isEditable={isEditable}
+      isEditable={true}
       openCreateModal={openCreateModal}
       openEditModal={openEditModal}
     />

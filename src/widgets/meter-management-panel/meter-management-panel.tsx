@@ -138,7 +138,7 @@ export const MeterManagementPanel: React.FC = () => {
 			</AdminLayoutHeaderPortal>
 			<Grid columns={13}>
 				<Grid.Col span={4}>
-					<Paper p="xs" h="100vh - 200px">
+					<Paper p="xs" h="100vh - 60px">
 						<MeterManagementLeftSection />
 					</Paper>
 				</Grid.Col>
