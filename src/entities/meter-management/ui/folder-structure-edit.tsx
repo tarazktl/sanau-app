@@ -7,6 +7,7 @@ import { Center, Loader, Stack } from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NodeApi, TreeApi } from 'react-arborist';
 import { Tree } from 'react-arborist';
@@ -15,9 +16,9 @@ import { openAppModal } from '@/features/modal/open-app-modal';
 
 import {
 	SELECTED_METER,
+	TReactFC,
 	showErrorNotification,
 	showSuccessNotification,
-	TReactFC,
 } from '@/shared';
 import { MODAL_ID_UPDATE_FREQUENCY } from '@/shared/global-id/modal-id.constants';
 
@@ -202,7 +203,8 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 				const parentNode = findNodeInTree(treeData, parentId);
 				if (parentNode && parentNode.type === 'folder') {
 					const childrenLoaded =
-						Array.isArray(parentNode.children) && parentNode.children.length > 0;
+						Array.isArray(parentNode.children) &&
+						parentNode.children.length > 0;
 					// Если дети не загружены и папка может иметь детей - загружаем
 					if (!childrenLoaded) {
 						setLoadingNodeId(parentId);
@@ -260,9 +262,9 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 	// Обработчик выбора узла
 	const handleActivate = useCallback(
 		(node: NodeApi<FolderStructure>) => {
-			if (node.data.type === 'folder') {
-				setSelectedMeter(node.id);
-			}
+			// if (node.data.type === 'folder') {
+			// }
+			setSelectedMeter(node.id);
 		},
 		[setSelectedMeter]
 	);
@@ -381,8 +383,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 					{renderRow}
 				</Tree>
 			</div>
-
-
 		</Stack>
 	);
 };

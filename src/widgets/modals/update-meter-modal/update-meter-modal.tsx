@@ -463,60 +463,59 @@ function UpdateMeterModalComponent({
 							{...personalAccountForm.getInputProps('personalAccountNumber')}
 						/>
 
+						<Select
+							mb="sm"
+							data={legalTypeOptions}
+							placeholder="Выберите тип лица"
+							label="Тип лица"
+							{...personalAccountForm.getInputProps('legalType')}
+						/>
+
 						<Grid columns={12} mb="sm">
-							<Grid.Col span={4}>
-								<NotNumberTextInput
-									mask={/^[^\d]*$/}
-									label="Фамилия"
-									required
-									placeholder="Введите фамилию"
-									{...personalAccountForm.getInputProps('lastname')}
-									value={personalAccountForm.values.lastname}
-								/>
-							</Grid.Col>
-							<Grid.Col span={4}>
-								<NotNumberTextInput
-									//everything but the number
-									mask={/^[^\d]*$/}
-									label="Имя"
-									required
-									placeholder="Введите имя"
-									{...personalAccountForm.getInputProps('firstname')}
-									value={personalAccountForm.values.firstname}
-								/>
-							</Grid.Col>
-							<Grid.Col span={4}>
-								<NotNumberTextInput
-									mask={/^[^\d]*$/}
-									label="Отчество"
-									placeholder="Введите отчество"
-									{...personalAccountForm.getInputProps('fathersname')}
-									value={personalAccountForm.values.fathersname}
-								/>
-							</Grid.Col>
-							<Grid.Col span={6}>
-								<PersonalPhoneInput
-									mask="+{7} (000) 000-00-00"
-									placeholder="+7 (777) 777-77-77"
-									label="Телефон"
-									{...personalAccountForm.getInputProps('phoneNumber')}
-								/>
-							</Grid.Col>
-							<Grid.Col span={6}>
-								<TextInput
-									label="Email"
-									placeholder="Введите email"
-									{...personalAccountForm.getInputProps('email')}
-								/>
-							</Grid.Col>
-							<Grid.Col span={6}>
-								<Select
-									data={legalTypeOptions}
-									placeholder="Выберите тип лица"
-									label="Тип лица"
-									{...personalAccountForm.getInputProps('legalType')}
-								/>
-							</Grid.Col>
+							{personalAccountForm.values.legalType === 'INDIVIDUAL_ENTITY' && (
+								<>
+									<Grid.Col span={4}>
+										<NotNumberTextInput
+											mask={/^[^\d]*$/}
+											label="Фамилия"
+											required={
+												personalAccountForm.values.legalType ===
+												'INDIVIDUAL_ENTITY'
+											}
+											placeholder="Введите фамилию"
+											{...personalAccountForm.getInputProps('lastname')}
+											value={personalAccountForm.values.lastname}
+										/>
+									</Grid.Col>
+									<Grid.Col span={4}>
+										<NotNumberTextInput
+											//everything but the number
+											mask={/^[^\d]*$/}
+											label="Имя"
+											required={
+												personalAccountForm.values.legalType ===
+												'INDIVIDUAL_ENTITY'
+											}
+											placeholder="Введите имя"
+											{...personalAccountForm.getInputProps('firstname')}
+											value={personalAccountForm.values.firstname}
+										/>
+									</Grid.Col>
+									<Grid.Col span={4}>
+										<NotNumberTextInput
+											mask={/^[^\d]*$/}
+											label="Отчество"
+											required={
+												personalAccountForm.values.legalType ===
+												'INDIVIDUAL_ENTITY'
+											}
+											placeholder="Введите отчество"
+											{...personalAccountForm.getInputProps('fathersname')}
+											value={personalAccountForm.values.fathersname}
+										/>
+									</Grid.Col>
+								</>
+							)}
 
 							{personalAccountForm.values.legalType === 'LEGAL_ENTITY' && (
 								<>
@@ -536,6 +535,23 @@ function UpdateMeterModalComponent({
 									</Grid.Col>
 								</>
 							)}
+
+							<Grid.Col span={6}>
+								<PersonalPhoneInput
+									mask="+{7} (000) 000-00-00"
+									placeholder="+7 (777) 777-77-77"
+									label="Телефон"
+									{...personalAccountForm.getInputProps('phoneNumber')}
+								/>
+							</Grid.Col>
+							<Grid.Col span={6}>
+								<TextInput
+									label="Email"
+									placeholder="Введите email"
+									{...personalAccountForm.getInputProps('email')}
+								/>
+							</Grid.Col>
+
 							<Grid.Col span={6}>
 								<TextInput
 									label="Город"
