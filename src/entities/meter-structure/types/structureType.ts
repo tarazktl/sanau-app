@@ -1,19 +1,30 @@
 import React from "react";
 
+
+// feeder
+// gas
+// warm
+// map
+// water
+// substation
+// electric
+export type StructureIconType = 'feeder' | 'gas' | 'water' | 'substation' | 'electric' | 'warm' | 'map'
+
 export interface IStructure {
-  activeMeters: number;
-  icon: string;
-  inactiveMeters: number;
-  key: string;
-  title: string | React.ReactNode;
-  type: string;
-  isFider: boolean | null;
-  isMain: boolean | null;
-  hasChild: boolean;
-  parentKey: string | null;
-  totalMeters: number;
-  filteredTotalMeterByStatus: number;
-  children?: IStructure[];
+	activeMeters: number;
+	icon: StructureIconType;
+	inactiveMeters: number;
+	key: string;
+	title: string | React.ReactNode;
+	type: string;
+	isFider: boolean | null;
+	isMain: boolean | null;
+	hasChild: boolean;
+	parentKey: string | null;
+	totalMeters: number;
+	filteredTotalMeterByStatus: number;
+	children?: IStructure[];
+	order?: number;
 }
 
 export type TMeterStatus = "ALL" | "ACTIVE" | "INACTIVE";

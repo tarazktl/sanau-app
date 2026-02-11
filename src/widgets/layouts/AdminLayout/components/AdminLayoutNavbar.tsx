@@ -6,7 +6,6 @@ import {
 	ActionIcon,
 	AppShellNavbar,
 	AppShellSection,
-	AspectRatio,
 	Box,
 	Divider,
 	Group,
@@ -15,21 +14,16 @@ import {
 	Stack,
 	Text,
 	ThemeIcon,
-	Title,
 } from '@mantine/core';
-import { useClickOutside, useMediaQuery } from '@mantine/hooks';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconX } from '@tabler/icons-react';
-import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
-import { useState } from 'react';
-
-import { getStructureList } from '@/entities/configuration/api/configuration-api';
-
-import { IconHome, TMeterType, TReactFC } from '@/shared';
+import { TReactFC } from '@/shared';
 import { useBurgerStore } from '@/shared/utils/burger-store';
 
 import {
@@ -43,125 +37,129 @@ import { NavbarActions } from './NavbarActions';
 
 export const AdminLayoutNavbar: TReactFC = () => {
 	const pathname = usePathname();
-	const { opened, toggle } = useBurgerStore();
+	const { toggle } = useBurgerStore();
 	const isMobile = useMediaQuery('(max-width: 48em)');
-	const { meterType } = useParams();
-	// const { data, isLoading } = useQuery({
-	// 	queryKey: ['configStructure-edit', 'electric'],
-	// 	queryFn: () =>
-	// 		getStructureList(meterType ? (meterType as TMeterType) : 'electric'),
-	// 	//enabled: !!meterType,
-	// });
 
 	return (
-		<AppShellNavbar p="xs" bg="#E9EEF3" zIndex={100} pt="xs" withBorder={false}>
+		<AppShellNavbar
+			p="xs"
+			bg="linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)"
+			zIndex={100}
+			pt="xs"
+			withBorder={false}
+		>
+			{/* Logo Section */}
 			<AppShellSection
 				px="md"
 				pt="lg"
 				pr="xl"
-				style={{
-					backgroundColor: '#fff',
-					borderTopLeftRadius: 'var(--mantine-radius-md)',
-					borderTopRightRadius: 'var(--mantine-radius-md)',
-				}}
+				className={classes.logoSection}
 			>
 				<Group gap="xs" justify="space-between">
-					<Image
-						src="/images/main-logo.png"
-						alt="logo"
-						width={120}
-						height={28}
-					/>
-					{/* <Stack align="flex-end" gap={0}>
-            <Title order={3} style={{ color: "black" }}>
-              SANAU
-            </Title>
-            <Text lh={0.5} fz={11} c="dimmed">
-              SaaS
-            </Text>
-          </Stack> */}
+					<motion.div
+						initial={{ opacity: 0, x: -20 }}
+						animate={{ opacity: 1, x: 0 }}
+						transition={{ duration: 0.5 }}
+					>
+						<Image
+							src="/images/main-logo.png"
+							alt="logo"
+							width={120}
+							height={28}
+						/>
+					</motion.div>
 					{isMobile && (
-						<ActionIcon onClick={toggle} variant="light">
-							<IconX />
+						<ActionIcon
+							onClick={toggle}
+							variant="subtle"
+							color="gray"
+							radius="lg"
+						>
+							<IconX size={18} />
 						</ActionIcon>
 					)}
 				</Group>
-				<Divider mt="lg" color="#E5F1FF" />
+				<Divider mt="lg" color="rgba(0,0,0,0.06)" />
 			</AppShellSection>
 
-			<AppShellSection
-				grow
-				px="xs"
-				style={{
-					backgroundColor: '#fff',
-				}}
-			>
+			{/* Navigation Links */}
+			<AppShellSection grow px="xs" className={classes.navSection}>
 				<ScrollAreaAutosize
 					h={'calc(100vh - 200px)'}
 					scrollHideDelay={0}
 					type="never"
 				>
-					<Stack align="center" pt={16} gap="xs">
-						{isMobile
-							? ADMIN_NAV_MOBILE_LINKS.map((link, index) => (
+					<Stack align="stretch" pt={16} gap={4}>
+						{(isMobile ? ADMIN_NAV_MOBILE_LINKS : ADMIN_NAV_LINKS).map(
+							(link, index) => (
+								<motion.div
+									key={`${link.href}-${index}`}
+									initial={{ opacity: 0, x: -20 }}
+									animate={{ opacity: 1, x: 0 }}
+									transition={{ duration: 0.3, delay: index * 0.05 }}
+								>
 									<NavLinkComponent
-										key={`${link.href}-${index}`}
 										link={link}
 										pathname={pathname}
+										index={index}
 									/>
-								))
-							: ADMIN_NAV_LINKS.map((link, index) => (
-									<NavLinkComponent
-										key={`${link.href}-${index}`}
-										link={link}
-										pathname={pathname}
-									/>
-								))}
+								</motion.div>
+							)
+						)}
 					</Stack>
 				</ScrollAreaAutosize>
 			</AppShellSection>
 
-			<AppShellSection
-				px="md"
-				style={{
-					backgroundColor: '#fff',
-					borderBottomLeftRadius: 'var(--mantine-radius-md)',
-					borderBottomRightRadius: 'var(--mantine-radius-md)',
-				}}
-			>
+			{/* Bottom Actions */}
+			<AppShellSection px="md" className={classes.actionsSection}>
 				<NavbarActions />
 			</AppShellSection>
 		</AppShellNavbar>
 	);
 };
 
-const NavLinkComponent: TReactFC<{ link: TAdminNavLink; pathname: string }> = ({
-	link,
-	pathname,
-}) => {
+const NavLinkComponent: TReactFC<{
+	link: TAdminNavLink;
+	pathname: string;
+	index: number;
+}> = ({ link, pathname, index }) => {
 	const { toggle } = useBurgerStore();
 	const { push } = useRouter();
+	const isActive = isLinkActive(link, pathname);
+
 	return (
 		<NavLink
 			component={Link}
 			key={link.href}
 			href={`${link.href}`}
-			active={isLinkActive(link, pathname)}
+			active={isActive}
 			className={classes.link}
 			leftSection={
 				<ThemeIcon
-					size="lg"
-					c={isLinkActive(link, pathname) ? '#0f0f0f' : '#737980'}
-					bg={isLinkActive(link, pathname) ? '#e3f1ff' : 'transparent'}
+					size="md"
+					radius="md"
+					variant={isActive ? 'gradient' : 'subtle'}
+					gradient={isActive ? { from: '#3b82f6', to: '#2563eb' } : undefined}
+					color={isActive ? undefined : 'gray'}
+					style={{
+						boxShadow: isActive ? '0 2px 8px rgba(59, 130, 246, 0.3)' : 'none',
+						transition: 'all 0.2s ease',
+					}}
 				>
 					{link.icon}
 				</ThemeIcon>
 			}
-			label={link.label}
-			fw={isLinkActive(link, pathname) ? 600 : 500}
-			c={isLinkActive(link, pathname) ? '#3B3B3B' : '#737980'}
-			bg={isLinkActive(link, pathname) ? '#e3f1ff' : 'transparent'}
-			style={{ borderRadius: 8 }}
+			label={
+				<Text size="sm" fw={isActive ? 600 : 500}>
+					{link.label}
+				</Text>
+			}
+			c={isActive ? '#1e293b' : '#64748b'}
+			bg={isActive ? 'rgba(59, 130, 246, 0.08)' : 'transparent'}
+			style={{
+				borderRadius: 12,
+				transition: 'all 0.2s ease',
+			}}
 			childrenOffset={32}
 			classNames={{
 				collapse: classes.collapse,
@@ -177,22 +175,30 @@ const NavLinkComponent: TReactFC<{ link: TAdminNavLink; pathname: string }> = ({
 			}}
 		>
 			{link.links &&
-				link.links.map((subLink) => (
+				link.links.map((subLink, subIndex) => (
 					<NavLink
-						childrenOffset={0}
-						// component={Link}
-						w={'100%'}
-						fw={500}
 						key={subLink.href}
-						// href={`${subLink.href}`}
+						childrenOffset={0}
+						w={'100%'}
+						fw={isLinkActive(subLink, pathname) ? 600 : 500}
 						active={isLinkActive(subLink, pathname)}
-						label={subLink.label}
-						c={isLinkActive(subLink, pathname) ? '#3B3B3B' : '#737980'}
-						bg={isLinkActive(subLink, pathname) ? '#F9FCFF' : 'transparent'}
-						style={{ borderRadius: 8 }}
+						label={
+							<Text size="xs" fw={isLinkActive(subLink, pathname) ? 600 : 500}>
+								{subLink.label}
+							</Text>
+						}
+						c={isLinkActive(subLink, pathname) ? '#1e293b' : '#64748b'}
+						bg={
+							isLinkActive(subLink, pathname)
+								? 'rgba(59, 130, 246, 0.06)'
+								: 'transparent'
+						}
+						style={{
+							borderRadius: 8,
+							transition: 'all 0.2s ease',
+						}}
 						onClick={(e) => {
 							e.preventDefault();
-
 							push(`${subLink.href}`);
 							toggle();
 						}}

@@ -3,31 +3,74 @@
   z-index: 100;
 }
 
-.root:hover {
-  cursor: pointer;
+/* Logo Section */
+.logoSection {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-top-left-radius: var(--mantine-radius-lg);
+  border-top-right-radius: var(--mantine-radius-lg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.navLinkRoot {
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-  padding-left: 0px !important;
+/* Navigation Section */
+.navSection {
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+}
+
+/* Actions Section */
+.actionsSection {
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border-bottom-left-radius: var(--mantine-radius-lg);
+  border-bottom-right-radius: var(--mantine-radius-lg);
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.02);
+}
+
+/* Navigation Link */
+.link {
   cursor: pointer;
+  padding: 10px 12px !important;
+  margin-bottom: 2px;
+  transition: all 0.2s ease;
 }
 
 .link:hover {
-  cursor: pointer;
+  background-color: rgba(59, 130, 246, 0.06) !important;
+  transform: translateX(2px);
 }
 
 .activeLink {
-  background-color: #292e37;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.08) 100%);
 }
 
+/* Collapse & Children */
 .collapse {
   width: 100%;
 }
 
 .children {
-  border-left: 1px solid var(--mantine-color-gray-5);
-  margin-left: 35px;
-  padding-left: 5px;
+  border-left: 2px solid rgba(59, 130, 246, 0.2);
+  margin-left: 20px;
+  padding-left: 12px;
+  margin-top: 4px;
+}
+
+.children > * {
+  margin-bottom: 2px;
+}
+
+/* Scrollbar styling */
+.navSection ::-webkit-scrollbar {
+  width: 4px;
+}
+
+.navSection ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.navSection ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.navSection ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
 }

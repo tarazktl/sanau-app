@@ -1,13 +1,82 @@
 'use client';
 
-import { Box, Group, Menu, Text } from '@mantine/core';
-import { IconDotsVertical, IconFolder, IconPlus, IconPointFilled, IconTrash } from '@tabler/icons-react';
+import { Box, Group, Menu, Text, ThemeIcon } from '@mantine/core';
+import {
+	IconBolt,
+	IconDotsVertical,
+	IconDroplet,
+	IconFlame,
+	IconFolder,
+	IconMap,
+	IconPlus,
+	IconPointFilled,
+	IconTemperatureSun,
+	IconTransformPoint,
+	IconTrash,
+} from '@tabler/icons-react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { NodeRendererProps } from 'react-arborist';
 
 import { OptionsMenuButton } from '@/shared';
 import type { IConfigType } from '../types/configuration-type';
 import { Caret } from './IconCaret';
+
+// Icon configuration for all structure types
+const getStructureIcon = (iconType: string | null | undefined): React.ReactNode => {
+	const iconConfig: Record<string, { icon: React.ReactNode; variant: 'light' | 'gradient'; color?: string; gradient?: { from: string; to: string } }> = {
+		map: {
+			icon: <IconMap size={14} />,
+			variant: 'light',
+			color: 'blue',
+		},
+		substation: {
+			icon: <IconTransformPoint size={14} />,
+			variant: 'light',
+			color: 'violet',
+		},
+		feeder: {
+			icon: <IconFolder size={14} />,
+			variant: 'light',
+			color: 'grape',
+		},
+		electric: {
+			icon: <IconBolt size={14} />,
+			variant: 'gradient',
+			gradient: { from: '#667eea', to: '#764ba2' },
+		},
+		water: {
+			icon: <IconDroplet size={14} />,
+			variant: 'gradient',
+			gradient: { from: '#4facfe', to: '#00f2fe' },
+		},
+		gas: {
+			icon: <IconFlame size={14} />,
+			variant: 'gradient',
+			gradient: { from: '#fa709a', to: '#fee140' },
+		},
+		warm: {
+			icon: <IconTemperatureSun size={14} />,
+			variant: 'gradient',
+			gradient: { from: '#f093fb', to: '#f5576c' },
+		},
+	};
+
+	const config = iconConfig[iconType || 'map'] || iconConfig.map;
+
+	if (config.variant === 'gradient' && config.gradient) {
+		return (
+			<ThemeIcon variant="gradient" gradient={config.gradient} size={22} radius="sm">
+				{config.icon}
+			</ThemeIcon>
+		);
+	}
+
+	return (
+		<ThemeIcon variant="light" color={config.color} size={22} radius="sm">
+			{config.icon}
+		</ThemeIcon>
+	);
+};
 
 // Статические стили — не пересоздаются
 const dragHandleStyle: React.CSSProperties = {
@@ -117,8 +186,10 @@ function RowImpl(props: RowProps) {
 				<Caret open={node.isOpen} hasChildren={hasChildren} onToggle={() => node.toggle()} />
 			)}
 
-			<Group wrap="nowrap" gap={4} style={textContainerStyle} py={3}>
-				{!isGroup && (
+			<Group wrap="nowrap" gap={6} style={textContainerStyle} py={3}>
+				{isGroup ? (
+					getStructureIcon(s.icon)
+				) : (
 					<Box w={18} style={leafIconStyle}>
 						<IconPointFilled size={14} />
 					</Box>

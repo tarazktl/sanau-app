@@ -394,15 +394,15 @@ export const MeterManagementRightSection: TReactFC = () => {
 
 	return (
 		<>
-			<Paper p="md" mb="md" radius="md" withBorder>
-				<Group justify="space-between" align="flex-start" wrap="wrap" gap="lg">
+			<Paper p="sm" mb="xs" radius="md" withBorder>
+				<Group gap="lg" wrap="nowrap" align="stretch">
 					{/* Секция: Импорт с префиксом */}
-					<Stack gap="xs">
+					<Stack gap={6} style={{ flex: 1 }}>
 						<Group gap="xs">
-							<ThemeIcon variant="light" color="violet" size="sm">
+							<ThemeIcon variant="light" color="violet" size="sm" radius="md">
 								<IconFileSpreadsheet size={14} />
 							</ThemeIcon>
-							<Text size="sm" fw={500} c="dimmed">
+							<Text size="xs" fw={500} c="dimmed">
 								Массовое присвоение префиксов
 							</Text>
 							<Tooltip
@@ -413,56 +413,35 @@ export const MeterManagementRightSection: TReactFC = () => {
 								openDelay={200}
 								withinPortal
 							>
-								<ActionIcon
-									variant="subtle"
-									color="gray"
-									size="xs"
-									aria-label="Подсказка по импорту с префиксом"
-								>
+								<ActionIcon variant="subtle" color="gray" size="xs">
 									<IconInfoCircle size={14} />
 								</ActionIcon>
 							</Tooltip>
 						</Group>
 						<Group gap="xs">
-							{/* <Tooltip label="Скачать шаблон">
-								<ActionIcon
-									variant="light"
-									color="violet"
-									size="lg"
-									onClick={handleDownloadBulkPrefixTemplate}
-								>
-									<IconDownload size={18} />
-								</ActionIcon>
-							</Tooltip> */}
 							<Button
 								variant="light"
 								color="violet"
-								leftSection={<IconDownload size={16} />}
+								leftSection={<IconDownload size={14} />}
 								onClick={handleDownloadBulkPrefixTemplate}
-								size="sm"
+								size="xs"
 							>
 								Скачать шаблон
 							</Button>
 							<FileButton
 								onChange={(file) => file && handleUploadBulkPrefix(file)}
 								accept=".xlsx,.xls"
-								disabled={
-									!deviceType || !selectedStructure || isUploadBulkPrefixPending
-								}
+								disabled={!deviceType || !selectedStructure || isUploadBulkPrefixPending}
 							>
 								{(props) => (
 									<Button
 										{...props}
 										variant="light"
 										color="violet"
-										disabled={
-											!deviceType ||
-											!selectedStructure ||
-											isUploadBulkPrefixPending
-										}
-										leftSection={<IconTableImport size={16} />}
+										disabled={!deviceType || !selectedStructure || isUploadBulkPrefixPending}
+										leftSection={<IconTableImport size={14} />}
 										loading={isUploadBulkPrefixPending}
-										size="sm"
+										size="xs"
 									>
 										Загрузить данные
 									</Button>
@@ -474,13 +453,13 @@ export const MeterManagementRightSection: TReactFC = () => {
 					<Divider orientation="vertical" />
 
 					{/* Секция: Контрагенты */}
-					<Stack gap="xs">
+					<Stack gap={6} style={{ flex: 1 }}>
 						<Group gap="xs">
-							<ThemeIcon variant="light" color="teal" size="sm">
+							<ThemeIcon variant="light" color="teal" size="sm" radius="md">
 								<IconUsers size={14} />
 							</ThemeIcon>
-							<Text size="sm" fw={500} c="dimmed">
-								Массовое загрузка контрагентов
+							<Text size="xs" fw={500} c="dimmed">
+								Массовая загрузка контрагентов
 							</Text>
 							<Tooltip
 								label={hintContent}
@@ -490,12 +469,7 @@ export const MeterManagementRightSection: TReactFC = () => {
 								openDelay={200}
 								withinPortal
 							>
-								<ActionIcon
-									variant="subtle"
-									color="gray"
-									size="xs"
-									aria-label="Подсказка по импорту"
-								>
+								<ActionIcon variant="subtle" color="gray" size="xs">
 									<IconInfoCircle size={14} />
 								</ActionIcon>
 							</Tooltip>
@@ -504,9 +478,9 @@ export const MeterManagementRightSection: TReactFC = () => {
 							<Button
 								variant="light"
 								color="teal"
-								leftSection={<IconDownload size={16} />}
+								leftSection={<IconDownload size={14} />}
 								onClick={handleDownloadTemplate}
-								size="sm"
+								size="xs"
 							>
 								Скачать шаблон
 							</Button>
@@ -517,15 +491,13 @@ export const MeterManagementRightSection: TReactFC = () => {
 							>
 								{(props) => (
 									<Button
-										disabled={
-											!deviceType || !selectedStructure || isUploadPending
-										}
+										disabled={!deviceType || !selectedStructure || isUploadPending}
 										{...props}
 										variant="light"
 										color="teal"
-										leftSection={<IconTableImport size={16} />}
+										leftSection={<IconTableImport size={14} />}
 										loading={isUploadPending}
-										size="sm"
+										size="xs"
 									>
 										Загрузить данные
 									</Button>
@@ -537,12 +509,12 @@ export const MeterManagementRightSection: TReactFC = () => {
 					<Divider orientation="vertical" />
 
 					{/* Секция: Добавить ПУ */}
-					<Stack gap="xs">
+					<Stack gap={6}>
 						<Group gap="xs">
-							<ThemeIcon variant="light" color="blue" size="sm">
+							<ThemeIcon variant="light" color="blue" size="sm" radius="md">
 								<IconDeviceDesktopPlus size={14} />
 							</ThemeIcon>
-							<Text size="sm" fw={500} c="dimmed">
+							<Text size="xs" fw={500} c="dimmed">
 								Прибор учёта
 							</Text>
 						</Group>
@@ -551,9 +523,9 @@ export const MeterManagementRightSection: TReactFC = () => {
 							variant="light"
 							disabled={!deviceType || !selectedStructure || isCreatePending}
 							onClick={handleCreateMeter}
-							leftSection={<IconPlus size={16} />}
+							leftSection={<IconPlus size={14} />}
 							loading={isCreatePending}
-							size="sm"
+							size="xs"
 						>
 							Добавить ПУ
 						</Button>

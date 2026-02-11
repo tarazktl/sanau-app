@@ -17,3 +17,4 @@ export * from "./hint-popover";
 export * from "./icons";
 export * from "./meter-type-tabs";
 export * from "./useFocusOnMount";
+export * from "./animated-ring-progress";

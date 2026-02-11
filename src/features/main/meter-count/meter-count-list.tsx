@@ -1,8 +1,10 @@
 'use client';
 
-import { Grid, SimpleGrid } from '@mantine/core';
+import { Grid, SimpleGrid, Title, Text, Group, Box } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { IconDeviceAnalytics } from '@tabler/icons-react';
 
 import {
 	getMetersCount,
@@ -14,6 +16,17 @@ import { TReactFC } from '@/shared';
 import { MeterCountCard } from './ui/meter-count-card';
 import { MeterCountCardMobile } from './ui/meter-count-card-mobile';
 import { MeterCountDonutChart } from './ui/meter-count-donut-chart';
+
+const containerVariants = {
+	hidden: { opacity: 0 },
+	visible: {
+		opacity: 1,
+		transition: {
+			staggerChildren: 0.1,
+			delayChildren: 0.2,
+		},
+	},
+};
 
 export const MeterCountList: TReactFC = () => {
 	const { data: meterData } = useQuery({
@@ -34,45 +47,99 @@ export const MeterCountList: TReactFC = () => {
 	const isMobile = useMediaQuery('(max-width: 48em)');
 
 	return (
-		<Grid columns={12} gutter="md">
-			{/* Список карточек: на мобилке на всю ширину, на md занимает 8/12 */}
-			<Grid.Col span={{ base: 12, md: 8 }} order={{ base: 1, md: 1 }}>
-				<SimpleGrid cols={{ base: 1, xs: 1, sm: 1, md: 2, lg: 2 }} spacing="md">
-					{items.map((item, idx) => {
-						const isActive =
-							serviceData?.find((s) => s.type === item.commonType)?.active ??
-							false;
+		<Box pt='md'>
+			{/* Section Header */}
+			<motion.div
+				initial={{ opacity: 0, x: -20 }}
+				animate={{ opacity: 1, x: 0 }}
+				transition={{ duration: 0.5 }}
+			>
+				<Group mb="lg" gap="sm">
+					<motion.div
+						initial={{ scale: 0, rotate: -180 }}
+						animate={{ scale: 1, rotate: 0 }}
+						transition={{ duration: 0.6, type: 'spring' }}
+					>
+						<Box
+							style={{
+								background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+								borderRadius: 12,
+								padding: 8,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<IconDeviceAnalytics size={24} color="white" />
+						</Box>
+					</motion.div>
+					<Box>
+						<Title order={4} fw={600}>
+							Приборы учёта
+						</Title>
+						<Text size="sm" c="dimmed">
+							Статистика по всем типам счётчиков
+						</Text>
+					</Box>
+				</Group>
+			</motion.div>
 
-						if (isMobile) {
-							return (
-								<MeterCountCardMobile
-									totalCount={meterData?.totalCount ?? []}
-									key={`${item.commonType}-${idx}`}
-									{...item}
-									isActive={isActive}
-								/>
-							);
-						}
+			<Grid columns={12} gutter="md">
+				{/* Cards Grid */}
+				<Grid.Col span={{ base: 12, md: 8 }} order={{ base: 1, md: 1 }}>
+					<motion.div
+						variants={containerVariants}
+						initial="hidden"
+						animate="visible"
+					>
+						<SimpleGrid cols={{ base: 1, xs: 1, sm: 1, md: 2, lg: 2 }} spacing="md">
+							{items.map((item, idx) => {
+								const isActive =
+									serviceData?.find((s) => s.type === item.commonType)?.active ??
+									false;
 
-						return (
-							<MeterCountCard
-								key={`${item.commonType}-${idx}`}
-								{...item}
-								isActive={isActive}
-							/>
-						);
-					})}
-				</SimpleGrid>
-			</Grid.Col>
+								if (isMobile) {
+									return (
+										<MeterCountCardMobile
+											totalCount={meterData?.totalCount ?? []}
+											key={`${item.commonType}-${idx}`}
+											{...item}
+											isActive={isActive}
+										/>
+									);
+								}
 
-			{/* Диаграмма: на мобилке ниже, растягивается на 100%; на md — 4/12 справа */}
-			{!isMobile && (
-				<Grid.Col span={{ base: 12, md: 4 }} order={{ base: 2, md: 2 }}>
-					{meterData && meterData.totalCount.length > 0 && (
-						<MeterCountDonutChart {...meterData} />
-					)}
+								return (
+									<MeterCountCard
+										key={`${item.commonType}-${idx}`}
+										{...item}
+										isActive={isActive}
+										index={idx}
+									/>
+								);
+							})}
+						</SimpleGrid>
+					</motion.div>
 				</Grid.Col>
-			)}
-		</Grid>
+
+				{/* Donut Chart */}
+				{!isMobile && (
+					<Grid.Col span={{ base: 12, md: 4 }} order={{ base: 2, md: 2 }}>
+						<motion.div
+							initial={{ opacity: 0, x: 50 }}
+							animate={{ opacity: 1, x: 0 }}
+							transition={{ duration: 0.6, delay: 0.3 }}
+							style={{
+								height: '100%'
+							}}
+							>
+							{meterData && meterData.totalCount.length > 0 && (
+								<MeterCountDonutChart {...meterData} />
+							)}
+						</motion.div>
+					</Grid.Col>
+				)}
+			</Grid>
+		</Box>
 	);
 };

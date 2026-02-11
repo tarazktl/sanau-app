@@ -1,29 +1,13 @@
-import {
-	IconBolt,
-	IconCategory,
-	IconChartArea,
-	IconClipboardCheck,
-	IconComponents,
-	IconDeviceDesktopAnalytics,
-	IconDiscount2,
-	IconFile,
-	IconFileCheck,
-	IconFileDescription,
-	IconLayoutDashboard,
-	IconListNumbers,
-	IconLock,
-	IconLogs,
-	IconNews,
-	IconRobot,
-	IconSettingsBolt,
-	IconStack2,
-	IconUserCheck,
-	IconUsers,
-} from '@tabler/icons-react';
+import { IconBolt, IconBrandGoogleHome, IconCategory, IconChartArea, IconClipboardCheck, IconComponents, IconDeviceDesktopAnalytics, IconDiscount2, IconFile, IconFileCheck, IconFileDescription, IconLayoutDashboard, IconListNumbers, IconLock, IconLogs, IconNews, IconRobot, IconSettingsBolt, IconStack2, IconUserCheck, IconUsers } from '@tabler/icons-react';
+
+
 
 import { ReactNode } from 'react';
 
-import { IPrivilegeName, IconHome, IconMain, privilege } from '@/shared';
+
+
+import { IPrivilegeName, IconHome, privilege } from '@/shared';
+
 
 export type TAdminNavLink = {
 	href?: string;
@@ -39,7 +23,7 @@ export const ADMIN_NAV_LINKS: TAdminNavLink[] = [
 	{
 		href: '/',
 		// icon: <IconComponents size={ICON_SIZE} stroke={1.5} />,
-		icon: <IconMain />,
+		icon: <IconBrandGoogleHome size={ICON_SIZE} stroke={1.5} />,
 		label: 'Главная',
 	},
 	{
@@ -163,7 +147,7 @@ export const ADMIN_NAV_MOBILE_LINKS: TAdminNavLink[] = [
 	{
 		href: '/',
 		// icon: <IconComponents size={ICON_SIZE} stroke={1.5} />,
-		icon: <IconMain />,
+		icon: <IconBrandGoogleHome size={ICON_SIZE} stroke={1.5} />,
 		label: 'Главная',
 	},
 	{
