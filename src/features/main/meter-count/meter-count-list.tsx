@@ -1,6 +1,6 @@
 'use client';
 
-import { Grid, SimpleGrid, Title, Text, Group, Box } from '@mantine/core';
+import { Grid, SimpleGrid, Title, Text, Group, Box, Skeleton, Paper } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -17,6 +17,54 @@ import { MeterCountCard } from './ui/meter-count-card';
 import { MeterCountCardMobile } from './ui/meter-count-card-mobile';
 import { MeterCountDonutChart } from './ui/meter-count-donut-chart';
 
+// Skeleton card for loading state
+const MeterCardSkeleton = () => (
+	<Paper
+		p="lg"
+		radius="lg"
+		withBorder
+		style={{
+			height: 320,
+			background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(249,250,251,0.9) 100%)',
+		}}
+	>
+		<Group justify="space-between" mb="md">
+			<Skeleton height={40} width={40} radius="md" />
+			<Skeleton height={24} width={80} radius="xl" />
+		</Group>
+		<Skeleton height={32} width="60%" mb="sm" />
+		<Skeleton height={16} width="40%" mb="md" />
+		<Group gap="xs">
+			<Skeleton height={8} style={{ flex: 1 }} radius="xl" />
+		</Group>
+		<Group mt="sm" gap="xs">
+			<Skeleton height={12} width={60} />
+			<Skeleton height={12} width={60} />
+		</Group>
+	</Paper>
+);
+
+// Skeleton for donut chart
+const DonutChartSkeleton = () => (
+	<Paper
+		p="lg"
+		radius="lg"
+		withBorder
+		style={{
+			height: '100%',
+			minHeight: 380,
+			display: 'flex',
+			flexDirection: 'column',
+			alignItems: 'center',
+			justifyContent: 'center',
+		}}
+	>
+		<Skeleton height={300} width={200} circle mb="md" />
+		<Skeleton height={20} width={120} mb="xs" />
+		<Skeleton height={16} width={80} />
+	</Paper>
+);
+
 const containerVariants = {
 	hidden: { opacity: 0 },
 	visible: {
@@ -29,15 +77,17 @@ const containerVariants = {
 };
 
 export const MeterCountList: TReactFC = () => {
-	const { data: meterData } = useQuery({
+	const { data: meterData, isLoading: isMeterLoading } = useQuery({
 		queryKey: ['meter-count'],
 		queryFn: getMetersCount,
 	});
 
-	const { data: serviceData } = useQuery({
+	const { data: serviceData, isLoading: isServiceLoading } = useQuery({
 		queryKey: ['service-status'],
 		queryFn: getServiceStatus,
 	});
+
+	const isLoading = isMeterLoading || isServiceLoading;
 
 	const items =
 		meterData?.totalCount.filter((item) =>
@@ -93,31 +143,41 @@ export const MeterCountList: TReactFC = () => {
 						animate="visible"
 					>
 						<SimpleGrid cols={{ base: 1, xs: 1, sm: 1, md: 2, lg: 2 }} spacing="md">
-							{items.map((item, idx) => {
-								const isActive =
-									serviceData?.find((s) => s.type === item.commonType)?.active ??
-									false;
+							{isLoading ? (
+								// Show 4 skeleton cards while loading
+								<>
+									<MeterCardSkeleton />
+									<MeterCardSkeleton />
+									<MeterCardSkeleton />
+									<MeterCardSkeleton />
+								</>
+							) : (
+								items.map((item, idx) => {
+									const isActive =
+										serviceData?.find((s) => s.type === item.commonType)?.active ??
+										false;
 
-								if (isMobile) {
+									if (isMobile) {
+										return (
+											<MeterCountCardMobile
+												totalCount={meterData?.totalCount ?? []}
+												key={`${item.commonType}-${idx}`}
+												{...item}
+												isActive={isActive}
+											/>
+										);
+									}
+
 									return (
-										<MeterCountCardMobile
-											totalCount={meterData?.totalCount ?? []}
+										<MeterCountCard
 											key={`${item.commonType}-${idx}`}
 											{...item}
 											isActive={isActive}
+											index={idx}
 										/>
 									);
-								}
-
-								return (
-									<MeterCountCard
-										key={`${item.commonType}-${idx}`}
-										{...item}
-										isActive={isActive}
-										index={idx}
-									/>
-								);
-							})}
+								})
+							)}
 						</SimpleGrid>
 					</motion.div>
 				</Grid.Col>
@@ -132,9 +192,13 @@ export const MeterCountList: TReactFC = () => {
 							style={{
 								height: '100%'
 							}}
-							>
-							{meterData && meterData.totalCount.length > 0 && (
-								<MeterCountDonutChart {...meterData} />
+						>
+							{isLoading ? (
+								<DonutChartSkeleton />
+							) : (
+								meterData && meterData.totalCount.length > 0 && (
+									<MeterCountDonutChart {...meterData} />
+								)
 							)}
 						</motion.div>
 					</Grid.Col>

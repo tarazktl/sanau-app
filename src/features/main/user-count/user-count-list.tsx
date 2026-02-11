@@ -2,15 +2,40 @@
 
 import { getUsersCount } from '@/entities/service/api/service-api';
 import { TReactFC } from '@/shared/types/react';
-import { Box, Grid, Group, Text, Title } from '@mantine/core';
+import { Box, Grid, Group, Paper, Skeleton, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useMemo } from 'react';
 import { UserCountCard } from './ui/user-count-card';
 import { IconUsers } from '@tabler/icons-react';
 
+// Skeleton card for loading state
+const UserCardSkeleton = () => (
+	<Paper
+		p="lg"
+		radius="lg"
+		withBorder
+		style={{
+			height: 200,
+			background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(249,250,251,0.9) 100%)',
+		}}
+	>
+		<Group justify="space-between" mb="md">
+			<Group gap="sm">
+				<Skeleton height={36} width={36} radius="md" />
+				<Box>
+					<Skeleton height={18} width={100} mb={4} />
+					<Skeleton height={14} width={60} />
+				</Box>
+			</Group>
+			<Skeleton height={36} width={60} radius="md" />
+		</Group>
+		<Skeleton height={120} radius="md" />
+	</Paper>
+);
+
 export const UserCountList: TReactFC = () => {
-	const { data: userData } = useQuery({
+	const { data: userData, isLoading } = useQuery({
 		queryKey: ['user-count'],
 		queryFn: getUsersCount,
 	});
@@ -84,8 +109,18 @@ export const UserCountList: TReactFC = () => {
 			</motion.div>
 
 			<Grid columns={12} gutter="md">
-				{userCount.map((item, index) => {
-					return (
+				{isLoading ? (
+					// Show 2 skeleton cards while loading
+					<>
+						<Grid.Col span={{ base: 12, sm: 6, md: 6, lg: 6, xl: 6 }}>
+							<UserCardSkeleton />
+						</Grid.Col>
+						<Grid.Col span={{ base: 12, sm: 6, md: 6, lg: 6, xl: 6 }}>
+							<UserCardSkeleton />
+						</Grid.Col>
+					</>
+				) : (
+					userCount.map((item, index) => (
 						<Grid.Col
 							span={{
 								base: 12,
@@ -98,8 +133,8 @@ export const UserCountList: TReactFC = () => {
 						>
 							<UserCountCard {...item} index={index} />
 						</Grid.Col>
-					);
-				})}
+					))
+				)}
 			</Grid>
 		</Box>
 	);
