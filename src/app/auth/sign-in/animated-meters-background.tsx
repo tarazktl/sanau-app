@@ -539,7 +539,7 @@ export const AnimatedMetersBackground = () => {
 						marginTop: 4,
 					}}
 				>
-					SaaS платформа
+					SaaS
 				</Text>
 			</motion.div>
 
