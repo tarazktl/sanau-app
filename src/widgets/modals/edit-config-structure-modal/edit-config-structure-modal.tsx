@@ -224,10 +224,10 @@ function EditConfigStructureModalComponent({
 					{ value: 'map', label: '📁 Папка' },
 					{ value: 'substation', label: '🔌 ТП (Подстанция)' },
 					{ value: 'feeder', label: '📂 Фидер' },
-					{ value: 'electric', label: '⚡ Электричество' },
-					{ value: 'water', label: '💧 Вода' },
-					{ value: 'gas', label: '🔥 Газ' },
-					{ value: 'warm', label: '🌡️ Тепло' },
+					// { value: 'electric', label: '⚡ Электричество' },
+					// { value: 'water', label: '💧 Вода' },
+					// { value: 'gas', label: '🔥 Газ' },
+					// { value: 'warm', label: '🌡️ Тепло' },
 				]}
 				{...form.getInputProps('icon')}
 				label="Выберите тип"
