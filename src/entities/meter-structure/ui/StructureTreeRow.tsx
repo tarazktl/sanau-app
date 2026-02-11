@@ -1,34 +1,33 @@
 'use client';
 
-import {
-	Badge,
-	Checkbox,
-	Group,
-	Loader,
-	Text,
-	ThemeIcon,
-	Tooltip,
-} from '@mantine/core';
+import { Badge, Checkbox, Group, Loader, Text, ThemeIcon, Tooltip } from '@mantine/core';
 import {
 	IconAd2,
 	IconBolt,
+	IconBuildings,
 	IconCaretDown,
 	IconCaretRight,
 	IconDroplet,
 	IconFlame,
 	IconFolder,
 	IconGauge,
-	IconMap,
 	IconTemperatureSun,
 	IconTransformPoint,
 } from '@tabler/icons-react';
 
+
+
 import { useParams } from 'next/navigation';
+
+
 
 import { memo, useCallback, useMemo, useState } from 'react';
 import type { NodeRendererProps } from 'react-arborist';
 
+
+
 import { IStructure } from '@/shared';
+
 
 // Row height for consistent spacing
 const ROW_HEIGHT = 36;
@@ -164,7 +163,7 @@ function RowImpl(props: StructureTreeRowProps) {
 		// All icon types: 'feeder' | 'gas' | 'water' | 'substation' | 'electric' | 'warm' | 'map'
 		const iconConfig: Record<string, { icon: React.ReactNode; variant: 'light' | 'gradient'; color?: string; gradient?: { from: string; to: string } }> = {
 			map: {
-				icon: <IconMap size={16} />,
+				icon: <IconBuildings size={16} />,
 				variant: 'light',
 				color: 'blue',
 			},
