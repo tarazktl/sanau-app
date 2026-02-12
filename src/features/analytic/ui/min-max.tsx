@@ -1,11 +1,16 @@
-import { IconDown, IconUp, TReactFC } from "@/shared";
-import { PERIOD_TYPE } from "@/shared/constants/url-query/analytic-query";
-import { Tooltip } from "@mantine/core";
+import { Badge, Tooltip } from "@mantine/core";
 import { Group } from "@mantine/core";
 import { Stack, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useParams } from "next/navigation";
+import { IconTrendingDown, IconTrendingUp } from '@tabler/icons-react';
 import { useQueryState } from "nuqs";
+import { motion } from "framer-motion";
+
+import { useParams } from "next/navigation";
+
+import { IconDown, IconUp, TReactFC } from '@/shared';
+import { PERIOD_TYPE } from '@/shared/constants/url-query/analytic-query';
+
 
 interface IMinMaxProps {
   date: string;
@@ -55,60 +60,61 @@ export const MinMax: TReactFC<IMinMaxProps> = ({
   };
 
   return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+    >
     <Stack
       gap={0}
       style={{
         borderRightWidth: isMobile ? 0 : isBorder ? 1 : 0,
-        borderRightStyle: isBorder ? "dashed" : "none",
-        borderRightColor: isMobile ? 'none' : isBorder ? "#D9DEF1" : "transparent",
-        paddingRight: isMobile ? 0 : isBorder ? 15 : 0,
+        borderRightStyle: isBorder ? "solid" : "none",
+        borderRightColor: isMobile ? 'none' : isBorder ? "var(--mantine-color-gray-2)" : "transparent",
+        paddingRight: isMobile ? 0 : isBorder ? 20 : 0,
         borderBottomWidth: isMobile ? 1 : 0,
-        borderBottomStyle: isMobile ? "dashed" : "none",
-        borderBottomColor: isMobile ? "#D9DEF1" : "transparent",
+        borderBottomStyle: isMobile ? "solid" : "none",
+        borderBottomColor: isMobile ? "var(--mantine-color-gray-2)" : "transparent",
         paddingBottom: isMobile ? 15 : 0,
       }}
     >
-      <Group gap={13} mb={13} justify="space-between">
-        <Text fz={14} c="#7D7D7D">
+      <Group gap={10} mb={16} justify="space-between" align="flex-start">
+        <Text fz={13} c="dimmed" fw={500} tt="uppercase" style={{ letterSpacing: 0.5 }}>
           {title}
         </Text>
 
-        <Tooltip label={tooltipTitle()}>
-          <Group
-            gap={2}
-            miw={70}
-            style={{
-              borderRadius: 50,
-              fontSize: 12,
-              padding: "3px 5px",
-              textAlign: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
-            bg={
+        <Tooltip label={tooltipTitle()} withArrow position="top">
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <Badge
+            variant="gradient"
+            gradient={
               percentageDirection === "up" && percentage !== 0
-                ? "#FFE5E5"
-                : "#E6F2E5"
+                ? { from: "#ff6b6b", to: "#fa5252" }
+                : { from: "#51cf66", to: "#37b24d" }
             }
-            color={
-              percentageDirection === "up" && percentage !== 0
-                ? "#FF0000"
-                : "#038100"
+            size="md"
+            radius="md"
+            leftSection={
+              percentageDirection === "up" && percentage !== 0 ? (
+								<IconTrendingUp size={20} />
+              ) : (
+								<IconTrendingDown size={20} />
+              )
             }
+            style={{ cursor: "pointer" }}
           >
-            {percentageDirection === "up" && percentage !== 0 ? (
-              <IconUp />
-            ) : (
-              <IconDown />
-            )}
             {percentage !== 0 ? percentage : "0"}%
-          </Group>
+          </Badge>
+          </motion.div>
         </Tooltip>
       </Group>
-      <Text mb={9} c="#1A2B88" fw={700} fz={22}>
-        {diff} {meterType === "gas" || meterType === "water" ? "м³" : "кВт"}
+      <Text mb={8} c="gray.9" fw={700} fz={28} style={{ lineHeight: 1.2 }}>
+        {diff.toLocaleString()} {meterType === "gas" || meterType === "water" ? "м³" : "кВт"}
       </Text>
-      <Text fz={12}>{date}</Text>
+      <Text fz={12} c="dimmed" fw={500}>
+        {date}
+      </Text>
     </Stack>
+    </motion.div>
   );
 };

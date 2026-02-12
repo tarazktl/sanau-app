@@ -8,22 +8,27 @@ import {
 } from "@/shared/constants/url-query/analytic-query";
 import { DonutChart, PieChart } from "@mantine/charts";
 import {
+  Badge,
   Box,
   Grid,
   Group,
   Select,
   Paper,
+  Skeleton,
   Text,
   Divider,
   Stack,
   Progress,
   Tooltip,
+  ThemeIcon,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
+import { IconChartDonut3, IconDeviceMobileMessage } from "@tabler/icons-react";
+import { motion } from "framer-motion";
 
 const paperSelectItems = [
   {
@@ -73,7 +78,7 @@ export const AllMeters: TReactFC = () => {
     defaultValue: "all",
   });
 
-  const { data: allMeters } = useQuery({
+  const { data: allMeters, isLoading } = useQuery({
     queryKey: ["allMeters", meterType, periodType, groupBy, groupId],
     queryFn: () =>
       getAllMeters({
@@ -97,77 +102,118 @@ export const AllMeters: TReactFC = () => {
   ];
 
   return (
-    <Grid columns={12} mb={15}>
+    <Grid columns={12} mb='md'>
       <Grid.Col span={{
         base: 12,
         md: 4,
         lg: 4,
         xl: 4,
       }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+					style={{
+						height: "100%",
+					}}
+        >
         <Paper
           style={{
-            borderRadius: 20,
-            padding: "20px 20px 25px 20px",
-            boxShadow: "0px 5px 20px 0px #0000000D",
+            borderRadius: 16,
+            padding: "20px",
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%)',
+            boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+            border: '1px solid var(--mantine-color-gray-2)',
             height: "100%",
             position: "relative",
           }}
-          bg={"#fff"}
         >
-          <Group mb={10} justify="space-between">
-            <Text c="#2A3547" fz={18} fw={700}>
-              {meterType === "gas" || meterType === "water"
-                ? " Кол-во приборов"
-                : "Кол-во счетчиков"}
-            </Text>
-            <Select
-              size="xs"
-              maw={100}
-              data={paperSelectItems}
-              value={paperSelectValue}
-              onChange={(value) => value && setPaperSelectValue(value)}
-            />
-          </Group>
-          <Group justify="space-between">
-            <Group gap={4}>
+          {isLoading ? (
+            <Stack gap="md">
+              <Group justify="space-between">
+                <Skeleton height={24} width="60%" />
+                <Skeleton height={28} width={80} />
+              </Group>
+              <Skeleton height={160} width={160} circle style={{ margin: '0 auto' }} />
+              <Skeleton height={1} />
+              <Group justify="space-between">
+                <Skeleton height={16} width="40%" />
+                <Skeleton height={16} width="40%" />
+              </Group>
+            </Stack>
+          ) : (
+            <>
+              <Group mb={16} justify="space-between" align="flex-start">
+                <Group gap="sm">
+                  <ThemeIcon
+                    variant="gradient"
+                    gradient={{ from: '#f093fb', to: '#f5576c' }}
+                    size={40}
+                    radius="md"
+                  >
+                    <IconChartDonut3 size={22} />
+                  </ThemeIcon>
+                  <div>
+                    <Text c="gray.9" fz={18} fw={700}>
+                      {meterType === "gas" || meterType === "water"
+                        ? "Кол-во приборов"
+                        : "Кол-во счетчиков"}
+                    </Text>
+                    <Text fz={11} c="dimmed">
+                      Статистика опроса
+                    </Text>
+                  </div>
+                </Group>
+                <Select
+                  size="xs"
+                  maw={100}
+                  data={paperSelectItems}
+                  value={paperSelectValue}
+                  onChange={(value) => value && setPaperSelectValue(value)}
+                />
+              </Group>
+
+          <Group justify="space-between" mb={16}>
+            <Badge variant="light" color="green" size="md" radius="sm" leftSection={
               <Box
                 style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 20,
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
                   backgroundColor: RingProgressColor.received,
                 }}
               />
-
-              <Text fz={12} c="#7C8FAC">
-                {meterType === "gas" || meterType === "water"
-                  ? "В сети"
-                  : "Считанные"}
-              </Text>
-            </Group>
-            <Group gap={4}>
+            }>
+              {meterType === "gas" || meterType === "water"
+                ? "В сети"
+                : "Считанные"}
+            </Badge>
+            <Badge variant="light" color="red" size="md" radius="sm" leftSection={
               <Box
                 style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 20,
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
                   backgroundColor: RingProgressColor.notReceived,
                 }}
               />
-
-              <Text fz={12} c="#7C8FAC">
-                {meterType === "gas" || meterType === "water"
-                  ? "Не в сети"
-                  : "Не считанные"}
-              </Text>
-            </Group>
+            }>
+              {meterType === "gas" || meterType === "water"
+                ? "Не в сети"
+                : "Не считанные"}
+            </Badge>
           </Group>
+
           <Text
+            fw={700}
+            fz={24}
+            c="gray.9"
             style={{
               position: "absolute",
               top: "54%",
               left: "50%",
               transform: "translate(-46%, -50%)",
+              textShadow: '0 2px 4px rgba(0,0,0,0.1)',
             }}
           >
             {allMeters?.total}
@@ -175,47 +221,50 @@ export const AllMeters: TReactFC = () => {
           <Stack
             align="center"
             justify="center"
-            style={{ marginTop: 38, marginBottom: 30 }}
+            style={{ marginTop: 20, marginBottom: 24 }}
           >
-            <DonutChart size={160} thickness={20} data={pieData} />
+            <DonutChart size={160} thickness={24} data={pieData} />
           </Stack>
 
-          <Divider mb={10} />
+          <Divider mb={12} />
           <Group justify="space-between">
-            <Group gap={4}>
+            <Group gap={8}>
               <Box
                 style={{
                   width: 10,
                   height: 10,
-                  borderRadius: 20,
+                  borderRadius: '50%',
                   backgroundColor: RingProgressColor.received,
+                  boxShadow: `0 0 8px ${RingProgressColor.received}`,
                 }}
               />
-
-              <Text fz={12} c="#7C8FAC">
+              <Text fz={14} c="gray.8" fw={600}>
                 {paperSelectValue === "percentage"
                   ? `${allMeters?.percentageReceived}%`
-                  : allMeters?.received}
+                  : allMeters?.received?.toLocaleString()}
               </Text>
             </Group>
-            <Group gap={4}>
+            <Group gap={8}>
               <Box
                 style={{
                   width: 10,
                   height: 10,
-                  borderRadius: 20,
+                  borderRadius: '50%',
                   backgroundColor: RingProgressColor.notReceived,
+                  boxShadow: `0 0 8px ${RingProgressColor.notReceived}`,
                 }}
               />
-
-              <Text fz={12} c="#7C8FAC">
+              <Text fz={14} c="gray.8" fw={600}>
                 {paperSelectValue === "percentage"
                   ? `${allMeters?.percentageNotReceived}%`
-                  : allMeters?.notReceived}
+                  : allMeters?.notReceived?.toLocaleString()}
               </Text>
             </Group>
           </Group>
+            </>
+          )}
         </Paper>
+        </motion.div>
       </Grid.Col>
       <Grid.Col span={{
         base: 12,
@@ -223,44 +272,85 @@ export const AllMeters: TReactFC = () => {
         lg: 8,
         xl: 8,
       }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+        >
         <Paper
           style={{
-            borderRadius: 20,
-            padding: "20px 20px 25px 20px",
-            boxShadow: "0px 5px 20px 0px #0000000D",
+            borderRadius: 16,
+            padding: "20px",
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%)',
+            boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+            border: '1px solid var(--mantine-color-gray-2)',
             height: "100%",
             position: "relative",
           }}
-          bg={"#fff"}
         >
-          <Group mb={13} justify="space-between">
-            <Text c="#2A3547" fz={18} fw={700}>
-              Приборы учета
-            </Text>
-            <Select
-              size="xs"
-              maw={130}
-              data={meterSelectItems}
-              value={meterSelectValue}
-              onChange={(value) => value && setMeterSelectValue(value)}
-            />
-          </Group>
+          {isLoading ? (
+            <Stack gap="md">
+              <Group justify="space-between">
+                <Skeleton height={24} width="50%" />
+                <Skeleton height={28} width={120} />
+              </Group>
+              <Skeleton height={16} width="40%" mb="md" />
+              {[1, 2, 3, 4].map((i) => (
+                <Group key={i} gap="md">
+                  <Skeleton height={16} width={60} />
+                  <Skeleton height={15} style={{ flex: 1 }} />
+                  <Skeleton height={16} width={40} />
+                </Group>
+              ))}
+            </Stack>
+          ) : (
+            <>
+              <Group mb={16} justify="space-between" align="flex-start">
+                <Group gap="sm">
+                  <ThemeIcon
+                    variant="gradient"
+                    gradient={{ from: '#fa709a', to: '#fee140' }}
+                    size={40}
+                    radius="md"
+                  >
+                    <IconDeviceMobileMessage size={22} />
+                  </ThemeIcon>
+                  <div>
+                    <Text c="gray.9" fz={18} fw={700}>
+                      Приборы учета
+                    </Text>
+                    <Text fz={11} c="dimmed">
+                      Все приборы учета
+                    </Text>
+                  </div>
+                </Group>
+                <Select
+                  size="xs"
+                  maw={130}
+                  data={meterSelectItems}
+                  value={meterSelectValue}
+                  onChange={(value) => value && setMeterSelectValue(value)}
+                />
+              </Group>
 
-          <Text c="#7C8FAC" fz={12} mb={15}>
-            Все приборы учета
-          </Text>
-          <Stack gap={10}>
-            {allMeters?.meterTypes.map((meterType) => (
-              <Grid columns={15} key={meterType.meterType}>
+              <Stack gap={14}>
+            {allMeters?.meterTypes.map((meterType, index) => (
+              <motion.div
+                key={meterType.meterType}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+              >
+              <Grid columns={15}>
                 <Grid.Col
                   span={3}
                   style={{
                     alignSelf: "center",
                   }}
                 >
-                  <Text fz={14} c="#838383">
+                  <Badge variant="light" color="gray" size="md" radius="sm">
                     {meterType.meterType.toUpperCase()}
-                  </Text>
+                  </Badge>
                 </Grid.Col>
                 <Grid.Col
                   span={10}
@@ -268,7 +358,7 @@ export const AllMeters: TReactFC = () => {
                     alignSelf: "center",
                   }}
                 >
-                  <Progress.Root size={15} style={{ cursor: "pointer" }}>
+                  <Progress.Root size={18} radius="md" style={{ cursor: "pointer" }}>
                     {(meterSelectValue === "all"
                       ? [
                           {
@@ -304,12 +394,12 @@ export const AllMeters: TReactFC = () => {
                           },
                         ]
                     ).map((section, index) => (
-                      <Tooltip key={index} label={section.tooltip}>
+                      <Tooltip key={index} label={section.tooltip} withArrow>
                         <Progress.Section
                           value={section.value}
                           color={section.color}
                         >
-                          <Progress.Label>{section.label}</Progress.Label>
+                          <Progress.Label style={{ fontSize: 11 }}>{section.label}</Progress.Label>
                         </Progress.Section>
                       </Tooltip>
                     ))}
@@ -321,7 +411,7 @@ export const AllMeters: TReactFC = () => {
                     alignSelf: "center",
                   }}
                 >
-                  <Text fz={14} c="#838389" fw={600}>
+                  <Text fz={14} c="gray.8" fw={700}>
                     {meterSelectValue === "all"
                       ? meterType.total
                       : meterSelectValue === "received"
@@ -330,9 +420,13 @@ export const AllMeters: TReactFC = () => {
                   </Text>
                 </Grid.Col>
               </Grid>
+              </motion.div>
             ))}
           </Stack>
+            </>
+          )}
         </Paper>
+        </motion.div>
       </Grid.Col>
     </Grid>
   );

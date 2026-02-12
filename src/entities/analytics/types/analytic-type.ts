@@ -71,3 +71,29 @@ export interface IAnalyticChartData {
 export interface IAnalyticChart {
   data: IAnalyticChartData[];
 }
+
+// Unpolled Meters Types
+export interface IUnpolledMeter {
+  meterId: string;
+  serialNumber: string;
+  meterType: string;
+  personalAccount: string;
+  fullName: string;
+  fullAddress: string;
+  lastDataDate: string;
+  noDataPeriod: string;
+}
+
+export interface IUnpolledMetersResponse {
+	data: IUnpolledMeter[];
+	totalElements: number;
+	elementsSize: number;
+	totalPages: number;
+	size: number;
+	number: number;
+}
+
+export interface IUnpolledMetersParams extends IAnalyticsParamType {
+  page?: number;
+  size?: number;
+}

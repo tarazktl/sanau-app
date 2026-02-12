@@ -1,8 +1,7 @@
 import { IAnalyticsTopMetersData } from "@/entities/analytics/types";
-import { IconDown } from "@/shared/components/icons";
-import { IconUp } from "@/shared/components/icons";
-import { Group, Text } from "@mantine/core";
+import { Badge, Group, Text } from "@mantine/core";
 import { useParams } from "next/navigation";
+import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
 
 export const useGetTopMeterTableColumns = () => {
   const { meterType } = useParams();
@@ -12,39 +11,30 @@ export const useGetTopMeterTableColumns = () => {
       title: "Наименование",
       render: (record: IAnalyticsTopMetersData) => {
         const { percentageDirection, percentage } = record.percentageInfo;
+        const isIncrease = percentageDirection === "up" && percentage !== 0;
+
         return (
-          <>
-            <Group>
-              <Group
-                gap={2}
-                miw={70}
-                justify="space-between"
-                style={{
-                  borderRadius: 12,
-                  padding: "2px 10px",
-                  cursor: "pointer",
-                }}
-                bg={
-                  percentageDirection === "up" && percentage !== 0
-                    ? "#FFE5E5"
-                    : "#E6F2E5"
-                }
-                color={
-                  percentageDirection === "up" && percentage !== 0
-                    ? "#FF0000"
-                    : "#038100"
-                }
-              >
-                {percentageDirection === "up" && percentage !== 0 ? (
-                  <IconUp />
+          <Group gap={8} wrap="nowrap">
+            <Text fw={600} c="gray.8" size="sm" style={{ flex: 1, minWidth: 0 }}>
+              {record.meterName}
+            </Text>
+            <Badge
+              variant="light"
+              color={isIncrease ? "red" : "green"}
+              size="sm"
+              radius="md"
+              leftSection={
+                isIncrease ? (
+                  <IconTrendingUp size={10} />
                 ) : (
-                  <IconDown />
-                )}
-                {percentage !== 0 ? percentage : "0"}%
-              </Group>
-              <Text fw={600}>{record.meterName}</Text>
-            </Group>
-          </>
+                  <IconTrendingDown size={10} />
+                )
+              }
+              style={{ flexShrink: 0 }}
+            >
+              {percentage !== 0 ? `${percentage}%` : "0%"}
+            </Badge>
+          </Group>
         );
       },
     },
@@ -53,19 +43,37 @@ export const useGetTopMeterTableColumns = () => {
       title:
         meterType === "gas" || meterType === "water"
           ? "Потребление, м³"
-          : "Расход, кВт ",
+          : "Расход, кВт",
+      render: (record: IAnalyticsTopMetersData) => {
+        return (
+          <Text fw={600} c="blue.7" size="sm">
+            {record.total.toLocaleString()}
+          </Text>
+        );
+      },
     },
 
     {
       accessor: "meterType",
       title: "Тип",
       render: (record: IAnalyticsTopMetersData) => {
-        return <Text>{record.meterType.toUpperCase()} </Text>;
+        return (
+          <Badge variant="light" color="gray" size="md" radius="sm">
+            {record.meterType.toUpperCase()}
+          </Badge>
+        );
       },
     },
     {
       accessor: "groupName",
       title: "Группа",
+      render: (record: IAnalyticsTopMetersData) => {
+        return (
+          <Text size="sm" c="dimmed">
+            {record.groupName}
+          </Text>
+        );
+      },
     },
   ];
 

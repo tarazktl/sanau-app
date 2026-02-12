@@ -43,7 +43,7 @@ export const AdminLayoutNavbar: TReactFC = () => {
 	return (
 		<AppShellNavbar
 			p="xs"
-			bg="linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)"
+			bg="#e9eef3"
 			zIndex={100}
 			pt="xs"
 			withBorder={false}

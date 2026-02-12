@@ -1,6 +1,6 @@
 import { StyledDataTable, TReactFC } from "@/shared";
 import { useGetTopMeterTableColumns } from "../lib/use-get-top-meter-table-columns";
-import { Box, Text } from "@mantine/core";
+import { Group, Paper, Text, ThemeIcon } from "@mantine/core";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getTopMeters } from "@/entities/analytics/api/analytic-api";
@@ -8,6 +8,8 @@ import { GROUP_ID } from "@/shared/constants/url-query/analytic-query";
 import { GROUP_BY } from "@/shared/constants/url-query/analytic-query";
 import { useQueryState } from "nuqs";
 import { PERIOD_TYPE } from "@/shared/constants/url-query/analytic-query";
+import { IconChartBar } from "@tabler/icons-react";
+import { motion } from "framer-motion";
 
 export const TopMeterTable: TReactFC = () => {
   const columns = useGetTopMeterTableColumns();
@@ -35,20 +37,41 @@ export const TopMeterTable: TReactFC = () => {
   });
 
   return (
-    <Box
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+    >
+    <Paper
       style={{
-        borderRadius: 20,
-        padding: "17px 20px 35px 20px",
-        boxShadow: "0px 5px 20px 0px #0000000D",
+        borderRadius: 16,
+        padding: "20px",
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%)',
+        boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+        border: '1px solid var(--mantine-color-gray-2)',
         height: "100%",
       }}
-      bg={"#fff"}
     >
-      <Text c="#2A3547" fz={18} fw={700} mb={10}>
-        {meterType === "gas" || meterType === "water"
-          ? "Приборы с наибольшим потреблением"
-          : "Топ счетчики"}
-      </Text>
+      <Group gap="sm" mb={16}>
+        <ThemeIcon
+          variant="gradient"
+          gradient={{ from: '#667eea', to: '#764ba2' }}
+          size={40}
+          radius="md"
+        >
+          <IconChartBar size={22} />
+        </ThemeIcon>
+        <div>
+          <Text c="gray.9" fz={18} fw={700}>
+            {meterType === "gas" || meterType === "water"
+              ? "Приборы с наибольшим потреблением"
+              : "Топ счетчики"}
+          </Text>
+          <Text fz={12} c="dimmed">
+            Рейтинг по потреблению
+          </Text>
+        </div>
+      </Group>
       <StyledDataTable
         columns={columns}
         records={topMeters?.data}
@@ -62,6 +85,7 @@ export const TopMeterTable: TReactFC = () => {
         borderRadius="md"
         withBorder={false}
       />
-    </Box>
+    </Paper>
+    </motion.div>
   );
 };

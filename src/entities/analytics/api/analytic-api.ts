@@ -5,6 +5,8 @@ import {
   IAnalyticsDataType,
   IAnalyticsParamType,
   IAnalyticsTopMeters,
+  IUnpolledMetersParams,
+  IUnpolledMetersResponse,
 } from "../types";
 
 export const getAnalytics = async (
@@ -54,5 +56,26 @@ export const checkStatus = async (
   return baseApi("admin-system/analytic/status", {
     method: "GET",
     params,
+  });
+};
+
+export const getUnpolledMeters = async (
+  params: IUnpolledMetersParams
+): Promise<IUnpolledMetersResponse> => {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/analytic/unpolled-meters", {
+    method: "GET",
+    params,
+  });
+};
+
+export const downloadUnpolledMetersExcel = async (
+  params: IAnalyticsParamType
+): Promise<Blob> => {
+  const baseApi = await getBaseApi();
+  return baseApi("admin-system/analytic/unpolled-meters/excel", {
+    method: "GET",
+    params,
+    responseType: "blob",
   });
 };
