@@ -200,6 +200,9 @@ export const ConfigList: TReactFC = () => {
 						Добавить
 					</Button>
 				</Grid.Col>
+				{
+
+			 meterType === 'electric' &&
 				<Grid.Col span="content">
 					<FileButton resetRef={resetRef} onChange={handleUploadGroupByExcel}>
 						{(props) => (
@@ -223,6 +226,7 @@ export const ConfigList: TReactFC = () => {
 						)}
 					</FileButton>
 				</Grid.Col>
+				}
 			</Grid>
 			<Space h="md" />
 			<MeterSearch />
