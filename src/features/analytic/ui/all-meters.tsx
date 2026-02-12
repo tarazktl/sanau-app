@@ -210,9 +210,9 @@ export const AllMeters: TReactFC = () => {
             c="gray.9"
             style={{
               position: "absolute",
-              top: "54%",
+              top: "48%",
               left: "50%",
-              transform: "translate(-46%, -50%)",
+              transform: "translate(-50%, -48%)",
               textShadow: '0 2px 4px rgba(0,0,0,0.1)',
             }}
           >
