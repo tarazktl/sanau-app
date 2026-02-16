@@ -69,7 +69,7 @@ export const getAllReadoutMeterIds = async ({
 
 export const getMeterInfo = async (
 	meterId: string | null,
-	type: TElectricDeviceType
+	type: string | null,
 ): Promise<DetailMeterInfo> => {
 	const baseApi = await getBaseApi();
 	return baseApi('read-data/info', {

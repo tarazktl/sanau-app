@@ -5,22 +5,27 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DataTableColumn } from 'mantine-datatable';
 import { useQueryState } from 'nuqs';
 
+
+
 import { useParams } from 'next/navigation';
 
+
+
 import { PhotoProvider, PhotoView } from 'react-photo-view';
+
+
 
 import { deleteAttachment } from '@/entities/meter-attachment/api/meter-attachment-api';
 import { MeterAttachment } from '@/entities/meter-attachment/types/meter-attachment-type';
 
-import {
-	ACTIVE_SELECTED_METER_ID,
-	formatDateWithTime,
-	showErrorNotification,
-	showLoadingNotification,
-	showSuccessNotification,
-} from '@/shared';
+
+
+import { ACTIVE_SELECTED_METER_ID, formatDateWithTime, showErrorNotification, showLoadingNotification, showSuccessNotification } from '@/shared';
+
+
 
 import { useDrawerStore } from './drawer-store';
+
 
 export const useGetImagesColumns = () => {
 	const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
@@ -91,7 +96,7 @@ export const useGetImagesColumns = () => {
 		//надо сделать по разному для разных типов счетчиков "water" | "electric" | "gas" | "warm"
 		{
 			accessor: 'total',
-			title: `Показание  ${meterType === 'water' ? 'м3' : meterType === 'electric' ? 'кВт*ч' : meterType === 'gas' ? 'м3' : 'м3'}`,
+			title: `Показание  ${meterType === 'water' ? 'м3' : meterType === 'electric' ? 'кВт·ч' : meterType === 'gas' ? 'м3' : meterType === 'warm' ? 'ГДж/ГКал/МВт·ч' : 'м3'}`,
 			render: (record) => {
 				return (
 					record.total && (

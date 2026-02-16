@@ -77,10 +77,16 @@ export const ReadoutDetailPanel: TReactFC = () => {
 		enabled: !!token,
 	});
 
-	// первичная инициализация deviceType (если "все" не выбрано)
+	// первичная инициализация deviceType
 	useEffect(() => {
-		if (!deviceType && tokenData?.data?.length && !isSelectAll) {
-			setDeviceType(tokenData.data[0].deviceType);
+		if (!deviceType && tokenData?.data?.length) {
+			if (isSelectAll) {
+				// Если isSelectAll=true → устанавливаем 'all'
+				setDeviceType('all');
+			} else {
+				// Если isSelectAll=false → устанавливаем первый тип
+				setDeviceType(tokenData.data[0].deviceType);
+			}
 		}
 	}, [deviceType, isSelectAll, tokenData, setDeviceType]);
 
@@ -124,11 +130,11 @@ export const ReadoutDetailPanel: TReactFC = () => {
 			queryClient.invalidateQueries({
 				queryKey: [
 					'readout-data',
-					activeSelectedMeterId,
+					requestToken,
+					requestMeterId,
 					period === 'CURRENT' ? null : dateFrom,
 					period === 'CURRENT' ? null : dateTo,
 					period,
-					isSelectAll,
 					effectiveDeviceType,
 					param,
 				],
@@ -185,18 +191,32 @@ export const ReadoutDetailPanel: TReactFC = () => {
 		});
 	};
 
-	console.log('tokenData', tokenData);
+	// Вычисляем правильный токен и meterId для запроса
+	const requestToken = (() => {
+		// Если выбран конкретный счётчик → токен не нужен
+		if (activeSelectedMeterId) {
+			return '';
+		}
 
-	console.log(
-		'isSelectAll',
-		tokenData?.data.find((item) => item.deviceType === effectiveDeviceType)
-			?.token as string
-	);
+		// Если выбраны все типы → используем токен из URL
+		if (deviceType === 'all') {
+			return token || '';
+		}
+
+		// Если выбран конкретный тип устройства → используем токен этого типа
+		const deviceToken = tokenData?.data.find(
+			(item) => item.deviceType === effectiveDeviceType
+		)?.token;
+
+		return deviceToken || '';
+	})();
+
+	const requestMeterId = activeSelectedMeterId || null;
 
 	// чтение (инфинити)
 	const getInfiniteReadout = ({ pageParam }: { pageParam: number }) =>
 		getReadout({
-			token: isSelectAll ? (token as string) : '',
+			token: requestToken,
 			dateFrom: dateFrom as string,
 			dateTo: dateTo as string,
 			meterType: meterType as TMeterType,
@@ -204,7 +224,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 			parameterValue: param,
 			timeType: period,
 			deviceType: effectiveDeviceType,
-			meterId: isSelectAll ? null : activeSelectedMeterId,
+			meterId: requestMeterId,
 		});
 
 	const {
@@ -215,11 +235,11 @@ export const ReadoutDetailPanel: TReactFC = () => {
 	} = useInfiniteQuery({
 		queryKey: [
 			'readout-data',
-			activeSelectedMeterId,
+			requestToken,
+			requestMeterId,
 			dateFrom,
 			dateTo,
 			period,
-			isSelectAll,
 			effectiveDeviceType,
 			param,
 		],

@@ -1,12 +1,14 @@
 import { Box, Text } from '@mantine/core';
 import { DataTableColumn } from 'mantine-datatable';
+import { useMemo } from 'react';
 
 import { IReadoutMeter } from '@/entities/readout/types';
 
 import { CustomBadge } from '@/shared';
 
 export const useBaseColumns = () => {
-	const columns = [
+	const columns = useMemo(
+		() => [
 		{
 			accessor: 'status',
 			title: 'Статус',
@@ -73,7 +75,9 @@ export const useBaseColumns = () => {
 				);
 			},
 		},
-	] as DataTableColumn<IReadoutMeter>[];
+	] as DataTableColumn<IReadoutMeter>[],
+		[]
+	);
 
 	return columns;
 };

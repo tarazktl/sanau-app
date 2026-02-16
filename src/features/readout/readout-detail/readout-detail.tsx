@@ -237,8 +237,8 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 	const { data: detailMeterInfo } = useQuery({
 		queryKey: ['detail-meter-info', activeSelectedMeterId, deviceType],
 		queryFn: () => {
-			const key = DEVICE_TYPE_MAP[deviceType as string] ?? 'network';
-			return getMeterInfo(activeSelectedMeterId as string, key);
+			const key = meterType === 'electric' ?  DEVICE_TYPE_MAP[deviceType as string] ?? 'network' : deviceType;
+			return getMeterInfo(activeSelectedMeterId as string, key as string);
 		},
 		enabled:
 			!!deviceType &&

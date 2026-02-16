@@ -23,9 +23,6 @@ interface IBarChartProps {
 export const BarChart: TReactFC<IBarChartProps> = ({ readoutData }) => {
 	const { data, series } = useChartData(readoutData);
 
-	console.log('data', data);
-	console.log('series', series);
-
 	if (!data || data.length === 0) {
 		return (
 			<EmptyPage

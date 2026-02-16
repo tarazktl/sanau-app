@@ -197,10 +197,6 @@ export const useChartData = (
 		};
 	}
 
-	console.log('readoutData', readoutData);
-	console.log('meterType', meterType);
-	console.log('chartParamFilter', chartParamFilter);
-
 	switch (meterType) {
 		case 'electric':
 			const electricSeries = generateDynamicSeries(

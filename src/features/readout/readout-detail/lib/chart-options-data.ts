@@ -58,31 +58,31 @@ export const electricChartOptions: {
 };
 
 export const warmChartOptions: {
-  [key in WarmParamType]: Record<string, "diff">;
+  [key in WarmParamType]: Record<string, "diff1" | "t1" | "t2">;
 } = {
   energy: {
-    diff: "diff",
+    diff: "diff1",
   },
   volume: {
-    diff: "diff",
+    diff: "diff1",
   },
   energyC: {
-    diff: "diff",
+    diff: "diff1",
   },
   energyMW: {
-    diff: "diff",
+    diff: "diff1",
   },
   mass: {
-    diff: "diff",
+    diff: "diff1",
   },
   temperature: {
-    diff: "diff",
+    diff: "diff1",
   },
   flowBytes: {
-    diff: "diff",
+    diff: "diff1",
   },
   mlowBytes: {
-    diff: "diff",
+    diff: "diff1",
   },
 };
 

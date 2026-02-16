@@ -160,17 +160,22 @@ export const ReadoutMeterTable: TReactFC = () => {
 		}
 	};
 
-	// если мы на “выбраны все”, а allMeterIds обновились — синхронизируем
+	// Синхронизация при изменении списка счётчиков
+	// Удаляем выбранные ID, которых больше нет в allMeterIds
 	useEffect(() => {
-		if (
-			isAllSelected &&
-			allMeterIds.length &&
-			selectedMeterIds.length !== allMeterIds.length
-		) {
-			replace(allMeterIds);
+		if (selectedMeterIds.length === 0 || allMeterIds.length === 0) return;
+
+		// Проверяем, есть ли выбранные ID, которых нет в текущем списке
+		const allMeterIdsSet = new Set(allMeterIds);
+		const validSelectedIds = selectedMeterIds.filter((id) =>
+			allMeterIdsSet.has(id)
+		);
+
+		// Если есть невалидные ID, обновляем выбор
+		if (validSelectedIds.length !== selectedMeterIds.length) {
+			replace(validSelectedIds);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [allMeterIds]);
+	}, [allMeterIds, selectedMeterIds, replace]);
 
 	// ---- ДЕТАЛИ ----
 	const [openedMeterDetailDrawer, setOpenedMeterDetailDrawer] = useState(false);
@@ -343,15 +348,14 @@ export const ReadoutMeterTable: TReactFC = () => {
 					checked: isAllSelected,
 					onChange: handleAllRecordsSelectionCheckboxChange,
 					title: isAllSelected
-						? `Снять выделение (${unselectedCount})`
-						: `Выбрать все (${unselectedCount})`,
+						? `Снять выделение со всех (${allMeterIds.length})`
+						: `Выбрать все (${allMeterIds.length})`,
 				}}
 				onRowClick={({ record }) => {
 					setSelectedMeterId(record.id);
 					openMeterDetailDrawer();
 				}}
 				rowBackgroundColor={(record: IReadoutMeter) => {
-					console.log(record);
 					// оба флага true
 					if (record?.isMain && record?.isFider) {
 						return { light: '#fff6e5', dark: '#3b2f12' }; // оранжеватый
@@ -367,7 +371,6 @@ export const ReadoutMeterTable: TReactFC = () => {
 					return undefined; // без изменений
 				}}
 				rowColor={(record: IReadoutMeter) => {
-					console.log('record	', record);
 					// Можно чуть усилить цвет текста для акцентных строк
 					if (record?.isMain && record?.isFider) return 'orange.8';
 					if (record?.isMain) return 'blue.8';

@@ -85,7 +85,7 @@ function UploadAttachmentModalComponent({
   }>({
     initialValues: {
       name: "",
-      dateTime: undefined,
+      dateTime: new Date(),
       meterValue: "",
       file: null,
     },
@@ -185,6 +185,7 @@ function UploadAttachmentModalComponent({
             popoverProps={{
               withinPortal: true,
             }}
+						valueFormat="DD.MM.YYYY"
             placeholder="Дата"
             label="Выберите дату"
             w={"48%"}
@@ -278,7 +279,7 @@ function UploadAttachmentModalComponent({
           <MaskedTextInput
             w={"48%"}
             label={`Показание ${
-              meterType === "gas" || meterType === "water" ? "м3" : "кВт*ч"
+              meterType === 'warm' ? 'ГДж/ГКал/МВт*ч' : meterType === "gas" || meterType === "water" ? "м3" : "кВт*ч"
             }`}
             placeholder="Введите показание"
             {...form.getInputProps("meterValue")}
@@ -292,6 +293,7 @@ function UploadAttachmentModalComponent({
           <DatePickerInput
             placeholder="Дата"
             label="Выберите дату"
+						valueFormat="DD.MM.YYYY"
             popoverProps={{
               withinPortal: true,
             }}

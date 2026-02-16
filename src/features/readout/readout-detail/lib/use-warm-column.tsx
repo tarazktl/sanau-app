@@ -1,7 +1,11 @@
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
-import { IWarmReadout, WarmParamType } from "@/entities/readout/types";
 import { useQueryState } from "nuqs";
+
+
+
+import { IWarmReadout, WarmParamType } from "@/entities/readout/types";
+
 
 export const useWarmColumns = (paramType: WarmParamType | string) => {
   const [period] = useQueryState("period");
@@ -32,107 +36,107 @@ export const useWarmColumns = (paramType: WarmParamType | string) => {
     ],
   };
   const energy = {
-    id: "energy",
-    title: <Text ta="center">Энергия (кВт·ч)</Text>,
-    columns: [
-      {
-        accessor: "energy-t1",
-        title: "ГДж",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const t1 = record.energy?.t1;
-          return (
-            <>
-              {" "}
-              {t1 !== null && !isNaN(Number(t1))
-                ? Number(t1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-      {
-        accessor: "energy-diff1",
-        title: "Расход ",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const diff1 = record.energy?.diff1;
-          return (
-            <>
-              {" "}
-              {diff1 !== null && !isNaN(Number(diff1))
-                ? Number(diff1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-      {
-        accessor: "energyc-t1",
-        title: "ГКал",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const t1 = record.energyC?.t1;
-          return (
-            <>
-              {" "}
-              {t1 !== null && !isNaN(Number(t1))
-                ? Number(t1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-      {
-        accessor: "energyc-diff1",
-        title: "Расход",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const diff1 = record.energyC?.diff1;
-          return (
-            <>
-              {" "}
-              {diff1 !== null && !isNaN(Number(diff1))
-                ? Number(diff1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-      {
-        accessor: "energym-t1",
-        title: "МВт·ч",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const t1 = record.energyMW?.t1;
-          return (
-            <>
-              {" "}
-              {t1 !== null && !isNaN(Number(t1))
-                ? Number(t1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-      {
-        accessor: "energym-diff1",
-        title: "Расход",
-        textAlignment: "center",
-        render: (record: IWarmReadout) => {
-          const diff1 = record.energyMW?.diff1;
-          return (
-            <>
-              {" "}
-              {diff1 !== null && !isNaN(Number(diff1))
-                ? Number(diff1).toFixed(2)
-                : "-"}{" "}
-            </>
-          );
-        },
-      },
-    ],
-  };
+		id: 'energy',
+		title: <Text ta="center">Энергия (ГДж/ГКал/МВт·ч)</Text>,
+		columns: [
+			{
+				accessor: 'energy-t1',
+				title: 'ГДж',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const t1 = record.energy?.t1;
+					return (
+						<>
+							{' '}
+							{t1 !== null && !isNaN(Number(t1))
+								? Number(t1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+			{
+				accessor: 'energy-diff1',
+				title: 'Расход ',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const diff1 = record.energy?.diff1;
+					return (
+						<>
+							{' '}
+							{diff1 !== null && !isNaN(Number(diff1))
+								? Number(diff1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+			{
+				accessor: 'energyc-t1',
+				title: 'ГКал',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const t1 = record.energyC?.t1;
+					return (
+						<>
+							{' '}
+							{t1 !== null && !isNaN(Number(t1))
+								? Number(t1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+			{
+				accessor: 'energyc-diff1',
+				title: 'Расход',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const diff1 = record.energyC?.diff1;
+					return (
+						<>
+							{' '}
+							{diff1 !== null && !isNaN(Number(diff1))
+								? Number(diff1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+			{
+				accessor: 'energym-t1',
+				title: 'МВт·ч',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const t1 = record.energyMW?.t1;
+					return (
+						<>
+							{' '}
+							{t1 !== null && !isNaN(Number(t1))
+								? Number(t1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+			{
+				accessor: 'energym-diff1',
+				title: 'Расход',
+				textAlignment: 'center',
+				render: (record: IWarmReadout) => {
+					const diff1 = record.energyMW?.diff1;
+					return (
+						<>
+							{' '}
+							{diff1 !== null && !isNaN(Number(diff1))
+								? Number(diff1).toFixed(2)
+								: '-'}{' '}
+						</>
+					);
+				},
+			},
+		],
+	};
 
   const temp = {
     id: "temperature",
