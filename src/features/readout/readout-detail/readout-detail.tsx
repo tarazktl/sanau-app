@@ -14,12 +14,7 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import { IconFileExcel, IconLogs } from '@tabler/icons-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-	parseAsBoolean,
-	parseAsString,
-	useQueryState,
-	useQueryStates,
-} from 'nuqs';
+import { parseAsBoolean, useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
@@ -237,7 +232,10 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 	const { data: detailMeterInfo } = useQuery({
 		queryKey: ['detail-meter-info', activeSelectedMeterId, deviceType],
 		queryFn: () => {
-			const key = meterType === 'electric' ?  DEVICE_TYPE_MAP[deviceType as string] ?? 'network' : deviceType;
+			const key =
+				meterType === 'electric'
+					? (DEVICE_TYPE_MAP[deviceType as string] ?? 'network')
+					: deviceType;
 			return getMeterInfo(activeSelectedMeterId as string, key as string);
 		},
 		enabled:
@@ -457,7 +455,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 									<Group justify="space-between">
 										<Text fz={13}>ФИО:</Text>
 										<Text c="dimmed" fz={13}>
-											{detailMeterInfo?.fio ?? '-'}
+											{detailMeterInfo?.fio
+												? detailMeterInfo.fio
+												: detailMeterInfo?.organization
+													? detailMeterInfo.organization
+													: '-'}
 										</Text>
 									</Group>
 									<Group justify="space-between">
