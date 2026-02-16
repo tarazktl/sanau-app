@@ -43,7 +43,7 @@ export const ImageTable: TReactFC = () => {
 				fromDate: dataFrom,
 				toDate: dateTo,
 				type: 'img',
-				page: page,
+				page: page - 1,
 			}),
 	});
 

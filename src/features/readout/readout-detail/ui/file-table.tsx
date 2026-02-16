@@ -41,7 +41,7 @@ export const DocumentTable: TReactFC = () => {
 				fromDate: dataFrom,
 				toDate: dateTo,
 				type: 'document',
-				page: page,
+				page: page - 1,
 			}),
 	});
 
