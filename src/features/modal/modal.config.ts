@@ -6,6 +6,7 @@ import { DirectMeterModal } from '@/widgets/modals/direct-meter-modal/direct-met
 import { EditConfigStructureModal } from '@/widgets/modals/edit-config-structure-modal/edit-config-structure-modal';
 import { EditDeviceIpModal } from '@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal';
 import { ExportModal } from '@/widgets/modals/export-report-modal/export-report-modal';
+import { BulkPrefixReportModal } from '@/widgets/modals/bulk-prefix-report/bulk-prefix-report.modal';
 import { ImportReportModal } from '@/widgets/modals/import-report/import-report.modal';
 import { RelayHistoryUploadModal } from '@/widgets/modals/relay-history-modal/UploadReleTemlate';
 import { RelayHistoryModal } from '@/widgets/modals/relay-history-modal/relay-history-modal';
@@ -36,6 +37,7 @@ export const globalModalList = {
 	[RelayUpdateModal.id]: RelayUpdateModal.Component,
 	[EditDeviceIpModal.id]: EditDeviceIpModal.Component,
 	[ImportReportModal.id]: ImportReportModal.Component,
+	[BulkPrefixReportModal.id]: BulkPrefixReportModal.Component,
 	[FrequencyUpdateModal.id]: FrequencyUpdateModal.Component,
 	[VectorChartModal.id]: VectorChartModal.Component,
 } as const;
@@ -87,6 +89,9 @@ type ModalDict = {
 	>['innerProps'];
 	[ImportReportModal.id]: React.ComponentProps<
 		typeof ImportReportModal.Component
+	>['innerProps'];
+	[BulkPrefixReportModal.id]: React.ComponentProps<
+		typeof BulkPrefixReportModal.Component
 	>['innerProps'];
 	[FrequencyUpdateModal.id]: React.ComponentProps<
 		typeof FrequencyUpdateModal.Component
@@ -176,6 +181,11 @@ export const APP_MODALS_DEFAULT_PROPS: {
 		size: 800,
 		styles,
 	},
+	[BulkPrefixReportModal.id]: {
+		modal: BulkPrefixReportModal.id,
+		size: 900,
+		styles,
+	},
 	[FrequencyUpdateModal.id]: {
 		modal: FrequencyUpdateModal.id,
 		size: 480,
@@ -210,6 +220,7 @@ export const APP_MODALS_DEFAULT_INNER_PROPS: {
 		type: 'relayOn' as 'relayOn' | 'relayOff',
 	},
 	[ImportReportModal.id]: {},
+	[BulkPrefixReportModal.id]: {},
 	[FrequencyUpdateModal.id]: {
 		id: '',
 	},

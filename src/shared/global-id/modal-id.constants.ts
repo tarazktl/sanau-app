@@ -13,5 +13,6 @@ export const MODAL_ID_EXPORT_REPORT = 'modal-id-export-report';
 export const MODAL_ID_RELAY_UPDATE = 'modal-id-relay-update';
 export const MODAL_ID_EDIT_DEVICE_IP = 'modal-id-edit-device-ip';
 export const MODAL_ID_IMPORT_REPORT = 'modal-id-import-report';
+export const MODAL_ID_BULK_PREFIX_REPORT = 'modal-id-bulk-prefix-report';
 export const MODAL_ID_UPDATE_FREQUENCY = 'modal-id-update-frequency';
 export const MODAL_ID_VECTOR_CHART = 'vector-chart-modal';

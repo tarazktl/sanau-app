@@ -45,6 +45,7 @@ import {
 	showSuccessNotification,
 } from '@/shared';
 import {
+	MODAL_ID_BULK_PREFIX_REPORT,
 	MODAL_ID_CREATE_METER,
 	MODAL_ID_IMPORT_REPORT,
 } from '@/shared/global-id/modal-id.constants';
@@ -63,6 +64,7 @@ export const MeterManagementRightSection: TReactFC = () => {
 	});
 	const [file, setFile] = useState<File | null>(null);
 	const resetRef = useRef<() => void>(null);
+	const resetBulkPrefixRef = useRef<() => void>(null);
 	const queryClient = useQueryClient();
 
 	const [searchValue, setSearchValue] = useQueryState('searchValue', {
@@ -81,6 +83,11 @@ export const MeterManagementRightSection: TReactFC = () => {
 	const clearFile = () => {
 		setFile(null);
 		resetRef.current?.();
+	};
+
+	const clearBulkPrefixFile = () => {
+		setFile(null);
+		resetBulkPrefixRef.current?.();
 	};
 
 	const {
@@ -250,15 +257,23 @@ export const MeterManagementRightSection: TReactFC = () => {
 		mutationKey: ['UploadExcelBulkPrefix'],
 		mutationFn: uploadExcelBulkPrefix,
 		onSuccess: (data) => {
+			const hasErrors = data.error > 0;
+			clearBulkPrefixFile();
 			showSuccessNotification({
 				updateId: 'uploadBulkPrefix',
 				notificationProps: {
-					message: 'Импорт завершён',
+					title: hasErrors ? 'Импорт с частичными ошибками' : 'Импорт завершён',
+					message: `Успешно ${data.success} из ${data.totalCount}`,
+					color: hasErrors ? 'red' : 'green',
 				},
 			});
 
+			openAppModal(MODAL_ID_BULK_PREFIX_REPORT, {
+				title: 'Результат присвоения префиксов',
+				innerProps: { formProps: { response: data } },
+			});
+
 			queryClient.invalidateQueries({
-				// Точно попадаем в ключ твоей таблицы (без фильтров и страницы — этого достаточно)
 				queryKey: [
 					'meter-table-data',
 					deviceType,
@@ -442,6 +457,7 @@ export const MeterManagementRightSection: TReactFC = () => {
 								Скачать шаблон
 							</Button>
 							<FileButton
+								resetRef={resetBulkPrefixRef}
 								onChange={(file) => file && handleUploadBulkPrefix(file)}
 								accept=".xlsx,.xls"
 								disabled={

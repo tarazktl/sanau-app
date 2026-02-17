@@ -1,18 +1,14 @@
 import {
 	ActionIcon,
-	Button,
 	Center,
-	Divider,
 	Drawer,
 	Fieldset,
 	Group,
 	Loader,
-	Stack,
 	Text,
 	Title,
 } from '@mantine/core';
-import { IconCircleX, IconPencil } from '@tabler/icons-react';
-import { IconCircleCheck } from '@tabler/icons-react';
+import { IconCircleCheck, IconCircleX, IconPencil } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 import { P, match } from 'ts-pattern';
@@ -21,17 +17,9 @@ import { useCallback } from 'react';
 
 import { openAppModal } from '@/features/modal/open-app-modal';
 
-import {
-	getConcentratorInfoTableData,
-	getGroupById,
-} from '@/entities/configuration/api/configuration-api';
+import { getConcentratorInfoTableData } from '@/entities/configuration/api/configuration-api';
 
-import {
-	DEVICE_TYPE,
-	IconEdit,
-	StyledDataTable,
-	formatDateWithTime,
-} from '@/shared';
+import { DEVICE_TYPE, StyledDataTable, formatDateWithTime } from '@/shared';
 import { MODAL_ID_UPDATE_FREQUENCY } from '@/shared/global-id/modal-id.constants';
 import { TReactFC } from '@/shared/types/react';
 
@@ -86,6 +74,7 @@ export const ConcentratorInfoDrawer: TReactFC = () => {
 	const { data: frequency } = useQuery({
 		queryKey: ['frequency', openedConcentratorInfoDrawerId],
 		queryFn: () => getFrequency({ id: openedConcentratorInfoDrawerId ?? '' }),
+		enabled: !!openedConcentratorInfoDrawerId,
 	});
 
 	const openFrequencyModal = useCallback(() => {
