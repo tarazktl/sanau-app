@@ -313,7 +313,7 @@ export const MeterManagementRightSection: TReactFC = () => {
 
 		try {
 			// Скачиваем реальный файл из public/templates/
-			const response = await fetch('/templates/Шаблон префикс.xlsx');
+			const response = await fetch('/templates/prefix_template.xlsx');
 			if (!response.ok) {
 				throw new Error('Файл шаблона не найден');
 			}
