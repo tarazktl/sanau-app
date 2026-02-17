@@ -251,15 +251,28 @@ export const MeterManagementRightSection: TReactFC = () => {
 		mutationFn: uploadExcelBulkPrefix,
 		onSuccess: (data) => {
 			showSuccessNotification({
-				updateId: 'uploadExcelBulkPrefix',
+				updateId: 'uploadBulkPrefix',
 				notificationProps: {
 					message: 'Импорт завершён',
 				},
 			});
+
+			queryClient.invalidateQueries({
+				// Точно попадаем в ключ твоей таблицы (без фильтров и страницы — этого достаточно)
+				queryKey: [
+					'meter-table-data',
+					deviceType,
+					selectedStructure,
+					searchValue,
+					searchType,
+					pageNumber,
+				],
+				exact: false,
+			});
 		},
 		onError: (error: any) => {
 			showErrorNotification({
-				updateId: 'uploadExcelBulkPrefix',
+				updateId: 'uploadBulkPrefix',
 				notificationProps: {
 					message: error?.message ?? 'Ошибка при импорте файла',
 				},
@@ -381,12 +394,12 @@ export const MeterManagementRightSection: TReactFC = () => {
 			<List spacing={4}>
 				<List.Item>Скачайте шаблон.</List.Item>
 				<List.Item>
-					 Заполните его данными контрагентов (укажите лицевой счёт, ФИО
-					абонента и адрес объекта).
+					Заполните его данными контрагентов (укажите лицевой счёт, ФИО абонента
+					и адрес объекта).
 				</List.Item>
 				<List.Item>
-					Нажмите «Импорт данных из Excel», чтобы загрузить заполненный файл
-					в систему.
+					Нажмите «Импорт данных из Excel», чтобы загрузить заполненный файл в
+					систему.
 				</List.Item>
 			</List>
 		</div>
@@ -431,14 +444,20 @@ export const MeterManagementRightSection: TReactFC = () => {
 							<FileButton
 								onChange={(file) => file && handleUploadBulkPrefix(file)}
 								accept=".xlsx,.xls"
-								disabled={!deviceType || !selectedStructure || isUploadBulkPrefixPending}
+								disabled={
+									!deviceType || !selectedStructure || isUploadBulkPrefixPending
+								}
 							>
 								{(props) => (
 									<Button
 										{...props}
 										variant="light"
 										color="violet"
-										disabled={!deviceType || !selectedStructure || isUploadBulkPrefixPending}
+										disabled={
+											!deviceType ||
+											!selectedStructure ||
+											isUploadBulkPrefixPending
+										}
 										leftSection={<IconTableImport size={14} />}
 										loading={isUploadBulkPrefixPending}
 										size="xs"
@@ -491,7 +510,9 @@ export const MeterManagementRightSection: TReactFC = () => {
 							>
 								{(props) => (
 									<Button
-										disabled={!deviceType || !selectedStructure || isUploadPending}
+										disabled={
+											!deviceType || !selectedStructure || isUploadPending
+										}
 										{...props}
 										variant="light"
 										color="teal"
