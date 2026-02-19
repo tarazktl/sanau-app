@@ -1,55 +1,24 @@
-import {
-	ActionIcon,
-	Box,
-	Button,
-	FileButton,
-	Group,
-	InputBase,
-	Select,
-	Stack,
-	Text,
-	TextInput,
-} from '@mantine/core';
-import { DatePickerInput, DateValue } from '@mantine/dates';
+import { Box, Button, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ContextModalProps } from '@mantine/modals';
-import { IconFileText, IconUpload, IconX } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 
-import { useParams, useRouter } from 'next/navigation';
-
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { IMaskInput } from 'react-imask';
+import { useEffect, useState } from 'react';
 import { useSubscription } from 'react-stomp-hooks';
 
-import { RenderTreeEdit } from '@/entities/configuration/render-tree';
-import {
-	uploadDocument,
-	uploadPhoto,
-} from '@/entities/meter-attachment/api/meter-attachment-api';
-import { ATTACHMENT_TYPE } from '@/entities/meter-attachment/lib/segmented-control-query';
 import {
 	createFolder,
 	updateFolder,
 } from '@/entities/meter-management/api/meter-management-api';
 import { useFolderStructureTreeStore } from '@/entities/meter-management/lib/config-structure-tree';
-import { FolderStructure } from '@/entities/meter-management/types/meter-management-type';
 
 import {
-	ACTIVE_SELECTED_METER_ID,
-	AcceptedImageMimeTypes,
-	FileDropzone,
-	ImagePreview,
 	showErrorNotification,
 	showLoadingNotification,
 	showSuccessNotification,
 } from '@/shared';
-import {
-	MODAL_ID_ADD_ATTACHMENT,
-	MODAL_ID_CONFIG_SETTINGS,
-	MODAL_ID_CREATE_FOLDER,
-} from '@/shared/global-id/modal-id.constants';
+import { MODAL_ID_CREATE_FOLDER } from '@/shared/global-id/modal-id.constants';
 
 interface WsSocketResponse {
 	message: string;
@@ -271,9 +240,18 @@ function CreateFolderModalComponent({
 			)}
 			{type === 'concentrator' && (
 				<>
+					{currentNodeIp && (
+						<TextInput
+							label="IP"
+							placeholder="IP"
+							value={currentNodeIp}
+							disabled
+							mb="md"
+						/>
+					)}
 					<TextInput
-						label="IP"
-						placeholder="IP"
+						label="Новый IP"
+						placeholder="Введите новый IP"
 						{...form.getInputProps('ip')}
 						mb="md"
 					/>
@@ -286,7 +264,7 @@ function CreateFolderModalComponent({
 				</>
 			)}
 			<Button fullWidth type="submit">
-				Создать
+				{id ? 'Обновить' : 'Создать'}
 			</Button>
 		</Box>
 	);
