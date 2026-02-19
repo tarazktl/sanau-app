@@ -1,35 +1,44 @@
 'use client';
 
-import { getUnpolledMeters, downloadUnpolledMetersExcel } from '@/entities/analytics/api/analytic-api';
-import { TReactFC, StyledDataTable } from '@/shared';
+import {
+	downloadUnpolledMetersExcel,
+	getUnpolledMeters,
+} from '@/entities/analytics/api/analytic-api';
+import type { IUnpolledMeter } from '@/entities/analytics/types/analytic-type';
+
 import {
 	Badge,
 	Button,
 	Group,
 	Paper,
 	Select,
-	Stack,
 	Text,
 	ThemeIcon,
 	Tooltip,
 } from '@mantine/core';
-import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import {
 	IconAlertCircle,
 	IconCalendarOff,
 	IconFileExcel,
 	IconFilter,
 } from '@tabler/icons-react';
-import { useParams } from 'next/navigation';
-import { useState } from 'react';
-import { useQueryState } from 'nuqs';
-import { GROUP_BY, GROUP_ID, PERIOD_TYPE } from '@/shared/constants/url-query/analytic-query';
+import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/ru';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import { motion } from 'framer-motion';
 import type { DataTableColumn } from 'mantine-datatable';
-import type { IUnpolledMeter } from '@/entities/analytics/types/analytic-type';
+import { useQueryState } from 'nuqs';
+
+import { useParams } from 'next/navigation';
+
+import { useState } from 'react';
+
+import { StyledDataTable, TReactFC } from '@/shared';
+import {
+	GROUP_BY,
+	GROUP_ID,
+} from '@/shared/constants/url-query/analytic-query';
 
 dayjs.extend(relativeTime);
 dayjs.locale('ru');
@@ -102,6 +111,11 @@ export const UnpolledMeters: TReactFC = () => {
 			),
 		},
 		{
+			accessor: 'ip',
+			title: 'IP',
+			render: (record) => <Text size="sm">{record.ip}</Text>,
+		},
+		{
 			accessor: 'meterType',
 			title: 'Тип счетчика',
 
@@ -115,9 +129,7 @@ export const UnpolledMeters: TReactFC = () => {
 			accessor: 'personalAccount',
 			title: 'Лицевой счет',
 
-			render: (record) => (
-				<Text size="sm">{record.personalAccount}</Text>
-			),
+			render: (record) => <Text size="sm">{record.personalAccount}</Text>,
 		},
 		{
 			accessor: 'fullName',
@@ -168,12 +180,13 @@ export const UnpolledMeters: TReactFC = () => {
 		>
 			<Paper
 				mt={0}
-				mb='md'
+				mb="md"
 				p="lg"
 				radius="lg"
 				withBorder
 				style={{
-					background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%)',
+					background:
+						'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%)',
 					boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
 				}}
 			>
@@ -252,7 +265,8 @@ export const UnpolledMeters: TReactFC = () => {
 								gradient={{ from: '#ff6b6b', to: '#ee5a6f' }}
 								leftSection={<IconCalendarOff size={14} />}
 							>
-								Всего: {data.elementsSize} {data.elementsSize === 1 ? 'счетчик' : 'счетчиков'}
+								Всего: {data.elementsSize}{' '}
+								{data.elementsSize === 1 ? 'счетчик' : 'счетчиков'}
 							</Badge>
 						</Group>
 					</motion.div>
@@ -285,7 +299,7 @@ export const UnpolledMeters: TReactFC = () => {
 						}
 						style={{
 							height: 'auto',
-							minHeight: 300
+							minHeight: 300,
 						}}
 						styles={{
 							header: {
@@ -295,7 +309,6 @@ export const UnpolledMeters: TReactFC = () => {
 								color: 'var(--mantine-color-gray-7)',
 								textTransform: 'uppercase',
 								letterSpacing: '0.5px',
-
 							},
 						}}
 					/>
