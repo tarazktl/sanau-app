@@ -489,9 +489,6 @@ export const ConfigStructureTreeArborist = memo(
 			[openEditModal]
 		);
 
-		// Максимальная глубина для DnD (0 = root, 1 = первый уровень вложенности)
-		const MAX_DND_DEPTH = 2;
-
 		// Кеш для disableDrop — избегаем повторных вычислений
 		const disableDropCache = useRef<WeakMap<object, boolean>>(new WeakMap());
 		const lastDragNodeId = useRef<string | null>(null);
@@ -520,13 +517,6 @@ export const ConfigStructureTreeArborist = memo(
 				// Проверка кеша
 				if (disableDropCache.current.has(parentNode)) {
 					return disableDropCache.current.get(parentNode)!;
-				}
-
-				// Ограничение глубины — главная оптимизация для 20k элементов
-				// level=0 это root, level=1 первые дети и т.д.
-				if (parentNode.level >= MAX_DND_DEPTH) {
-					disableDropCache.current.set(parentNode, true);
-					return true;
 				}
 
 				// Нельзя drop в себя
