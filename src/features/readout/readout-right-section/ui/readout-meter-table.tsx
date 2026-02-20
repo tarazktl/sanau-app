@@ -11,10 +11,10 @@ import {
 } from '@mantine/core';
 import { IconEye, IconEyeOff, IconFilter } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
-import { useContextMenu } from 'mantine-contextmenu';
+import { DataTableSortStatus } from 'mantine-datatable';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 
 import { useEffect, useMemo, useState } from 'react';
 
@@ -22,6 +22,8 @@ import { TMeterStatus } from '@/entities/meter-structure/types/structureType';
 import {
 	getAllReadoutMeterIds,
 	getReadoutMeters,
+	type ReadoutSortColumn,
+	type ReadoutSortDirection,
 } from '@/entities/readout/api';
 import { IReadoutMeter, SearchField } from '@/entities/readout/types';
 import { MeterDetailDrawer } from '@/entities/readout/ui/meter-detail-drawer';
@@ -31,32 +33,68 @@ import { PAGE_SIZE, StyledDataTable, TReactFC } from '@/shared';
 import { useSelectedMetersStore } from '../../readout-detail/lib/selected-meters-store';
 import { useColumns } from '../lib/use-columns.ui';
 
+// UI accessor → API sortColumn (relayStatus в UI = relay в API)
+const SORT_ACCESSOR_TO_API: Record<string, ReadoutSortColumn> = {
+	serialNumber: 'serialNumber',
+	personalAccountNumber: 'personalAccountNumber',
+	lastFixDate: 'lastFixDate',
+	relayStatus: 'relay',
+};
+const VALID_API_SORT = Object.values(SORT_ACCESSOR_TO_API).concat('title') as ReadoutSortColumn[];
+const VALID_DIRECTIONS: ReadoutSortDirection[] = ['asc', 'desc'];
+
+const apiColumnToAccessor = (api: string) => (api === 'relay' ? 'relayStatus' : api);
+
 export const ReadoutMeterTable: TReactFC = () => {
-	const { showContextMenu } = useContextMenu();
-	const { push } = useRouter();
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: string }>();
-	const SCHEMA_VERSION = 'v2';
-	const key = `dynamic-${meterType}-columns:${SCHEMA_VERSION}`;
+	const key = `dynamic-${meterType}-columns:v2`;
 
 	const selectedMeterIdFromStructure = params.get('selectedStructure');
 	const meterStatus = (params.get('meterStatus') || 'ALL') as TMeterStatus;
-
 	const searchText = params.get('searchText') || '';
-	const searchField = (params.get('searchField') ||
-		'serialNumber') as SearchField;
+	const searchField = (params.get('searchField') || 'serialNumber') as SearchField;
+
 	const [queryParams, setQueryParams] = useQueryStates({
 		searchQueryText: parseAsString.withDefault(''),
 		page: parseAsInteger.withDefault(1),
 		recordsPerPage: parseAsInteger.withDefault(PAGE_SIZE),
+		sortColumn: parseAsString.withDefault(''),
+		sortDirection: parseAsString.withDefault(''),
 	});
-	const {
-		columns,
-		rawColumns,
-		columnsToggle,
-		setColumnsToggle,
-		resetColumnsToggle,
-	} = useColumns(key);
+	const { columns, rawColumns, columnsToggle, setColumnsToggle, resetColumnsToggle } =
+		useColumns(key);
+
+	// Сортировка: URL → sortStatus для DataTable
+	const sortStatus: DataTableSortStatus<IReadoutMeter> = useMemo(() => {
+		const apiCol = VALID_API_SORT.includes(queryParams.sortColumn as ReadoutSortColumn)
+			? (queryParams.sortColumn as ReadoutSortColumn)
+			: 'serialNumber';
+		const dir = VALID_DIRECTIONS.includes(queryParams.sortDirection as ReadoutSortDirection)
+			? (queryParams.sortDirection as ReadoutSortDirection)
+			: 'asc';
+		return { columnAccessor: apiColumnToAccessor(apiCol), direction: dir };
+	}, [queryParams.sortColumn, queryParams.sortDirection]);
+
+	const setSortStatus = (status: DataTableSortStatus<IReadoutMeter>) => {
+		const apiCol = SORT_ACCESSOR_TO_API[status.columnAccessor as string];
+		if (apiCol) {
+			setQueryParams({
+				sortColumn: apiCol,
+				sortDirection: status.direction as ReadoutSortDirection,
+				page: 1,
+			});
+		}
+	};
+
+	const apiSortColumn = VALID_API_SORT.includes(queryParams.sortColumn as ReadoutSortColumn)
+		? (queryParams.sortColumn as ReadoutSortColumn)
+		: undefined;
+	const apiSortDirection = VALID_DIRECTIONS.includes(
+		queryParams.sortDirection as ReadoutSortDirection
+	)
+		? (queryParams.sortDirection as ReadoutSortDirection)
+		: undefined;
 
 	// ---- ЗАПРОСЫ ----
 	const { data, isLoading } = useQuery({
@@ -69,6 +107,8 @@ export const ReadoutMeterTable: TReactFC = () => {
 				queryParams.page,
 				meterType,
 				queryParams.recordsPerPage,
+				apiSortColumn,
+				apiSortDirection,
 			],
 		],
 		queryFn: () =>
@@ -82,6 +122,9 @@ export const ReadoutMeterTable: TReactFC = () => {
 				page: queryParams.page,
 				recordsPerPage: queryParams.recordsPerPage,
 				meterType: meterType || '',
+				...(apiSortColumn && apiSortDirection
+					? { sortColumn: apiSortColumn, sortDirection: apiSortDirection }
+					: {}),
 			}),
 	});
 
@@ -355,6 +398,8 @@ export const ReadoutMeterTable: TReactFC = () => {
 					setSelectedMeterId(record.id);
 					openMeterDetailDrawer();
 				}}
+				sortStatus={sortStatus}
+				onSortStatusChange={setSortStatus}
 				rowBackgroundColor={(record: IReadoutMeter) => {
 					// оба флага true
 					if (record?.isMain && record?.isFider) {

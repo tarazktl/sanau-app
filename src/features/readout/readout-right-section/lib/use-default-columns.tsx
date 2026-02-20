@@ -281,6 +281,7 @@ export const useDefaultColumns = () => {
 			{
 				accessor: 'serialNumber',
 				title: 'Серийный номер',
+				sortable: true,
 				draggable: true,
 				toggleable: true,
 				render: ({ serialNumber, title, id, isFider, isMain }) =>
@@ -359,6 +360,7 @@ export const useDefaultColumns = () => {
 						{
 							accessor: 'relayStatus',
 							title: 'Состояние реле',
+							sortable: true,
 							draggable: true,
 							toggleable: true,
 							width: 150,

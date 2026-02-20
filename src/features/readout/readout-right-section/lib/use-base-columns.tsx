@@ -30,7 +30,7 @@ export const useBaseColumns = () => {
 		{
 			accessor: 'personalAccountNumber',
 			title: 'Лицевой счет ',
-
+			sortable: true,
 			draggable: true,
 			toggleable: true,
 			render: (record: IReadoutMeter) => {
@@ -64,7 +64,7 @@ export const useBaseColumns = () => {
 		{
 			accessor: 'lastFixDate',
 			title: 'Посл.активность',
-
+			sortable: true,
 			draggable: true,
 			toggleable: true,
 			render: (record: IReadoutMeter) => {
