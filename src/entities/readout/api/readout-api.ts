@@ -19,6 +19,18 @@ import {
 import { DetailMeterInfo, IReadoutMeter } from '../types/readout-meter-type';
 import { SearchField } from '../types/search-field-types';
 
+const SORT_COLUMNS = [
+	'title',
+	'serialNumber',
+	'personalAccountNumber',
+	'lastFixDate',
+	'relay',
+] as const;
+const SORT_DIRECTIONS = ['asc', 'desc'] as const;
+
+export type ReadoutSortColumn = (typeof SORT_COLUMNS)[number];
+export type ReadoutSortDirection = (typeof SORT_DIRECTIONS)[number];
+
 export const getReadoutMeters = async ({
 	meterId,
 	searchText,
@@ -27,6 +39,8 @@ export const getReadoutMeters = async ({
 	page,
 	recordsPerPage,
 	meterType,
+	sortColumn,
+	sortDirection,
 }: {
 	meterId: string | null;
 	searchText: string;
@@ -34,19 +48,31 @@ export const getReadoutMeters = async ({
 	meterStatus: TMeterStatus;
 	recordsPerPage: number;
 	meterType: TElectricDeviceType | string;
+	sortColumn?: ReadoutSortColumn | null;
+	sortDirection?: ReadoutSortDirection | null;
 } & IPagination): Promise<BaseQueryResponse<IReadoutMeter>> => {
 	const baseApi = await getBaseApi();
+	const params: Record<string, string | number> = {
+		field: searchField,
+		query: searchText,
+		key: meterId || '',
+		status: meterStatus,
+		page,
+		size: recordsPerPage,
+		type: meterType,
+	};
+	if (
+		sortColumn &&
+		SORT_COLUMNS.includes(sortColumn as (typeof SORT_COLUMNS)[number]) &&
+		sortDirection &&
+		SORT_DIRECTIONS.includes(sortDirection as (typeof SORT_DIRECTIONS)[number])
+	) {
+		params.sortColumn = sortColumn;
+		params.sortDirection = sortDirection;
+	}
 	return baseApi('admin-system/group/meter/united/meter/by/key/search', {
 		method: 'GET',
-		params: {
-			field: searchField,
-			query: searchText,
-			key: meterId || '',
-			status: meterStatus,
-			page,
-			size: recordsPerPage,
-			type: meterType,
-		},
+		params,
 	});
 };
 

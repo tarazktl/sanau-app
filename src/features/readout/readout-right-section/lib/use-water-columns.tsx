@@ -178,6 +178,7 @@ export const useWaterColumns = () => {
 		const serialNumberColumn: DataTableColumn<IReadoutMeter> = {
 			accessor: 'serialNumber',
 			title: 'Серийный номер',
+			sortable: true,
 			draggable: true,
 			toggleable: true,
 			render: ({ serialNumber, title, id }) =>
