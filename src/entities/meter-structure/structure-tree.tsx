@@ -139,12 +139,15 @@ export const RCStructureTree = ({
 	defaultCheckedKeys,
 	withMeters = true,
 	height = 200,
+	dndRootElement = null,
 }: {
 	isEditable: boolean;
 	checkable?: boolean;
 	defaultCheckedKeys?: string[];
 	withMeters?: boolean;
 	height?: number;
+	/** Ограничивает DnD дерева этим элементом (react-dnd), чтобы не блокировать DnD в других частях страницы (напр. таблица). */
+	dndRootElement?: HTMLElement | null;
 }) => {
 	const {
 		expandedKeys,
@@ -348,7 +351,7 @@ export const RCStructureTree = ({
 					name:
 						typeof n.title === 'string'
 							? n.title
-							: (n as any).name ?? String(n.key),
+							: ((n as any).name ?? String(n.key)),
 				}));
 
 			setCheckedNodes(selected);
@@ -436,6 +439,7 @@ export const RCStructureTree = ({
 					onActivate={handleActivate}
 					disableDrag={!isEditable}
 					disableDrop={() => true}
+					dndRootElement={dndRootElement}
 				>
 					{renderRow}
 				</Tree>

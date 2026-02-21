@@ -1,5 +1,7 @@
-import { Paper, ScrollAreaAutosize } from '@mantine/core';
+import { Paper } from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
+
+import { useState } from 'react';
 
 import { RCStructureTree } from '@/entities/meter-structure/structure-tree';
 import { StructureTreeSearchBar } from '@/entities/meter-structure/ui/structure-tree-search-bar.ui';
@@ -14,10 +16,12 @@ interface IReadoutLeftSectionProps {
 export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
 	isEditable = false,
 }) => {
-	const { height, width } = useViewportSize();
+	const { height } = useViewportSize();
+	const [treeContainerEl, setTreeContainerEl] = useState<HTMLDivElement | null>(
+		null
+	);
 
 	const origin = typeof window !== 'undefined' ? window.location.origin : '';
-	//http://192.168.1.225:3001
 	const isOjtServer = origin === 'http://192.168.1.225:30011';
 
 	return (
@@ -26,18 +30,24 @@ export const ReadoutLeftSection: TReactFC<IReadoutLeftSectionProps> = ({
 
 			<StructureTreeSearchBar />
 
-			{/* <ScrollAreaAutosize
-				h={'calc(100vh - 320px)'}
-				scrollbarSize={10}
-				scrollHideDelay={0}
-			> */}
-			<RCStructureTree
-				key={'readout-left-section-structure-tree'}
-				withMeters={isOjtServer ? true : false}
-				isEditable={isEditable}
-				height={height - 270}
-			/>
-			{/* </ScrollAreaAutosize> */}
+			{/* dndRootElement ограничивает react-dnd дерева этим div'ом — иначе перетаскивание колонок в таблице справа не работает. */}
+			<div
+				ref={setTreeContainerEl}
+				style={{
+					position: 'relative',
+					overflow: 'hidden',
+					contain: 'layout paint',
+					minHeight: 0,
+				}}
+			>
+				<RCStructureTree
+					key={`readout-left-section-structure-tree-${treeContainerEl ? 'ready' : 'init'}`}
+					withMeters={isOjtServer ? true : false}
+					isEditable={isEditable}
+					height={height - 270}
+					dndRootElement={treeContainerEl}
+				/>
+			</div>
 		</Paper>
 	);
 };
