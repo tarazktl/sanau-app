@@ -103,7 +103,7 @@ export const UnpolledMeters: TReactFC = () => {
 		{
 			accessor: 'serialNumber',
 			title: 'Серийный номер',
-			width: 140,
+			width: 170,
 			render: (record) => (
 				<Text fw={600} c="blue.7" size="sm">
 					{record.serialNumber}
