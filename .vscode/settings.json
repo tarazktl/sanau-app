@@ -52,7 +52,7 @@
 	"workbench.colorTheme": "GitHub Dark",
 	"workbench.iconTheme": "material-icon-theme",
 	"workbench.productIconTheme": "el-vsc-v1-icons",
-	"workbench.activityBar.location": "hidden",
+	// "workbench.activityBar.location": "hidden",
 	"workbench.layoutControl.enabled": false,
 	"workbench.editor.editorActionsLocation": "hidden",
 	"workbench.editor.empty.hint": "hidden",
