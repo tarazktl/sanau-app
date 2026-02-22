@@ -1,34 +1,33 @@
 import { getAllMeters } from "@/entities/analytics/api/analytic-api";
 import { TReactFC } from "@/shared";
 import {
-  ALL_METERS_SELECT_VALUE,
   GROUP_BY,
   GROUP_ID,
-  PERIOD_TYPE,
+  PERIOD_TYPE
 } from "@/shared/constants/url-query/analytic-query";
-import { DonutChart, PieChart } from "@mantine/charts";
+import { DonutChart } from "@mantine/charts";
 import {
   Badge,
   Box,
+  Divider,
   Grid,
   Group,
-  Select,
   Paper,
-  Skeleton,
-  Text,
-  Divider,
-  Stack,
   Progress,
-  Tooltip,
+  Select,
+  Skeleton,
+  Stack,
+  Text,
   ThemeIcon,
+  Tooltip,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
+import { IconChartDonut3, IconDeviceMobileMessage } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
-import { IconChartDonut3, IconDeviceMobileMessage } from "@tabler/icons-react";
-import { motion } from "framer-motion";
 
 const paperSelectItems = [
   {
@@ -79,7 +78,7 @@ export const AllMeters: TReactFC = () => {
   });
 
   const { data: allMeters, isLoading } = useQuery({
-    queryKey: ["allMeters", meterType, periodType, groupBy, groupId],
+      queryKey: ["all-meters-analytic-data", meterType, periodType, groupBy, groupId],
     queryFn: () =>
       getAllMeters({
         type: meterType as string,

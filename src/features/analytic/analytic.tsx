@@ -1,13 +1,27 @@
 import { getAnalytics } from '@/entities/analytics/api/analytic-api';
 
-import { Card, Grid, Group, Paper, Select, Skeleton, Stack } from '@mantine/core';
+import {
+	Card,
+	Center,
+	Grid,
+	Group,
+	Paper,
+	Select,
+	Skeleton,
+	Stack,
+	Text,
+	ThemeIcon,
+} from '@mantine/core';
+import { IconAlertCircle } from '@tabler/icons-react';
 import { useMediaQuery } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { useQueryState } from 'nuqs';
 import { motion } from 'framer-motion';
+import { useQueryState } from 'nuqs';
 
 import { useParams, useRouter } from 'next/navigation';
+
+import { useEffect } from 'react';
 
 import { TReactFC } from '@/shared';
 import {
@@ -18,6 +32,7 @@ import {
 
 import { AllMeters } from './ui/all-meters';
 import { Chart } from './ui/chart';
+import { GroupTreeSelect } from './ui/group-tree-select';
 import { MeterMinMax } from './ui/meter-min-max';
 import { MinMax } from './ui/min-max';
 import { TopMeterTable } from './ui/top-meter-table';
@@ -37,8 +52,20 @@ export const Analytic: TReactFC = () => {
 	const [groupId, setGroupIdQuery] = useQueryState(GROUP_ID, {
 		defaultValue: 'all',
 	});
-	const { data: analyticData, isLoading: isAnalyticLoading } = useQuery({
-		queryKey: ['analyticData', meterType, periodType, groupId],
+
+	// Reset groupId when switching away from group mode
+	useEffect(() => {
+		if (groupBy !== 'group') {
+			setGroupIdQuery('all');
+		}
+	}, [groupBy, setGroupIdQuery]);
+
+	const {
+		data: analyticData,
+		isLoading: isAnalyticLoading,
+		isError: isAnalyticError,
+	} = useQuery({
+		queryKey: ['analyticData', meterType, periodType, groupBy, groupId],
 		queryFn: () =>
 			getAnalytics({
 				type: meterType as string,
@@ -112,63 +139,120 @@ export const Analytic: TReactFC = () => {
 					radius="md"
 				>
 					<Grid columns={12}>
-					<Grid.Col span={4}>
-						<Select
-							variant="filled"
-							data={meterTypeOptions}
-							value={meterType as string}
-							onChange={(value) => {
-								push(`/analytics/${value}`);
+						<Grid.Col
+							span={{
+								base: 12,
+								md: 4,
+								lg: groupBy === 'group' ? 3 : 4,
+								xl: groupBy === 'group' ? 3 : 4,
 							}}
-						/>
-					</Grid.Col>
+						>
+							<Select
+								variant="filled"
+								data={meterTypeOptions}
+								value={meterType as string}
+								onChange={(value) => {
+									push(`/analytics/${value}`);
+								}}
+							/>
+						</Grid.Col>
 
-					<Grid.Col span={4}>
-						<Select
-							variant="filled"
-							data={groupByOptions}
-							value={groupBy as string}
-							onChange={(value) => {
-								setGroupByQuery(value);
+						<Grid.Col
+							span={{
+								base: 12,
+								md: 4,
+								lg: groupBy === 'group' ? 3 : 4,
+								xl: groupBy === 'group' ? 3 : 4,
 							}}
-						/>
-					</Grid.Col>
+						>
+							<Select
+								variant="filled"
+								data={groupByOptions}
+								value={groupBy as string}
+								onChange={(value) => {
+									setGroupByQuery(value);
+								}}
+							/>
+						</Grid.Col>
 
-					<Grid.Col span={4}>
-						<Select
-							variant="filled"
-							data={periodOptions}
-							value={periodType as string}
-							onChange={(value) => {
-								setPeriodTypeQuery(value);
+						<Grid.Col
+							span={{
+								base: 12,
+								md: 4,
+								lg: groupBy === 'group' ? 3 : 4,
+								xl: groupBy === 'group' ? 3 : 4,
 							}}
-						/>
-					</Grid.Col>
+						>
+							<Select
+								variant="filled"
+								data={periodOptions}
+								value={periodType as string}
+								onChange={(value) => {
+									setPeriodTypeQuery(value);
+								}}
+							/>
+						</Grid.Col>
 
-					{/* {groupBy === "group" && (
-            <Grid.Col span={4}>
-              <StructureSelect
-              placeholder="Выберите группу"
-              autoComplete="off"
-              defaultValue={(query.groupId as string) ?? ""}
-              type={(query.meterType as string) ?? "electric"}
-              name="test"
-              value={query.groupId as string}
-              onChange={(value) => {
-                push({
-                  query: {
-                    ...query,
-                    groupId: value,
-                  },
-                });
-              }}
-            />
-            </Grid.Col>
-          )} */}
+						{groupBy === 'group' && (
+							<Grid.Col
+								span={{
+									base: 12,
+									md: 4,
+									lg: groupBy === 'group' ? 3 : 4,
+									xl: groupBy === 'group' ? 3 : 4,
+								}}
+							>
+								<GroupTreeSelect
+									meterType={meterType as string}
+									savedGroupId={groupId}
+									onConfirm={(value) => {
+										setGroupIdQuery(value ?? 'all');
+									}}
+								/>
+							</Grid.Col>
+						)}
 					</Grid>
 				</Paper>
 			</motion.div>
 
+			{isAnalyticError && (
+				<motion.div
+					initial={{ opacity: 0, y: 20 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.4 }}
+				>
+					<Paper
+						p="xl"
+						radius="lg"
+						style={{
+							boxShadow: '0px 5px 20px 0px #0000000D',
+						}}
+					>
+						<Center>
+							<Stack align="center" gap="md">
+								<ThemeIcon
+									variant="light"
+									color="orange"
+									size={56}
+									radius="xl"
+								>
+									<IconAlertCircle size={28} />
+								</ThemeIcon>
+								<Text size="lg" fw={600} ta="center">
+									Аналитика временно недоступна
+								</Text>
+								<Text size="sm" c="dimmed" ta="center" maw={420}>
+									По выбранным параметрам аналитика пока не доступна.
+									Пожалуйста, попробуйте выбрать другую группу или
+									свяжитесь с поддержкой.
+								</Text>
+							</Stack>
+						</Center>
+					</Paper>
+				</motion.div>
+			)}
+
+			{!isAnalyticError && (<>
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -207,22 +291,22 @@ export const Analytic: TReactFC = () => {
 							>
 								<MinMax
 									isBorder={true}
-									date={`${dayjs(analyticData?.total.from).format(
+									date={`${dayjs(analyticData?.total?.from).format(
 										'DD.MM.YYYY'
-									)} - ${dayjs(analyticData?.total.to).format('DD.MM.YYYY')}`}
-									diff={analyticData?.total.total}
+									)} - ${dayjs(analyticData?.total?.to).format('DD.MM.YYYY')}`}
+									diff={analyticData?.total?.total}
 									title={
 										meterType === 'gas' || meterType === 'water'
 											? 'Cуммарное потребление за период'
 											: 'Общий расход '
 									}
 									percentageDirection={
-										analyticData?.total.percentageInfo.percentageDirection
+										analyticData?.total?.percentageInfo?.percentageDirection
 									}
-									percentage={analyticData?.total.percentageInfo.percentage}
+									percentage={analyticData?.total?.percentageInfo?.percentage}
 								/>
 							</Grid.Col>
-							{analyticData.max.meterName !== null && (
+							{analyticData?.max?.meterName !== null && (
 								<Grid.Col
 									span={{
 										base: 12,
@@ -233,22 +317,22 @@ export const Analytic: TReactFC = () => {
 								>
 									<MinMax
 										isBorder={true}
-										date={dayjs(analyticData?.max.date).format('DD.MM.YYYY')}
-										diff={analyticData?.max.diff}
+										date={dayjs(analyticData?.max?.date).format('DD.MM.YYYY')}
+										diff={analyticData?.max?.diff}
 										title={
 											meterType === 'gas' || meterType === 'water'
 												? 'Максимальное потребление'
 												: 'Максимальный расход'
 										}
 										percentageDirection={
-											analyticData?.max.percentageInfo.percentageDirection
+											analyticData?.max?.percentageInfo?.percentageDirection
 										}
-										percentage={analyticData?.max.percentageInfo.percentage}
+										percentage={analyticData?.max?.percentageInfo?.percentage}
 									/>
 								</Grid.Col>
 							)}
 
-							{analyticData.min.meterName !== null && (
+							{analyticData?.min?.meterName !== null && (
 								<Grid.Col
 									span={{
 										base: 12,
@@ -259,17 +343,17 @@ export const Analytic: TReactFC = () => {
 								>
 									<MinMax
 										isBorder={true}
-										date={dayjs(analyticData?.min.date).format('DD.MM.YYYY')}
-										diff={analyticData?.min.diff}
+										date={dayjs(analyticData?.min?.date).format('DD.MM.YYYY')}
+										diff={analyticData?.min?.diff}
 										title={
 											meterType === 'gas' || meterType === 'water'
 												? 'Минимальное потребление'
 												: 'Минимальный расход'
 										}
 										percentageDirection={
-											analyticData?.min.percentageInfo.percentageDirection
+											analyticData?.min?.percentageInfo?.percentageDirection
 										}
-										percentage={analyticData?.min.percentageInfo.percentage}
+										percentage={analyticData?.min?.percentageInfo?.percentage}
 									/>
 								</Grid.Col>
 							)}
@@ -331,73 +415,79 @@ export const Analytic: TReactFC = () => {
 						) : analyticData ? (
 							isMobile ? (
 								<Group gap={20} wrap="nowrap">
-									{analyticData.max.meterName !== null && (
+									{analyticData?.max?.meterName !== null && (
 										<MeterMinMax
-											meterName={analyticData?.max.meterName}
-											meterType={analyticData?.max.meterType}
+											meterName={analyticData?.max?.meterName}
+											meterType={analyticData?.max?.meterType}
 											percentageDirection={
-												analyticData?.max.percentageInfo.percentageDirection
+												analyticData?.max?.percentageInfo?.percentageDirection
 											}
 											title={
 												meterType === 'gas' || meterType === 'water'
 													? 'Прибор с максимальным потреблением '
 													: 'Cчетчик с максимальным расходом'
 											}
-											percentage={analyticData?.max.percentageInfo.percentage}
+											percentage={analyticData?.max?.percentageInfo?.percentage}
 										/>
 									)}
-									{analyticData?.min.meterName !== null && (
+									{analyticData?.min?.meterName !== null && (
 										<MeterMinMax
-											meterName={analyticData?.min.meterName}
-											meterType={analyticData?.min.meterType}
+											meterName={analyticData?.min?.meterName}
+											meterType={analyticData?.min?.meterType}
 											percentageDirection={
-												analyticData?.min.percentageInfo.percentageDirection
+												analyticData?.min?.percentageInfo?.percentageDirection
 											}
 											title={
 												meterType === 'gas' || meterType === 'water'
 													? 'Прибор с наименьшим потреблением '
 													: 'Cчетчик с минимальным расходом'
 											}
-											percentage={analyticData?.min.percentageInfo.percentage}
+											percentage={analyticData?.min?.percentageInfo?.percentage}
 										/>
 									)}
 								</Group>
 							) : (
-								<Card style={{
-									height: '100%'
-								}}>
-								<Stack gap={20}>
-									{analyticData.max.meterName !== null && (
-										<MeterMinMax
-											meterName={analyticData?.max.meterName}
-											meterType={analyticData?.max.meterType}
-											percentageDirection={
-												analyticData?.max.percentageInfo.percentageDirection
-											}
-											title={
-												meterType === 'gas' || meterType === 'water'
-													? 'Прибор с максимальным потреблением '
-													: 'Cчетчик с максимальным расходом'
-											}
-											percentage={analyticData?.max.percentageInfo.percentage}
-										/>
-									)}
-									{analyticData?.min.meterName !== null && (
-										<MeterMinMax
-											meterName={analyticData?.min.meterName}
-											meterType={analyticData?.min.meterType}
-											percentageDirection={
-												analyticData?.min.percentageInfo.percentageDirection
-											}
-											title={
-												meterType === 'gas' || meterType === 'water'
-													? 'Прибор с наименьшим потреблением '
-													: 'Cчетчик с минимальным расходом'
-											}
-											percentage={analyticData?.min.percentageInfo.percentage}
-										/>
-									)}
-								</Stack>
+								<Card
+									style={{
+										height: '100%',
+									}}
+								>
+									<Stack gap={20}>
+										{analyticData?.max?.meterName !== null && (
+											<MeterMinMax
+												meterName={analyticData?.max?.meterName}
+												meterType={analyticData?.max?.meterType}
+												percentageDirection={
+													analyticData?.max?.percentageInfo?.percentageDirection
+												}
+												title={
+													meterType === 'gas' || meterType === 'water'
+														? 'Прибор с максимальным потреблением '
+														: 'Cчетчик с максимальным расходом'
+												}
+												percentage={
+													analyticData?.max?.percentageInfo?.percentage
+												}
+											/>
+										)}
+										{analyticData?.min?.meterName !== null && (
+											<MeterMinMax
+												meterName={analyticData?.min?.meterName}
+												meterType={analyticData?.min?.meterType}
+												percentageDirection={
+													analyticData?.min?.percentageInfo?.percentageDirection
+												}
+												title={
+													meterType === 'gas' || meterType === 'water'
+														? 'Прибор с наименьшим потреблением '
+														: 'Cчетчик с минимальным расходом'
+												}
+												percentage={
+													analyticData?.min?.percentageInfo?.percentage
+												}
+											/>
+										)}
+									</Stack>
 								</Card>
 							)
 						) : null}
@@ -417,7 +507,6 @@ export const Analytic: TReactFC = () => {
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.5, delay: 0.5 }}
-
 			>
 				<UnpolledMeters />
 			</motion.div>
@@ -429,8 +518,7 @@ export const Analytic: TReactFC = () => {
 			>
 				<Chart />
 			</motion.div>
-
-
+			</>)}
 		</>
 	);
 };

@@ -27,7 +27,7 @@ export const TopMeterTable: TReactFC = () => {
   });
 
   const { data: topMeters, isLoading } = useQuery({
-    queryKey: ["top-meters", meterType, periodType, groupBy, groupId],
+    queryKey: ["top-meter-table-analytic-data", meterType, periodType, groupBy, groupId],
     queryFn: () =>
       getTopMeters({
         type: meterType as string,
