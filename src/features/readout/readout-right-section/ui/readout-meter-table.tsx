@@ -39,7 +39,7 @@ const SORT_ACCESSOR_TO_API: Record<string, ReadoutSortColumn> = {
 	personalAccountNumber: 'personalAccountNumber',
 	lastFixDate: 'lastFixDate',
 	relayStatus: 'relay',
-	status: 'isActive',
+	isActive: 'isActive',
 };
 const VALID_API_SORT = Object.values(SORT_ACCESSOR_TO_API).concat(
 	'title'
@@ -52,7 +52,7 @@ const apiColumnToAccessor = (api: string) =>
 export const ReadoutMeterTable: TReactFC = () => {
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: string }>();
-	const key = `dynamic-${meterType}-columns:v4`;
+	const key = `dynamic-${meterType}-columns:v5`;
 
 	const selectedMeterIdFromStructure = params.get('selectedStructure');
 	const meterStatus = (params.get('meterStatus') || 'ALL') as TMeterStatus;
