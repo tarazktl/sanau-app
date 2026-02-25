@@ -33,6 +33,7 @@
 
 .header th :global(.mantine-datatable-header-cell-sortable-icon) {
 	color: #0b1381;
+	margin-right: 6px;
 }
 
 .header th :global(.mantine-datatable-header-cell-sortable-icon) svg,
@@ -45,6 +46,7 @@
 .header th :global(.mantine-datatable-header-cell-sortable-unsorted-icon) {
 	color: #2c313a;
 	opacity: 0.6;
+	margin-right: 6px;
 }
 
 .header

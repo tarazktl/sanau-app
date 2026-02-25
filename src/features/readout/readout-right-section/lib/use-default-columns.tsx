@@ -112,6 +112,22 @@ import { useBaseColumns } from './use-base-columns';
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
 // ── утилиты для безопасного диапазона
 const isValidIso = (v?: string | null) =>
 	!!v && !Number.isNaN(new Date(v).getTime());
@@ -311,6 +327,7 @@ export const useDefaultColumns = () => {
 				title: 'IP адрес',
 				draggable: true,
 				toggleable: true,
+				// width: 180,
 				render: ({ ip }: { ip: string | null }) => {
 					if (!ip) {
 						return <Text fz={13}>-</Text>;
@@ -363,7 +380,7 @@ export const useDefaultColumns = () => {
 							sortable: true,
 							draggable: true,
 							toggleable: true,
-							width: 150,
+							width: 200,
 							render: ({ relay }: { relay: boolean | null }) => (
 								<CustomBadge
 									label={

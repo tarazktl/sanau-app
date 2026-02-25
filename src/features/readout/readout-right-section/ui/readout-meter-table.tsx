@@ -20,10 +20,10 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { TMeterStatus } from '@/entities/meter-structure/types/structureType';
 import {
-	getAllReadoutMeterIds,
-	getReadoutMeters,
 	type ReadoutSortColumn,
 	type ReadoutSortDirection,
+	getAllReadoutMeterIds,
+	getReadoutMeters,
 } from '@/entities/readout/api';
 import { IReadoutMeter, SearchField } from '@/entities/readout/types';
 import { MeterDetailDrawer } from '@/entities/readout/ui/meter-detail-drawer';
@@ -40,20 +40,24 @@ const SORT_ACCESSOR_TO_API: Record<string, ReadoutSortColumn> = {
 	lastFixDate: 'lastFixDate',
 	relayStatus: 'relay',
 };
-const VALID_API_SORT = Object.values(SORT_ACCESSOR_TO_API).concat('title') as ReadoutSortColumn[];
+const VALID_API_SORT = Object.values(SORT_ACCESSOR_TO_API).concat(
+	'title'
+) as ReadoutSortColumn[];
 const VALID_DIRECTIONS: ReadoutSortDirection[] = ['asc', 'desc'];
 
-const apiColumnToAccessor = (api: string) => (api === 'relay' ? 'relayStatus' : api);
+const apiColumnToAccessor = (api: string) =>
+	api === 'relay' ? 'relayStatus' : api;
 
 export const ReadoutMeterTable: TReactFC = () => {
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: string }>();
-	const key = `dynamic-${meterType}-columns:v2`;
+	const key = `dynamic-${meterType}-columns:v4`;
 
 	const selectedMeterIdFromStructure = params.get('selectedStructure');
 	const meterStatus = (params.get('meterStatus') || 'ALL') as TMeterStatus;
 	const searchText = params.get('searchText') || '';
-	const searchField = (params.get('searchField') || 'serialNumber') as SearchField;
+	const searchField = (params.get('searchField') ||
+		'serialNumber') as SearchField;
 
 	const [queryParams, setQueryParams] = useQueryStates({
 		searchQueryText: parseAsString.withDefault(''),
@@ -62,15 +66,24 @@ export const ReadoutMeterTable: TReactFC = () => {
 		sortColumn: parseAsString.withDefault(''),
 		sortDirection: parseAsString.withDefault(''),
 	});
-	const { columns, rawColumns, columnsToggle, setColumnsToggle, resetColumnsToggle } =
-		useColumns(key);
+	const {
+		columns,
+		rawColumns,
+		columnsToggle,
+		setColumnsToggle,
+		resetColumnsToggle,
+	} = useColumns(key);
 
 	// Сортировка: URL → sortStatus для DataTable
 	const sortStatus: DataTableSortStatus<IReadoutMeter> = useMemo(() => {
-		const apiCol = VALID_API_SORT.includes(queryParams.sortColumn as ReadoutSortColumn)
+		const apiCol = VALID_API_SORT.includes(
+			queryParams.sortColumn as ReadoutSortColumn
+		)
 			? (queryParams.sortColumn as ReadoutSortColumn)
 			: 'serialNumber';
-		const dir = VALID_DIRECTIONS.includes(queryParams.sortDirection as ReadoutSortDirection)
+		const dir = VALID_DIRECTIONS.includes(
+			queryParams.sortDirection as ReadoutSortDirection
+		)
 			? (queryParams.sortDirection as ReadoutSortDirection)
 			: 'asc';
 		return { columnAccessor: apiColumnToAccessor(apiCol), direction: dir };
@@ -87,7 +100,9 @@ export const ReadoutMeterTable: TReactFC = () => {
 		}
 	};
 
-	const apiSortColumn = VALID_API_SORT.includes(queryParams.sortColumn as ReadoutSortColumn)
+	const apiSortColumn = VALID_API_SORT.includes(
+		queryParams.sortColumn as ReadoutSortColumn
+	)
 		? (queryParams.sortColumn as ReadoutSortColumn)
 		: undefined;
 	const apiSortDirection = VALID_DIRECTIONS.includes(
@@ -379,7 +394,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 						</Group>
 					</>
 				)}
-				fetching={isLoading}
+				//fetching={isLoading}
 				pinLastColumn
 				highlightOnHover
 				storeColumnsKey={key}
