@@ -1,32 +1,55 @@
 .wrapper {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--mantine-radius-sm);
-  margin-bottom: 0px;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: var(--mantine-radius-sm);
+	margin-bottom: 0px;
 }
 
 .header {
-  color: #667085;
-  height: 44px;
+	color: #667085;
+	height: 44px;
 }
 
 .header tr th {
-  font-size: 12px;
-  font-weight: 500;
-  background-color: var(--mantine-color-gray-0);
-  border-bottom: 1px solid var(--mantine-color-gray-3);
+	font-size: 12px;
+	font-weight: 500;
+	background-color: var(--mantine-color-gray-0);
+	border-bottom: 1px solid var(--mantine-color-gray-3);
 }
 
 .table tr td {
-  min-height: 44px;
-  height: 44px;
-  color: var(--mantine-color-myGray-9);
+	min-height: 44px;
+	height: 44px;
+	color: var(--mantine-color-myGray-9);
 }
 
-.pagination button[data-active="true"] {
-  color: var(--mantine-black);
-  border: transparent;
-  background: var(--mantine-color-gray-0);
+.pagination button[data-active='true'] {
+	color: var(--mantine-black);
+	border: transparent;
+	background: var(--mantine-color-gray-0);
+}
+
+.header th :global(.mantine-datatable-header-cell-sortable-icon) {
+	color: #0b1381;
+}
+
+.header th :global(.mantine-datatable-header-cell-sortable-icon) svg,
+.header th :global(.mantine-datatable-header-cell-sortable-unsorted-icon) svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.5;
+}
+
+.header th :global(.mantine-datatable-header-cell-sortable-unsorted-icon) {
+	color: #2c313a;
+	opacity: 0.6;
+}
+
+.header
+	th:global(.mantine-datatable-header-cell-sortable):hover
+	:global(.mantine-datatable-header-cell-sortable-unsorted-icon) {
+	opacity: 1;
+	color: #0b1381;
 }
