@@ -14,6 +14,7 @@ export const useBaseColumns = () => {
 			title: 'Статус',
 			draggable: true,
 			toggleable: true,
+			sortable: true,
 			render: ({ isActive }) => {
 				return (
 					<Box w={100}>

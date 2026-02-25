@@ -25,6 +25,7 @@ const SORT_COLUMNS = [
 	'personalAccountNumber',
 	'lastFixDate',
 	'relay',
+	'isActive',
 ] as const;
 const SORT_DIRECTIONS = ['asc', 'desc'] as const;
 
@@ -95,7 +96,7 @@ export const getAllReadoutMeterIds = async ({
 
 export const getMeterInfo = async (
 	meterId: string | null,
-	type: string | null,
+	type: string | null
 ): Promise<DetailMeterInfo> => {
 	const baseApi = await getBaseApi();
 	return baseApi('read-data/info', {
