@@ -374,7 +374,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 				noRecordsText="По вашему запросу ничего не найдено"
 				onPageChange={(p) => setQueryParams({ page: p })}
 				onRecordsPerPageChange={(p: number) =>
-					setQueryParams({ recordsPerPage: p })
+					setQueryParams({ recordsPerPage: p, page: 1 })
 				}
 				recordsPerPage={queryParams.recordsPerPage}
 				recordsPerPageOptions={
