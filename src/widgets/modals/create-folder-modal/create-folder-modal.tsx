@@ -176,6 +176,8 @@ function CreateFolderModalComponent({
 				type: type ?? 'folder',
 				parentId: parentId ?? null,
 				deviceTypeCode: deviceTypeCode ?? '',
+				ip: values.ip,
+				port: values.port,
 			});
 		} else {
 			await createFolderMutation({
