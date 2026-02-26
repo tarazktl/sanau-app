@@ -395,7 +395,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 						</Group>
 					</>
 				)}
-				//fetching={isLoading}
+				fetching={isLoading}
 				pinLastColumn
 				highlightOnHover
 				storeColumnsKey={key}
