@@ -3,29 +3,42 @@
 import { Box, Group, Menu, Text, ThemeIcon } from '@mantine/core';
 import {
 	IconBolt,
+	IconBuildings,
 	IconDotsVertical,
 	IconDroplet,
 	IconFlame,
 	IconFolder,
-	IconMap,
 	IconPlus,
 	IconPointFilled,
 	IconTemperatureSun,
 	IconTransformPoint,
 	IconTrash,
 } from '@tabler/icons-react';
+
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { NodeRendererProps } from 'react-arborist';
 
 import { OptionsMenuButton } from '@/shared';
+
 import type { IConfigType } from '../types/configuration-type';
+
 import { Caret } from './IconCaret';
 
 // Icon configuration for all structure types
-const getStructureIcon = (iconType: string | null | undefined): React.ReactNode => {
-	const iconConfig: Record<string, { icon: React.ReactNode; variant: 'light' | 'gradient'; color?: string; gradient?: { from: string; to: string } }> = {
+const getStructureIcon = (
+	iconType: string | null | undefined
+): React.ReactNode => {
+	const iconConfig: Record<
+		string,
+		{
+			icon: React.ReactNode;
+			variant: 'light' | 'gradient';
+			color?: string;
+			gradient?: { from: string; to: string };
+		}
+	> = {
 		map: {
-			icon: <IconMap size={14} />,
+			icon: <IconBuildings size={14} />,
 			variant: 'light',
 			color: 'blue',
 		},
@@ -65,7 +78,12 @@ const getStructureIcon = (iconType: string | null | undefined): React.ReactNode 
 
 	if (config.variant === 'gradient' && config.gradient) {
 		return (
-			<ThemeIcon variant="gradient" gradient={config.gradient} size={22} radius="sm">
+			<ThemeIcon
+				variant="gradient"
+				gradient={config.gradient}
+				size={22}
+				radius="sm"
+			>
 				{config.icon}
 			</ThemeIcon>
 		);
@@ -114,7 +132,16 @@ type RowProps = NodeRendererProps<IConfigType> & {
 const DROP_HIGHLIGHT_DELAY = 80;
 
 function RowImpl(props: RowProps) {
-	const { node, style, dragHandle, selectedKey, onAddGroup, onDeleteNode, onEditGroup, isMatch = false } = props;
+	const {
+		node,
+		style,
+		dragHandle,
+		selectedKey,
+		onAddGroup,
+		onDeleteNode,
+		onEditGroup,
+		isMatch = false,
+	} = props;
 	const s = node.data;
 	const nodeKey = s.key;
 	const isGroup = s.isGroup;
@@ -169,7 +196,13 @@ function RowImpl(props: RowProps) {
 
 	// Авто-раскрытие при drag-hover
 	useEffect(() => {
-		if (!node.isInternal || node.isOpen || !node.willReceiveDrop || !hasChildren) return;
+		if (
+			!node.isInternal ||
+			node.isOpen ||
+			!node.willReceiveDrop ||
+			!hasChildren
+		)
+			return;
 		const t = setTimeout(() => node.open(), 500);
 		return () => clearTimeout(t);
 	}, [node, hasChildren]);
@@ -178,12 +211,22 @@ function RowImpl(props: RowProps) {
 
 	return (
 		<div style={rowStyle} onClick={(e) => node.handleClick(e)}>
-			<span ref={dragHandle} style={dragHandleStyle} onMouseDown={stopPropagation} aria-label="Drag" title="Перетащить">
+			<span
+				ref={dragHandle}
+				style={dragHandleStyle}
+				onMouseDown={stopPropagation}
+				aria-label="Drag"
+				title="Перетащить"
+			>
 				⋮⋮
 			</span>
 
 			{node.isInternal && isGroup && (
-				<Caret open={node.isOpen} hasChildren={hasChildren} onToggle={() => node.toggle()} />
+				<Caret
+					open={node.isOpen}
+					hasChildren={hasChildren}
+					onToggle={() => node.toggle()}
+				/>
 			)}
 
 			<Group wrap="nowrap" gap={6} style={textContainerStyle} py={3}>
@@ -199,14 +242,22 @@ function RowImpl(props: RowProps) {
 				</Text>
 			</Group>
 
-			<Group gap={0} wrap="nowrap" onClick={stopPropagation} onMouseDown={stopPropagation}>
+			<Group
+				gap={0}
+				wrap="nowrap"
+				onClick={stopPropagation}
+				onMouseDown={stopPropagation}
+			>
 				{isGroup && (
 					<OptionsMenuButton
 						trigger="click"
 						buttonSize="sm"
 						icon={<IconPlus size={14} />}
 						menuItems={
-							<Menu.Item leftSection={<IconFolder size={16} />} onClick={() => onAddGroup(nodeKey)}>
+							<Menu.Item
+								leftSection={<IconFolder size={16} />}
+								onClick={() => onAddGroup(nodeKey)}
+							>
 								Добавить подгруппу
 							</Menu.Item>
 						}
@@ -218,7 +269,9 @@ function RowImpl(props: RowProps) {
 					icon={<IconDotsVertical size={14} />}
 					menuItems={
 						<>
-							<Menu.Item onClick={() => onEditGroup(s.title, nodeKey, s.icon ?? null)}>
+							<Menu.Item
+								onClick={() => onEditGroup(s.title, nodeKey, s.icon ?? null)}
+							>
 								Редактировать
 							</Menu.Item>
 							<Menu.Item

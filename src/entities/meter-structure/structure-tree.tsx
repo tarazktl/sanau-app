@@ -150,8 +150,6 @@ export const RCStructureTree = ({
 	dndRootElement?: HTMLElement | null;
 }) => {
 	const {
-		expandedKeys,
-		setExpandedKeys,
 		checkedKeys,
 		setCheckedKeys,
 		setCheckedNodes,
@@ -214,18 +212,11 @@ export const RCStructureTree = ({
 	// Auto expand on search
 	useEffect(() => {
 		if (queryParams.searchQueryText.length > 0 && searchData) {
-			const extractKeys = (nodes: IStructure[]): string[] =>
-				nodes.reduce((acc, node) => {
-					acc.push(node.key.toString());
-					if (node.children) {
-						acc = acc.concat(extractKeys(node.children));
-					}
-					return acc;
-				}, [] as string[]);
-			const keysToExpand = extractKeys(searchData);
-			setExpandedKeys(keysToExpand);
+			setTimeout(() => {
+				treeRef.current?.openAll();
+			}, 0);
 		}
-	}, [queryParams.searchQueryText, searchData, setExpandedKeys]);
+	}, [queryParams.searchQueryText, searchData]);
 
 	// Load children
 	const handleLoadChildren = useCallback(
