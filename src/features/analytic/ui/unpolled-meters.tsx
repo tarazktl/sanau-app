@@ -16,6 +16,7 @@ import {
 	ThemeIcon,
 	Tooltip,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import {
 	IconAlertCircle,
 	IconCalendarOff,
@@ -55,6 +56,8 @@ export const UnpolledMeters: TReactFC = () => {
 	const { meterType } = useParams();
 	const [page, setPage] = useState(1);
 	const [localPeriodType, setLocalPeriodType] = useState('week');
+
+	const isMobile = useMediaQuery('(max-width: 768px)');
 
 	const [groupBy] = useQueryState(GROUP_BY, { defaultValue: 'meter' });
 	const [groupId] = useQueryState(GROUP_ID, { defaultValue: 'all' });
@@ -197,7 +200,7 @@ export const UnpolledMeters: TReactFC = () => {
 					transition={{ duration: 0.4, delay: 0.1 }}
 				>
 					<Group justify="space-between" mb="lg">
-						<Group gap="sm">
+						<Group gap="sm" wrap="nowrap">
 							<ThemeIcon
 								variant="gradient"
 								gradient={{ from: '#ff6b6b', to: '#ee5a6f' }}
@@ -210,9 +213,11 @@ export const UnpolledMeters: TReactFC = () => {
 								<Text fw={700} size="lg" c="gray.8">
 									Неопрошенные счетчики
 								</Text>
-								<Text size="sm" c="dimmed">
-									Счетчики без данных за выбранный период
-								</Text>
+								{!isMobile && (
+									<Text size="sm" c="dimmed">
+										Счетчики без данных за выбранный период
+									</Text>
+								)}
 							</div>
 						</Group>
 
@@ -226,8 +231,8 @@ export const UnpolledMeters: TReactFC = () => {
 										setPage(1); // Reset to first page
 									}
 								}}
+								w={isMobile ? '100%' : 220}
 								leftSection={<IconFilter size={16} />}
-								w={220}
 								styles={{
 									input: {
 										borderRadius: 8,
@@ -237,6 +242,7 @@ export const UnpolledMeters: TReactFC = () => {
 							/>
 							<Tooltip label="Скачать Excel">
 								<Button
+									w={isMobile ? '100%' : 130}
 									leftSection={<IconFileExcel size={18} />}
 									variant="light"
 									color="green"

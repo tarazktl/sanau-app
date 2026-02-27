@@ -2,6 +2,7 @@ import { getChart } from '@/entities/analytics/api/analytic-api';
 
 import { AreaChart } from '@mantine/charts';
 import { Group, Paper, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconChartDots, IconChartLine } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -41,6 +42,8 @@ export const Chart: TReactFC = () => {
 		enabled: !!meterType,
 	});
 
+	const isMobile = useMediaQuery('(max-width: 768px)');
+
 	return (
 		<motion.div
 			initial={{ opacity: 0, y: 20 }}
@@ -57,7 +60,7 @@ export const Chart: TReactFC = () => {
 					border: '1px solid var(--mantine-color-gray-2)',
 				}}
 			>
-				<Group gap="sm" mb={20}>
+				<Group gap="sm" mb={isMobile ? 0 : 20} wrap="nowrap">
 					<ThemeIcon
 						variant="gradient"
 						gradient={{ from: '#4facfe', to: '#00f2fe' }}
@@ -72,9 +75,11 @@ export const Chart: TReactFC = () => {
 								? 'График суммарного потребления за период'
 								: 'Расход активной энергии +'}
 						</Text>
-						<Text fz={12} c="dimmed">
-							Динамика изменений
-						</Text>
+						{!isMobile && (
+							<Text fz={12} c="dimmed">
+								Динамика изменений
+							</Text>
+						)}
 					</div>
 				</Group>
 
