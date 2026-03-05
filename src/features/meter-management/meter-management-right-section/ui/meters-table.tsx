@@ -225,7 +225,7 @@ export const MetersTable: TReactFC = () => {
 		deleteMeterMutation({
 			id,
 			deviceTypeCode: directDeviceTypeCode,
-			isDirect: directDeviceTypeCode === 'uspd',
+			isDirect: directDeviceTypeCode === 'uspd' || directDeviceTypeCode === 'dlms-uspd',
 		});
 	};
 
@@ -432,8 +432,7 @@ export const MetersTable: TReactFC = () => {
 										>
 											Деактивировать
 										</Menu.Item>
-										{(meterType === 'water' ||
-											directDeviceTypeCode === 'uspd') && (
+										{
 											<Menu.Item
 												key="delete-meter"
 												leftSection={<IconTrash size={18} />}
@@ -441,7 +440,7 @@ export const MetersTable: TReactFC = () => {
 											>
 												Удалить
 											</Menu.Item>
-										)}
+										}
 									</>
 								}
 							/>
