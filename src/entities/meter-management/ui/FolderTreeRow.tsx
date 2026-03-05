@@ -227,7 +227,7 @@ function RowImpl(props: RowProps) {
 				updateId: 'delete-folder',
 				notificationProps: {
 					title: 'Успешно',
-					message: 'Папка удалена',
+					// message: 'Папка удалена',
 				},
 			});
 			removeNode(s.id);
@@ -240,25 +240,54 @@ function RowImpl(props: RowProps) {
 				updateId: 'delete-folder',
 				notificationProps: {
 					title: 'Ошибка',
-					message: error.message ?? 'Ошибка при удалении папки',
+					message: error.message ?? 'Ошибка при удалении ',
 				},
 			});
 		},
 	});
 
+	const deleteTilte = () => {
+		switch (s.type) {
+			case 'folder':
+				return 'Удалить папку';
+			case 'concentrator':
+				if (s.deviceTypeCode === 'uspd') {
+					return 'Удалить УСПД';
+				}
+				if (s.deviceTypeCode === 'dlms-uspd') {
+					return 'Удалить DLMS УСПД';
+				}
+				return 'Удалить концентратор';
+			default:
+				return 'Удалить папку';
+		}
+	};
+
+	const deleteMessage = () => {
+		switch (s.type) {
+			case 'folder':
+				return 'Вы уверены, что хотите удалить папку?';
+			case 'concentrator':
+				return 'Вы уверены, что хотите удалить концентратор?';
+			default:
+				return 'Вы уверены, что хотите удалить папку?';
+		}
+	};
+
 	const openConfirmDeleteModal = () => {
 		openConfirmModal({
-			title: 'Удалить папку',
-			children: 'Вы уверены, что хотите удалить папку?',
+			title: deleteTilte(),
+			children: deleteMessage(),
 			labels: {
 				confirm: 'Удалить',
 				cancel: 'Отменить',
 			},
+
 			onConfirm: () => {
 				showLoadingNotification({
 					notificationProps: {
 						id: 'delete-folder',
-						title: 'Удаление папки',
+						title: deleteTilte(),
 						message: 'Пожалуйста, подождите...',
 					},
 				});
