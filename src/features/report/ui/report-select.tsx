@@ -14,7 +14,7 @@ import { useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { getReports } from '@/entities/report/api/report-api';
 
@@ -25,8 +25,12 @@ export const ReportSelect: TReactFC = () => {
 	const { meterType } = useParams();
 
 	const [reportType, setReportType] = useQueryState(REPORT_TYPE);
+	const [search, setSearch] = useState('');
 	const store = useCombobox({
-		onDropdownClose: () => store.resetSelectedOption(),
+		onDropdownClose: () => {
+			store.resetSelectedOption();
+			setSearch('');
+		},
 	});
 
 	const { data, isLoading } = useQuery({
@@ -59,15 +63,20 @@ export const ReportSelect: TReactFC = () => {
 		},
 	];
 
+	const filteredData = useMemo(() => {
+		if (!data) return [];
+		if (!search.trim()) return data;
+		const q = search.trim().toLowerCase();
+		return data.filter((d) => d.description.toLowerCase().includes(q));
+	}, [data, search]);
+
 	const options = useMemo(() => {
-		return (
-			data?.map((d) => (
-				<Combobox.Option key={d.value} value={d.value}>
-					{d.description}
-				</Combobox.Option>
-			)) ?? []
-		);
-	}, [data]);
+		return filteredData.map((d) => (
+			<Combobox.Option key={d.value} value={d.value}>
+				{d.description}
+			</Combobox.Option>
+		));
+	}, [filteredData]);
 
 	const handleChange = (value: string | null) => {
 		if (value === null) {
@@ -127,24 +136,29 @@ export const ReportSelect: TReactFC = () => {
 			</Combobox.Target>
 
 			<Combobox.Dropdown>
+				<Combobox.Search
+					value={search}
+					onChange={(e) => setSearch(e.currentTarget.value)}
+					placeholder="Поиск отчёта..."
+				/>
+
 				{/* ВСЕГДА видимый скролл */}
 				<ScrollArea
-					h={'auto'} // фикс. высота
-					type="always" // скроллбар показывается всегда
+					h={'auto'}
+					type="always"
 					scrollbarSize={8}
 					styles={{
 						viewport: {
-							// подстраховка для браузеров, где нужен 'scroll'
 							overflowY: 'scroll',
 							maxHeight: 340,
 						},
 					}}
 				>
 					<Combobox.Options>
-						{mockTwoDaysOptions.length ? (
+						{options.length > 0 ? (
 							options
 						) : (
-							<Combobox.Empty>Нет данных</Combobox.Empty>
+							<Combobox.Empty>Ничего не найдено</Combobox.Empty>
 						)}
 					</Combobox.Options>
 				</ScrollArea>

@@ -140,6 +140,7 @@ export const RCStructureTree = ({
 	withMeters = true,
 	height = 200,
 	dndRootElement = null,
+	selectionMode: selectionModeProp,
 }: {
 	isEditable: boolean;
 	checkable?: boolean;
@@ -148,12 +149,17 @@ export const RCStructureTree = ({
 	height?: number;
 	/** Ограничивает DnD дерева этим элементом (react-dnd), чтобы не блокировать DnD в других частях страницы (напр. таблица). */
 	dndRootElement?: HTMLElement | null;
+	/** Режим выбора: 'cascade' — чекбоксы с каскадом, 'individual' — чекбоксы без каскада (каждый узел отдельно) */
+	selectionMode?: 'cascade' | 'individual';
 }) => {
 	const {
 		checkedKeys,
 		setCheckedKeys,
 		setCheckedNodes,
+		selectionMode: selectionModeStore,
 	} = useTreeStore();
+
+	const selectionMode = selectionModeProp ?? selectionModeStore;
 
 	const { meterType } = useParams();
 	const queryClient = useQueryClient();
@@ -312,25 +318,37 @@ export const RCStructureTree = ({
 	// Handle checkbox
 	const handleCheck = useCallback(
 		(key: string, checked: boolean) => {
-			const next = new Set((checkedKeys || []).map(String));
-			const node = findNodeByKey(displayTree, key);
-			const hasLoadedChildren = !!node?.children?.length;
+			let nextArr: string[];
 
-			if (hasLoadedChildren) {
-				const descendants = collectDescendantKeys(node!);
-				if (checked) {
-					next.add(key);
-					for (const d of descendants) next.add(d);
-				} else {
-					next.delete(key);
-					for (const d of descendants) next.delete(d);
-				}
-			} else {
+			if (selectionMode === 'individual') {
+				// Без каскада: toggle отдельного узла
+				const next = new Set((checkedKeys || []).map(String));
 				if (checked) next.add(key);
 				else next.delete(key);
+				nextArr = Array.from(next);
+			} else {
+				// Cascade-поведение: родитель + все дети
+				const next = new Set((checkedKeys || []).map(String));
+				const node = findNodeByKey(displayTree, key);
+				const hasLoadedChildren = !!node?.children?.length;
+
+				if (hasLoadedChildren) {
+					const descendants = collectDescendantKeys(node!);
+					if (checked) {
+						next.add(key);
+						for (const d of descendants) next.add(d);
+					} else {
+						next.delete(key);
+						for (const d of descendants) next.delete(d);
+					}
+				} else {
+					if (checked) next.add(key);
+					else next.delete(key);
+				}
+
+				nextArr = Array.from(next);
 			}
 
-			const nextArr = Array.from(next);
 			setCheckedKeys(nextArr);
 
 			// Update checked nodes info
@@ -347,7 +365,7 @@ export const RCStructureTree = ({
 
 			setCheckedNodes(selected);
 		},
-		[checkedKeys, displayTree, setCheckedKeys, setCheckedNodes]
+		[checkedKeys, displayTree, setCheckedKeys, setCheckedNodes, selectionMode]
 	);
 
 	// Render row
@@ -362,6 +380,7 @@ export const RCStructureTree = ({
 				onCheck={handleCheck}
 				onLoadChildren={handleLoadChildren}
 				isLoading={loadingNodeId === String(props.node.data.key)}
+				selectionMode={selectionMode}
 			/>
 		),
 		[
@@ -372,6 +391,7 @@ export const RCStructureTree = ({
 			handleCheck,
 			handleLoadChildren,
 			loadingNodeId,
+			selectionMode,
 		]
 	);
 

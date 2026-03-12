@@ -42,6 +42,7 @@ type StructureTreeRowProps = NodeRendererProps<IStructure> & {
 	onCheck?: (key: string, checked: boolean) => void;
 	onLoadChildren?: (nodeId: string) => Promise<void>;
 	isLoading?: boolean;
+	selectionMode?: 'cascade' | 'individual';
 };
 
 // Highlight search text
@@ -85,6 +86,7 @@ function RowImpl(props: StructureTreeRowProps) {
 		onCheck,
 		onLoadChildren,
 		isLoading = false,
+		selectionMode = 'cascade',
 	} = props;
 
 	const s = node.data;
@@ -409,6 +411,7 @@ function arePropsEqual(prev: StructureTreeRowProps, next: StructureTreeRowProps)
 		prev.searchText === next.searchText &&
 		prev.checkable === next.checkable &&
 		prev.isLoading === next.isLoading &&
+		prev.selectionMode === next.selectionMode &&
 		prev.node.isOpen === next.node.isOpen &&
 		prev.node.data.key === next.node.data.key &&
 		JSON.stringify(prev.checkedKeys) === JSON.stringify(next.checkedKeys)

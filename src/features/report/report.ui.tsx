@@ -16,7 +16,7 @@ import { match } from 'ts-pattern';
 
 import { useParams } from 'next/navigation';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useRootStructureMeters } from '@/entities/meter-structure/lib/use-structure-api';
 import { useTreeStore } from '@/entities/meter-structure/lib/use-tree-rc-store';
@@ -84,6 +84,21 @@ export const Report: TReactFC = () => {
 	});
 
 	const { checkedKeys, setCheckedKeys, checkedNodes } = useTreeStore();
+
+	// Типы отчётов, для которых выбор без каскада (каждый узел отдельно)
+	const INDIVIDUAL_SELECT_REPORTS = [
+		'DAILY_DATA_FOR_OBJECT',
+		'DAILY_DATA_WITH_DATA_OBJECT',
+	];
+
+	const selectionMode = reportType && INDIVIDUAL_SELECT_REPORTS.includes(reportType)
+		? 'individual' as const
+		: 'cascade' as const;
+
+	// Сбрасываем выбор при смене типа отчёта
+	useEffect(() => {
+		setCheckedKeys([]);
+	}, [reportType, setCheckedKeys]);
 
 	const report = useMemo(() => {
 		if (!reportType) {
@@ -275,6 +290,7 @@ export const Report: TReactFC = () => {
 						key={'report-structure-tree'}
 						isEditable={false}
 						checkable={reportType !== null}
+						selectionMode={selectionMode}
 						height={height - 370}
 					/>
 					// </ScrollAreaAutosize>

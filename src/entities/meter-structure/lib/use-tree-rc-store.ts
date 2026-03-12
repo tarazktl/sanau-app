@@ -7,6 +7,9 @@ export interface CheckedNodeInfo {
 	id: string;
 	name: string;
 }
+
+export type SelectionMode = 'cascade' | 'individual';
+
 interface TreeState {
 	expandedKeys: Key[];
 	setExpandedKeys: (keys: Key[]) => void;
@@ -20,6 +23,9 @@ interface TreeState {
 	// 👇 новое
 	checkedNodes: CheckedNodeInfo[];
 	setCheckedNodes: (nodes: CheckedNodeInfo[]) => void;
+
+	selectionMode: SelectionMode;
+	setSelectionMode: (mode: SelectionMode) => void;
 }
 
 const updateTreeData = (
@@ -68,4 +74,7 @@ export const useTreeStore = create<TreeState>((set) => ({
 	// 👇 новое
 	checkedNodes: [],
 	setCheckedNodes: (nodes) => set({ checkedNodes: nodes }),
+
+	selectionMode: 'cascade',
+	setSelectionMode: (mode) => set({ selectionMode: mode }),
 }));
