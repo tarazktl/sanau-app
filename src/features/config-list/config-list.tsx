@@ -8,8 +8,14 @@ import {
 	Text,
 	Tooltip,
 } from '@mantine/core';
-import { IconHelpCircle, IconPlus, IconUpload } from '@tabler/icons-react';
+import {
+	IconDownload,
+	IconHelpCircle,
+	IconPlus,
+	IconUpload,
+} from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import FileSaver from 'file-saver';
 import {
 	parseAsArrayOf,
 	parseAsString,
@@ -159,6 +165,38 @@ export const ConfigList: TReactFC = () => {
 		clearFile();
 	};
 
+	const handleDownloadTemplate = async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'downloadBulkPrefixTemplate',
+				title: 'Скачивание шаблона',
+			},
+		});
+
+		try {
+			// Скачиваем реальный файл из public/templates/
+			const response = await fetch('/templates/config-group-template.xlsx');
+			if (!response.ok) {
+				throw new Error('Файл шаблона не найден');
+			}
+			const blob = await response.blob();
+			FileSaver.saveAs(blob, 'Шаблон_префикс.xlsx');
+			showSuccessNotification({
+				updateId: 'downloadBulkPrefixTemplate',
+				notificationProps: {
+					message: 'Шаблон успешно скачан',
+				},
+			});
+		} catch (e: any) {
+			showErrorNotification({
+				updateId: 'downloadBulkPrefixTemplate',
+				notificationProps: {
+					message: e?.message ?? 'Ошибка при скачивании шаблона',
+				},
+			});
+		}
+	};
+
 	return (
 		<>
 			<Group gap="xs" mb="sm" wrap="nowrap">
@@ -200,33 +238,51 @@ export const ConfigList: TReactFC = () => {
 						Добавить
 					</Button>
 				</Grid.Col>
-				{
-
-			 meterType === 'electric' &&
-				<Grid.Col span="content">
-					<FileButton resetRef={resetRef} onChange={handleUploadGroupByExcel}>
-						{(props) => (
-							<Button
-								color="blue"
-								leftSection={<IconUpload size={18} />}
-								{...props}
-								disabled={!selectedStructure || isUploadGroupByExcelPending}
-								rightSection={
-									<Tooltip
-										label="Массовая загрузка через шаблон: автоматическое разделение на Группы/ТП, головные счетчики, фидеры и подчиненные устройства"
-										multiline
-										w={300}
-									>
-										<IconHelpCircle size={18} />
-									</Tooltip>
-								}
-							>
-								Загрузить из Excel
-							</Button>
-						)}
-					</FileButton>
-				</Grid.Col>
-				}
+				{meterType && (
+					<Grid.Col span="content">
+						<Button
+							color="blue"
+							leftSection={<IconDownload size={18} />}
+							onClick={handleDownloadTemplate}
+							rightSection={
+								<Tooltip
+									label="Скачать шаблон для массовой загрузки счетчиков в группу"
+									multiline
+									w={300}
+								>
+									<IconHelpCircle size={18} />
+								</Tooltip>
+							}
+						>
+							Скачать шаблон
+						</Button>
+					</Grid.Col>
+				)}
+				{meterType === 'electric' && (
+					<Grid.Col span="content">
+						<FileButton resetRef={resetRef} onChange={handleUploadGroupByExcel}>
+							{(props) => (
+								<Button
+									color="blue"
+									leftSection={<IconUpload size={18} />}
+									{...props}
+									disabled={!selectedStructure || isUploadGroupByExcelPending}
+									rightSection={
+										<Tooltip
+											label="Массовая загрузка через шаблон: автоматическое разделение на Группы/ТП, головные счетчики, фидеры и подчиненные устройства"
+											multiline
+											w={300}
+										>
+											<IconHelpCircle size={18} />
+										</Tooltip>
+									}
+								>
+									Загрузить из Excel
+								</Button>
+							)}
+						</FileButton>
+					</Grid.Col>
+				)}
 			</Grid>
 			<Space h="md" />
 			<MeterSearch />
