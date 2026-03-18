@@ -1,6 +1,6 @@
 'use client';
 
-import { Center, Loader, Stack } from '@mantine/core';
+import { Center, Loader, Stack, Text } from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -404,6 +404,26 @@ export const RCStructureTree = ({
 		return (
 			<Center h={'calc(100vh - 400px)'}>
 				<Loader size="md" />
+			</Center>
+		);
+	}
+
+	// Empty state для поиска: показываем текст, если поиск уже выполнялся (>= 4 символов)
+	// и вернул пустой список.
+	const isSearchQueryEnabled = queryParams.searchQueryText.length >= 4;
+	const shouldShowEmptySearch =
+		isSearchQueryEnabled &&
+		!isTreeLoading &&
+		searchData !== undefined &&
+		searchData.length === 0;
+
+	if (shouldShowEmptySearch) {
+		const requestText = queryParams.searchQueryText;
+		return (
+			<Center h={treeHeight} w="100%">
+				<Text fw={600} size="sm" color="dimmed" ta="center">
+					По запросу "{requestText}" ничего не найдено
+				</Text>
 			</Center>
 		);
 	}
