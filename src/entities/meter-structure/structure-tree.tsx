@@ -422,7 +422,7 @@ export const RCStructureTree = ({
 		return (
 			<Center h={treeHeight} w="100%">
 				<Text fw={600} size="sm" color="dimmed" ta="center">
-					По запросу "{requestText}" ничего не найдено
+						По запросу &quot;{requestText}&quot; ничего не найдено
 				</Text>
 			</Center>
 		);
