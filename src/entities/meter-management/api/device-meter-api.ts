@@ -206,6 +206,24 @@ export const getMeterTableData = async ({
 	});
 };
 
+export const downloadMeterTableExcel = async ({
+	deviceTypeCode,
+	folderId,
+}: {
+	deviceTypeCode: string;
+	folderId: string;
+}): Promise<Blob> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/table-data/excel`, {
+		method: 'GET',
+		responseType: 'blob',
+		params: {
+			deviceTypeCode,
+			folderId,
+		},
+	});
+};
+
 export const getMeterDetailWithFolderMetedId = async ({
 	deviceTypeCode,
 	meterId,

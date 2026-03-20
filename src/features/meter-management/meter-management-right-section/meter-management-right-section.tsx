@@ -1,7 +1,7 @@
 import {
 	ActionIcon,
+	Box,
 	Button,
-	Divider,
 	FileButton,
 	Grid,
 	Group,
@@ -25,13 +25,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import FileSaver from 'file-saver';
 import { parseAsInteger, useQueryState } from 'nuqs';
 
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { openAppModal } from '@/features/modal/open-app-modal';
 
 import {
 	type UploadPersonsExcelType,
 	createMeter,
+	downloadMeterTableExcel,
 	reloadUspdMeterList,
 	uploadPersonsExcel,
 } from '@/entities/meter-management/api/device-meter-api';
@@ -79,6 +80,20 @@ export const MeterManagementRightSection: TReactFC = () => {
 	);
 	const directDeviceTypeCode =
 		deviceType === 'uspd-meter' ? 'uspd' : deviceType;
+	const canDownloadMetersExcel = [
+		'uspd',
+		'gprs',
+		'alpha',
+		'dlms-otan',
+		'dlms-otan-dynamic',
+		'dlms-uspd',
+		'otan',
+		'network',
+		'dinrail',
+		'water',
+		'warm',
+		'gas',
+	].includes(directDeviceTypeCode);
 
 	const clearFile = () => {
 		setFile(null);
@@ -295,6 +310,12 @@ export const MeterManagementRightSection: TReactFC = () => {
 		},
 	});
 
+	const { mutateAsync: downloadMetersExcelMut, isPending: isDownloadMetersPending } =
+		useMutation({
+			mutationKey: ['download-meters-excel'],
+			mutationFn: downloadMeterTableExcel,
+		});
+
 	// === Скачать шаблон
 	const handleDownloadTemplate = async () => {
 		showLoadingNotification({
@@ -363,6 +384,35 @@ export const MeterManagementRightSection: TReactFC = () => {
 		}
 	};
 
+	const handleDownloadMetersExcel = async () => {
+		if (!directDeviceTypeCode || !selectedStructure) return;
+		showLoadingNotification({
+			notificationProps: {
+				id: 'downloadMetersExcel',
+				title: 'Скачивание Excel',
+				message: 'Подготавливаем файл...',
+			},
+		});
+		try {
+			const blob = await downloadMetersExcelMut({
+				deviceTypeCode: directDeviceTypeCode,
+				folderId: selectedStructure,
+			});
+			FileSaver.saveAs(blob, `meters_${directDeviceTypeCode}.xlsx`);
+			showSuccessNotification({
+				updateId: 'downloadMetersExcel',
+				notificationProps: { message: 'Файл успешно скачан' },
+			});
+		} catch (e: any) {
+			showErrorNotification({
+				updateId: 'downloadMetersExcel',
+				notificationProps: {
+					message: e?.message ?? 'Ошибка при скачивании файла',
+				},
+			});
+		}
+	};
+
 	const bulkPrefixHintContent = (
 		<div style={{ padding: 10, maxWidth: 340 }}>
 			<Text fw={600} mb={8}>
@@ -420,154 +470,255 @@ export const MeterManagementRightSection: TReactFC = () => {
 		</div>
 	);
 
+	/** Единая шапка блока: иконка + заголовок в одну линию + слот под подсказку (выравнивание колонок). */
+	const ToolbarBlockHeader = ({
+		icon,
+		title,
+		hint,
+	}: {
+		icon: ReactNode;
+		title: string;
+		hint?: ReactNode;
+	}) => (
+		<Group gap="xs" wrap="nowrap" align="flex-start" justify="space-between" w="100%">
+			<Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1, minWidth: 0 }}>
+				{icon}
+				<Text size="xs" fw={500} c="dimmed" lineClamp={2}>
+					{title}
+				</Text>
+			</Group>
+			{hint ? (
+				hint
+			) : (
+				<Box
+					component="span"
+					w={28}
+					h={28}
+					style={{ flexShrink: 0 }}
+					aria-hidden
+				/>
+			)}
+		</Group>
+	);
+
+	const metersExcelHint = (
+		<div style={{ padding: 8, maxWidth: 280 }}>
+			<Text size="sm">
+				Excel со всеми счётчиками выбранной папки, без пагинации (как в таблице).
+			</Text>
+		</div>
+	);
+
 	return (
 		<>
 			<Paper p="sm" mb="xs" radius="md" withBorder>
-				<Group gap="lg" wrap="nowrap" align="stretch">
+				<Grid gutter="md" align="stretch">
 					{/* Секция: Импорт с префиксом */}
-					<Stack gap={6} style={{ flex: 1 }}>
-						<Group gap="xs">
-							<ThemeIcon variant="light" color="violet" size="sm" radius="md">
-								<IconFileSpreadsheet size={14} />
-							</ThemeIcon>
-							<Text size="xs" fw={500} c="dimmed">
-								Массовое присвоение префиксов
-							</Text>
-							<Tooltip
-								label={bulkPrefixHintContent}
-								multiline
-								w={360}
-								withArrow
-								openDelay={200}
-								withinPortal
-							>
-								<ActionIcon variant="subtle" color="gray" size="xs">
-									<IconInfoCircle size={14} />
-								</ActionIcon>
-							</Tooltip>
-						</Group>
-						<Group gap="xs">
-							<Button
-								variant="light"
-								color="violet"
-								leftSection={<IconDownload size={14} />}
-								onClick={handleDownloadBulkPrefixTemplate}
-								size="xs"
-							>
-								Скачать шаблон
-							</Button>
-							<FileButton
-								resetRef={resetBulkPrefixRef}
-								onChange={(file) => file && handleUploadBulkPrefix(file)}
-								accept=".xlsx,.xls"
-								disabled={
-									!deviceType || !selectedStructure || isUploadBulkPrefixPending
+					<Grid.Col span={{ base: 12, md: 6, xl: 3 }}>
+						<Stack gap="sm" justify="space-between" h="100%">
+							<ToolbarBlockHeader
+								icon={
+									<ThemeIcon variant="light" color="violet" size="sm" radius="md">
+										<IconFileSpreadsheet size={14} />
+									</ThemeIcon>
 								}
-							>
-								{(props) => (
-									<Button
-										{...props}
-										variant="light"
-										color="violet"
-										disabled={
-											!deviceType ||
-											!selectedStructure ||
-											isUploadBulkPrefixPending
-										}
-										leftSection={<IconTableImport size={14} />}
-										loading={isUploadBulkPrefixPending}
-										size="xs"
+								title="Массовое присвоение префиксов"
+								hint={
+									<Tooltip
+										label={bulkPrefixHintContent}
+										multiline
+										w={360}
+										withArrow
+										openDelay={200}
+										withinPortal
 									>
-										Загрузить данные
-									</Button>
-								)}
-							</FileButton>
-						</Group>
-					</Stack>
-
-					<Divider orientation="vertical" />
+										<ActionIcon variant="subtle" color="gray" size="sm">
+											<IconInfoCircle size={14} />
+										</ActionIcon>
+									</Tooltip>
+								}
+							/>
+							<Stack gap="xs" w="100%">
+								<Button
+									variant="light"
+									color="violet"
+									fullWidth
+									leftSection={<IconDownload size={14} />}
+									onClick={handleDownloadBulkPrefixTemplate}
+									size="xs"
+								>
+									Скачать шаблон
+								</Button>
+								<FileButton
+									resetRef={resetBulkPrefixRef}
+									onChange={(file) => file && handleUploadBulkPrefix(file)}
+									accept=".xlsx,.xls"
+									disabled={
+										!deviceType || !selectedStructure || isUploadBulkPrefixPending
+									}
+								>
+									{(props) => (
+										<Button
+											{...props}
+											variant="light"
+											color="violet"
+											fullWidth
+											disabled={
+												!deviceType ||
+												!selectedStructure ||
+												isUploadBulkPrefixPending
+											}
+											leftSection={<IconTableImport size={14} />}
+											loading={isUploadBulkPrefixPending}
+											size="xs"
+										>
+											Загрузить данные
+										</Button>
+									)}
+								</FileButton>
+							</Stack>
+						</Stack>
+					</Grid.Col>
 
 					{/* Секция: Контрагенты */}
-					<Stack gap={6} style={{ flex: 1 }}>
-						<Group gap="xs">
-							<ThemeIcon variant="light" color="teal" size="sm" radius="md">
-								<IconUsers size={14} />
-							</ThemeIcon>
-							<Text size="xs" fw={500} c="dimmed">
-								Массовая загрузка контрагентов
-							</Text>
-							<Tooltip
-								label={hintContent}
-								multiline
-								w={320}
-								withArrow
-								openDelay={200}
-								withinPortal
-							>
-								<ActionIcon variant="subtle" color="gray" size="xs">
-									<IconInfoCircle size={14} />
-								</ActionIcon>
-							</Tooltip>
-						</Group>
-						<Group gap="xs">
-							<Button
-								variant="light"
-								color="teal"
-								leftSection={<IconDownload size={14} />}
-								onClick={handleDownloadTemplate}
-								size="xs"
-							>
-								Скачать шаблон
-							</Button>
-							<FileButton
-								resetRef={resetRef}
-								onChange={(file) => file && handleUploadPersons(file)}
-								accept=".xlsx,.xls"
-							>
-								{(props) => (
-									<Button
-										disabled={
-											!deviceType || !selectedStructure || isUploadPending
-										}
-										{...props}
-										variant="light"
-										color="teal"
-										leftSection={<IconTableImport size={14} />}
-										loading={isUploadPending}
-										size="xs"
+					<Grid.Col span={{ base: 12, md: 6, xl: 3 }}>
+						<Stack gap="sm" justify="space-between" h="100%">
+							<ToolbarBlockHeader
+								icon={
+									<ThemeIcon variant="light" color="teal" size="sm" radius="md">
+										<IconUsers size={14} />
+									</ThemeIcon>
+								}
+								title="Массовая загрузка контрагентов"
+								hint={
+									<Tooltip
+										label={hintContent}
+										multiline
+										w={320}
+										withArrow
+										openDelay={200}
+										withinPortal
 									>
-										Загрузить данные
-									</Button>
-								)}
-							</FileButton>
-						</Group>
-					</Stack>
+										<ActionIcon variant="subtle" color="gray" size="sm">
+											<IconInfoCircle size={14} />
+										</ActionIcon>
+									</Tooltip>
+								}
+							/>
+							<Stack gap="xs" w="100%">
+								<Button
+									variant="light"
+									color="teal"
+									fullWidth
+									leftSection={<IconDownload size={14} />}
+									onClick={handleDownloadTemplate}
+									size="xs"
+								>
+									Скачать шаблон
+								</Button>
+								<FileButton
+									resetRef={resetRef}
+									onChange={(file) => file && handleUploadPersons(file)}
+									accept=".xlsx,.xls"
+								>
+									{(props) => (
+										<Button
+											disabled={
+												!deviceType || !selectedStructure || isUploadPending
+											}
+											{...props}
+											variant="light"
+											color="teal"
+											fullWidth
+											leftSection={<IconTableImport size={14} />}
+											loading={isUploadPending}
+											size="xs"
+										>
+											Загрузить данные
+										</Button>
+									)}
+								</FileButton>
+							</Stack>
+						</Stack>
+					</Grid.Col>
 
-					<Divider orientation="vertical" />
+					{/* Секция: Выгрузка счётчиков Excel */}
+					<Grid.Col span={{ base: 12, md: 6, xl: 3 }}>
+						<Stack gap="sm" justify="space-between" h="100%">
+							<ToolbarBlockHeader
+								icon={
+									<ThemeIcon variant="light" color="indigo" size="sm" radius="md">
+										<IconFileSpreadsheet size={14} />
+									</ThemeIcon>
+								}
+								title="Выгрузка счётчиков"
+								hint={
+									<Tooltip
+										label={metersExcelHint}
+										multiline
+										w={300}
+										withArrow
+										openDelay={200}
+										withinPortal
+									>
+										<ActionIcon variant="subtle" color="gray" size="sm">
+											<IconInfoCircle size={14} />
+										</ActionIcon>
+									</Tooltip>
+								}
+							/>
+							<Stack gap="xs" w="100%">
+								<Button
+									variant="light"
+									color="indigo"
+									fullWidth
+									leftSection={<IconDownload size={14} />}
+									onClick={handleDownloadMetersExcel}
+									disabled={
+										!directDeviceTypeCode ||
+										!selectedStructure ||
+										!canDownloadMetersExcel
+									}
+									loading={isDownloadMetersPending}
+									size="xs"
+								>
+									Скачать Excel
+								</Button>
+								{/* Пустая ячейка — высота как у «Загрузить данные» в соседних блоках */}
+								<Box h={30} visibleFrom="xl" />
+							</Stack>
+						</Stack>
+					</Grid.Col>
 
 					{/* Секция: Добавить ПУ */}
-					<Stack gap={6}>
-						<Group gap="xs">
-							<ThemeIcon variant="light" color="blue" size="sm" radius="md">
-								<IconDeviceDesktopPlus size={14} />
-							</ThemeIcon>
-							<Text size="xs" fw={500} c="dimmed">
-								Прибор учёта
-							</Text>
-						</Group>
-						<Button
-							color="blue"
-							variant="light"
-							disabled={!deviceType || !selectedStructure || isCreatePending}
-							onClick={handleCreateMeter}
-							leftSection={<IconPlus size={14} />}
-							loading={isCreatePending}
-							size="xs"
-						>
-							Добавить ПУ
-						</Button>
-					</Stack>
-				</Group>
+					<Grid.Col span={{ base: 12, md: 6, xl: 3 }}>
+						<Stack gap="sm" justify="space-between" h="100%">
+							<ToolbarBlockHeader
+								icon={
+									<ThemeIcon variant="light" color="blue" size="sm" radius="md">
+										<IconDeviceDesktopPlus size={14} />
+									</ThemeIcon>
+								}
+								title="Прибор учёта"
+							/>
+							<Stack gap="xs" w="100%">
+								<Button
+									color="blue"
+									variant="light"
+									fullWidth
+									disabled={!deviceType || !selectedStructure || isCreatePending}
+									onClick={handleCreateMeter}
+									leftSection={<IconPlus size={14} />}
+									loading={isCreatePending}
+									size="xs"
+								>
+									Добавить ПУ
+								</Button>
+								<Box h={30} visibleFrom="xl" />
+							</Stack>
+						</Stack>
+					</Grid.Col>
+				</Grid>
 			</Paper>
 
 			<MeterInfoDrawer />
