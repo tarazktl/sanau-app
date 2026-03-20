@@ -78,8 +78,6 @@ export const CreateFolderButton: TReactFC<CreateFolderButtonProps> = ({
 						Папку
 					</Menu.Item>
 					{meterType === 'electric' &&
-						deviceType !== 'uspd' &&
-						deviceType !== 'dlms-uspd' &&
 						deviceType !== 'network' &&
 						// Убираем кнопку "Концентратора" на вкладках указанных типов.
 						deviceType !== 'gprs' &&
