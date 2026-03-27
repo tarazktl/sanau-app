@@ -30,6 +30,18 @@ type DateKey =
 	| 'reportDateFrom'
 	| 'reportDateTo';
 
+function getSiblingDateQueryKey(queryKey: DateKey): DateKey {
+	const pairs: Record<DateKey, DateKey> = {
+		dateFrom: 'dateTo',
+		dateTo: 'dateFrom',
+		meterAttachmentDateFrom: 'meterAttachmentDateTo',
+		meterAttachmentDateTo: 'meterAttachmentDateFrom',
+		reportDateFrom: 'reportDateTo',
+		reportDateTo: 'reportDateFrom',
+	};
+	return pairs[queryKey];
+}
+
 interface DateFilterProps {
 	label: string;
 	queryKey: DateKey;
@@ -50,7 +62,7 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
 	const [selfISO, setSelfISO] = useQueryState(queryKey, {
 		defaultValue: defaultValue ?? '',
 	});
-	const siblingKey: DateKey = queryKey === 'dateFrom' ? 'dateTo' : 'dateFrom';
+	const siblingKey = getSiblingDateQueryKey(queryKey);
 	const [siblingISO, setSiblingISO] = useQueryState(siblingKey, {
 		defaultValue: '',
 	});
@@ -72,10 +84,11 @@ export const DateFilter: TReactFC<DateFilterProps> = ({
 			setSelfISO('');
 			return;
 		}
-		const pickingTo = queryKey === 'dateTo';
+		const pickingTo =
+			queryKey === 'dateTo' ||
+			queryKey === 'meterAttachmentDateTo' ||
+			queryKey === 'reportDateTo';
 		const picked = val as string;
-
-		console.log('picked', picked);
 
 		setSelfISO(picked);
 

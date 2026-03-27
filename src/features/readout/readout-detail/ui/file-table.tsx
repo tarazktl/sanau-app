@@ -6,6 +6,8 @@ import {
 	METER_ATTACHMENT_DATE_FROM,
 	METER_ATTACHMENT_DATE_TO,
 } from '@/entities/meter-attachment/lib/date-query';
+import { getStableAttachmentDateDefaults } from '@/entities/meter-attachment/lib/attachment-date-defaults';
+import { normalizeAttachmentDateParam } from '@/entities/meter-attachment/lib/normalize-attachment-date';
 
 import {
 	ACTIVE_SELECTED_METER_ID,
@@ -14,32 +16,40 @@ import {
 	TReactFC,
 } from '@/shared';
 
-import { useDrawerStore } from '../lib/drawer-store';
 import { useGetDocumentsColumns } from '../lib/use-get-documents-column';
 
+const attachmentDefaults = getStableAttachmentDateDefaults();
+
 export const DocumentTable: TReactFC = () => {
-	const [dataFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM, {
-		defaultValue: new Date(
-			new Date().setMonth(new Date().getMonth() - 1)
-		).toISOString(),
+	const [dateFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM, {
+		defaultValue: attachmentDefaults.from,
 	});
 	const [dateTo] = useQueryState(METER_ATTACHMENT_DATE_TO, {
-		defaultValue: new Date().toISOString(),
+		defaultValue: attachmentDefaults.to,
 	});
 	const [page, setPage] = useQueryState(
 		'file-page',
 		parseAsInteger.withDefault(1)
 	);
-	const { type } = useDrawerStore();
+
 	const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
 
+	const fromDateIso = normalizeAttachmentDateParam(dateFrom, 'start');
+	const toDateIso = normalizeAttachmentDateParam(dateTo, 'end');
+
 	const { data } = useQuery({
-		queryKey: ['document-table', activeSelectedMeterId],
+		queryKey: [
+			'document-table',
+			activeSelectedMeterId,
+			dateFrom,
+			dateTo,
+			page,
+		],
 		queryFn: () =>
 			getAttachments({
 				id: activeSelectedMeterId as string,
-				fromDate: dataFrom,
-				toDate: dateTo,
+				fromDate: fromDateIso,
+				toDate: toDateIso,
 				type: 'document',
 				page: page - 1,
 			}),

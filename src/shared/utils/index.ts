@@ -1,3 +1,4 @@
+export * from "./dayjs";
 export * from "./colorFromHash";
 export * from "./concatPathnameAndLocale";
 export * from "./convertNumberToCurrency";

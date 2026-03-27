@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { parseAsInteger, useQueryState } from 'nuqs';
 
 import { getAttachments } from '@/entities/meter-attachment/api/meter-attachment-api';
@@ -6,6 +6,8 @@ import {
 	METER_ATTACHMENT_DATE_FROM,
 	METER_ATTACHMENT_DATE_TO,
 } from '@/entities/meter-attachment/lib/date-query';
+import { getStableAttachmentDateDefaults } from '@/entities/meter-attachment/lib/attachment-date-defaults';
+import { normalizeAttachmentDateParam } from '@/entities/meter-attachment/lib/normalize-attachment-date';
 
 import {
 	ACTIVE_SELECTED_METER_ID,
@@ -14,40 +16,44 @@ import {
 	TReactFC,
 } from '@/shared';
 
-import { useDrawerStore } from '../lib/drawer-store';
 import { useGetImagesColumns } from '../lib/use-get-images-column';
 
+const attachmentDefaults = getStableAttachmentDateDefaults();
+
 export const ImageTable: TReactFC = () => {
-	const [dataFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM, {
-		defaultValue: new Date(
-			new Date().setMonth(new Date().getMonth() - 1)
-		).toISOString(),
+	const [dateFrom] = useQueryState(METER_ATTACHMENT_DATE_FROM, {
+		defaultValue: attachmentDefaults.from,
 	});
 	const [dateTo] = useQueryState(METER_ATTACHMENT_DATE_TO, {
-		defaultValue: new Date().toISOString(),
+		defaultValue: attachmentDefaults.to,
 	});
 	const [page, setPage] = useQueryState(
 		'image-page',
 		parseAsInteger.withDefault(1)
 	);
-	const { type } = useDrawerStore();
+
 	const [activeSelectedMeterId] = useQueryState(ACTIVE_SELECTED_METER_ID);
 
-	const queryClient = useQueryClient();
+	const fromDateIso = normalizeAttachmentDateParam(dateFrom, 'start');
+	const toDateIso = normalizeAttachmentDateParam(dateTo, 'end');
 
 	const { data } = useQuery({
-		queryKey: ['image-table', activeSelectedMeterId],
+		queryKey: [
+			'image-table',
+			activeSelectedMeterId,
+			dateFrom,
+			dateTo,
+			page,
+		],
 		queryFn: () =>
 			getAttachments({
 				id: activeSelectedMeterId as string,
-				fromDate: dataFrom,
-				toDate: dateTo,
+				fromDate: fromDateIso,
+				toDate: toDateIso,
 				type: 'img',
 				page: page - 1,
 			}),
 	});
-
-	console.log('data = ', data);
 
 	const columns = useGetImagesColumns();
 
