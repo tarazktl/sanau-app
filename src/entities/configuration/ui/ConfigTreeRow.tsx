@@ -146,10 +146,11 @@ function RowImpl(props: RowProps) {
 	const nodeKey = s.key;
 	const isGroup = s.isGroup;
 	const hasChildren = Array.isArray(s.children) && s.children.length > 0;
-	const isSelected = selectedKey === nodeKey;
+	const isSelected = String(selectedKey ?? '') === String(nodeKey);
 
 	// Debounced willReceiveDrop — подсветка только после задержки
 	const [showDropHighlight, setShowDropHighlight] = useState(false);
+	const [isHovered, setIsHovered] = useState(false);
 	const dropTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
@@ -189,9 +190,12 @@ function RowImpl(props: RowProps) {
 					? 'var(--mantine-color-gray-0)'
 					: isMatch
 						? 'rgba(255, 230, 150, 0.35)'
-						: 'transparent',
+						: isHovered
+							? 'var(--mantine-color-gray-0)'
+							: 'transparent',
+			transition: 'background-color 80ms ease',
 		}),
-		[style, showDropHighlight, isSelected, isMatch]
+		[style, showDropHighlight, isSelected, isMatch, isHovered]
 	);
 
 	// Авто-раскрытие при drag-hover
@@ -210,7 +214,12 @@ function RowImpl(props: RowProps) {
 	const parentId = (node.parent?.id as string | undefined) ?? null;
 
 	return (
-		<div style={rowStyle} onClick={(e) => node.handleClick(e)}>
+		<div
+			style={rowStyle}
+			onClick={(e) => node.handleClick(e)}
+			onMouseEnter={() => setIsHovered(true)}
+			onMouseLeave={() => setIsHovered(false)}
+		>
 			<span
 				ref={dragHandle}
 				style={dragHandleStyle}
