@@ -128,6 +128,8 @@ import { useBaseColumns } from './use-base-columns';
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
 // ── утилиты для безопасного диапазона
 const isValidIso = (v?: string | null) =>
 	!!v && !Number.isNaN(new Date(v).getTime());
@@ -274,6 +276,7 @@ export const useDefaultColumns = () => {
 							title: 'ТП',
 							draggable: true,
 							toggleable: true,
+							sortable: true,
 							width: 150,
 							render: ({
 								substationName,

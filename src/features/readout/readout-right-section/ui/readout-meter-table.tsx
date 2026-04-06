@@ -40,6 +40,7 @@ const SORT_ACCESSOR_TO_API: Record<string, ReadoutSortColumn> = {
 	lastFixDate: 'lastFixDate',
 	relayStatus: 'relay',
 	isActive: 'isActive',
+	substationName: 'substationName',
 };
 const VALID_API_SORT = Object.values(SORT_ACCESSOR_TO_API).concat(
 	'title'

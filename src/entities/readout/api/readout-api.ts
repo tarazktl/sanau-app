@@ -26,6 +26,7 @@ const SORT_COLUMNS = [
 	'lastFixDate',
 	'relay',
 	'isActive',
+	'substationName',
 ] as const;
 const SORT_DIRECTIONS = ['asc', 'desc'] as const;
 
