@@ -1,6 +1,6 @@
-import { Box, Group, Loader, Switch, Text } from '@mantine/core';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { parseAsBoolean, parseAsString, useQueryState } from 'nuqs';
+import { Group, Loader, Switch, Text } from '@mantine/core';
+import { useQuery } from '@tanstack/react-query';
+import { parseAsBoolean, useQueryState } from 'nuqs';
 
 import { useMemo } from 'react';
 
@@ -9,15 +9,7 @@ import { openAppModal } from '@/features/modal/open-app-modal';
 import { getMeterInfoByMeterIds } from '@/entities/readout/api';
 import { getRelayInfoById } from '@/entities/rele/api/rele-api';
 
-import {
-	ACIVE_METER_DEVICE_TYPE,
-	ACTIVE_SELECTED_METER_ID,
-	DEVICE_TYPE,
-	IS_SELECTED_ALL,
-	TElectricDeviceType,
-	TReactFC,
-	useQueryParam,
-} from '@/shared';
+import { IS_SELECTED_ALL, TElectricDeviceType, TReactFC } from '@/shared';
 import { MODAL_ID_RELAY_UPDATE } from '@/shared/global-id/modal-id.constants';
 
 interface RelaySwitchProps {
@@ -93,7 +85,7 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({
 
 	if (!showRelaySwitch) return <></>;
 
-	if (data?.relay === null) return <></>;
+	// if (data?.relay === null) return <></>;
 
 	return (
 		<Group justify="space-between">
@@ -101,11 +93,15 @@ export const RelaySwitch: TReactFC<RelaySwitchProps> = ({
 			<Switch
 				color="green"
 				onClick={updateRelay}
-				disabled={isSelectAll}
-				checked={data?.relay}
+				disabled={isSelectAll || data?.relay === null}
+				checked={Boolean(data?.relay)}
 				label={
 					<Text fz={13} c="dimmed">
-						{data?.relay ? 'Включено' : 'Выключено'}
+						{data?.relay === null
+							? 'Неизвестно'
+							: data?.relay
+								? 'Включено'
+								: 'Выключено'}
 					</Text>
 				}
 			/>
