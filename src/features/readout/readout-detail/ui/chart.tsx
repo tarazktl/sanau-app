@@ -26,9 +26,10 @@ interface IChartProps {
 		| IWaterReadout[]
 		| IGasReadout[];
 	isLoading: boolean;
+	defaultButtonFilterValue: string;
 }
 
-export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
+export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading, defaultButtonFilterValue }) => {
 	const [chartSegmentValue, setChartSegmentValue] = useQueryState(
 		'chartSegmentValue',
 		{
@@ -80,7 +81,7 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading }) => {
 							}}
 						>
 							<ChartChangeSegment />
-							<ChartFilterButtons />
+							<ChartFilterButtons defaultButtonFilterValue={defaultButtonFilterValue} />
 						</Group>
 
 						{chartSegmentValue === 'barChart' && (

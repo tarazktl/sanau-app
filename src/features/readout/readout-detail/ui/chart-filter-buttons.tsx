@@ -6,13 +6,17 @@ import { match } from 'ts-pattern';
 
 import { useParams } from 'next/navigation';
 
-import { TMeterType, TReactFC, useCreateQueryParam } from '@/shared';
+import { TMeterType, TReactFC } from '@/shared';
 
 import { useParamOptions } from '../lib/use-param-options';
 
-interface IChartFilterButtonsProps {}
+interface IChartFilterButtonsProps {
+	defaultButtonFilterValue: string;
+}
 
-export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({}) => {
+export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({
+	defaultButtonFilterValue,
+}) => {
 	const buttonOptions = useParamOptions();
 
 	const { meterType } = useParams() as { meterType: TMeterType };
@@ -21,11 +25,11 @@ export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({}) => {
 		'chartParamFilter',
 		{
 			defaultValue: match(meterType)
-				.with('electric', () => 'positiveActiveEnergy')
-				.with('warm', () => 'energy')
-				.with('water', () => 'consumption')
-				.with('gas', () => 'volume')
-				.otherwise(() => 'positiveActiveEnergy'),
+				.with('electric', () => defaultButtonFilterValue)
+				.with('warm', () => defaultButtonFilterValue)
+				.with('water', () => defaultButtonFilterValue)
+				.with('gas', () => defaultButtonFilterValue)
+				.otherwise(() => defaultButtonFilterValue),
 		}
 	);
 

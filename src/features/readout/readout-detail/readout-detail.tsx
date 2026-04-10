@@ -70,6 +70,7 @@ interface ReadoutDetailProps {
 		dateTo: string;
 		timeType: string;
 		token: string;
+		param: string;
 	};
 }
 
@@ -487,7 +488,11 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 				)}
 			</Paper>
 
-			<Chart readoutData={infiniteReadoutData as any} isLoading={isLoading} />
+			<Chart
+				readoutData={infiniteReadoutData as any}
+				isLoading={isLoading}
+				defaultButtonFilterValue={queryParams.param}
+			/>
 
 			<Paper p="sm">
 				<ReadoutDetailTable

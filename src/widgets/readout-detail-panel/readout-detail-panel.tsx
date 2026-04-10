@@ -294,6 +294,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 						dateTo: dateTo as string,
 						timeType: period,
 						token: token ?? '',
+						param: param as string,
 					}}
 					infiniteReadoutData={infiniteReadoutData}
 					fetchNextPage={fetchNextPage}
