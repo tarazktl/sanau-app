@@ -1,0 +1,614 @@
+/* ===== Animations ===== */
+@keyframes iconFloat {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-3px);
+	}
+}
+
+@keyframes progressShimmer {
+	0% {
+		background-position: -200% center;
+	}
+	100% {
+		background-position: 200% center;
+	}
+}
+
+@keyframes todayBounce {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.12);
+	}
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 0.3;
+	}
+	50% {
+		transform: scale(2);
+		opacity: 0;
+	}
+}
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes fadeInDown {
+	from {
+		opacity: 0;
+		transform: translateY(-12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes shake {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	10%,
+	30%,
+	50%,
+	70%,
+	90% {
+		transform: translateX(-3px);
+	}
+	20%,
+	40%,
+	60%,
+	80% {
+		transform: translateX(3px);
+	}
+}
+
+@keyframes warningRingPulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+	}
+	50% {
+		box-shadow: 0 0 0 18px rgba(239, 68, 68, 0);
+	}
+}
+
+@keyframes badgePulse {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.04);
+	}
+}
+
+/* ===== Error state ===== */
+.error {
+	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+	border-radius: 20px;
+	padding: 2.5rem 2rem;
+	border: 1px solid rgba(239, 68, 68, 0.2);
+	text-align: center;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.errorIcon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+	opacity: 0.9;
+}
+
+.errorTitle {
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: #f87171;
+	margin-bottom: 0.5rem;
+}
+
+.errorMsg {
+	color: #94a3b8;
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+/* ===== Card (normal + warning) ===== */
+.card {
+	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+	border-radius: 20px;
+	padding: 2rem;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	opacity: 0;
+	transform: translateY(16px);
+	transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card.mounted {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* ===== Header ===== */
+.header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 1.75rem;
+	padding-bottom: 1.25rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.icon {
+	width: 52px;
+	height: 52px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	font-size: 1.7rem;
+	background: rgba(255, 255, 255, 0.04);
+	border: 2px solid var(--meter-color);
+	animation: iconFloat 3s ease-in-out infinite;
+	flex-shrink: 0;
+}
+
+.info {
+	flex: 1;
+	min-width: 0;
+}
+
+.name {
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: #f1f5f9;
+	margin: 0 0 0.2rem 0;
+}
+
+.sub {
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: #64748b;
+	margin: 0;
+}
+
+/* ===== Status badge ===== */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.6rem 1rem;
+	border-radius: 10px;
+	font-weight: 700;
+	font-size: 0.85rem;
+	white-space: nowrap;
+	transition: all 0.3s ease;
+}
+
+.badge.active {
+	background: rgba(16, 185, 129, 0.1);
+	color: #34d399;
+	border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge.warning {
+	background: rgba(245, 158, 11, 0.1);
+	color: #fbbf24;
+	border: 1px solid rgba(245, 158, 11, 0.25);
+	animation: badgePulse 2s ease-in-out infinite;
+}
+
+/* ===== Timeline ===== */
+.timelineWrap {
+	position: relative;
+	padding: 3.5rem 0;
+}
+
+.track {
+	position: relative;
+	height: 5px;
+	background: rgba(255, 255, 255, 0.06);
+	border-radius: 10px;
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.progress {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	border-radius: 10px;
+	background: linear-gradient(
+		90deg,
+		var(--meter-color),
+		color-mix(in srgb, var(--meter-color) 75%, white)
+	);
+	background-size: 200% 100%;
+	box-shadow: 0 0 16px color-mix(in srgb, var(--meter-color) 50%, transparent);
+	transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+	animation: progressShimmer 3s linear infinite;
+}
+
+/* ===== Points on timeline ===== */
+.point {
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 10;
+}
+
+.marker {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 3px solid #0f172a;
+	background: var(--meter-color);
+	box-shadow:
+		0 0 0 3px rgba(255, 255, 255, 0.08),
+		0 3px 10px rgba(0, 0, 0, 0.4);
+	transition:
+		transform 0.25s ease,
+		box-shadow 0.25s ease;
+	cursor: pointer;
+}
+
+.point:hover .marker {
+	transform: scale(1.35);
+	box-shadow:
+		0 0 0 4px rgba(255, 255, 255, 0.12),
+		0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.todayMarker {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	border: 3px solid #0f172a;
+	background: linear-gradient(135deg, #10b981, #059669);
+	box-shadow:
+		0 0 0 3px rgba(16, 185, 129, 0.2),
+		0 4px 12px rgba(16, 185, 129, 0.25);
+	position: relative;
+	animation: todayBounce 2.5s ease-in-out infinite;
+}
+
+.todayPulse {
+	position: absolute;
+	inset: -8px;
+	border-radius: 50%;
+	background: #10b981;
+	animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ===== Labels ===== */
+.label {
+	position: absolute;
+	white-space: nowrap;
+	text-align: center;
+	padding: 0.5rem;
+	cursor: pointer;
+}
+
+.labelInner {
+	transition: transform 0.25s ease;
+	transform-origin: center;
+	will-change: transform;
+}
+
+.point:hover .labelInner {
+	transform: scale(1.08);
+}
+
+.top {
+	bottom: calc(100% + 20px);
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.bottom {
+	top: calc(100% + 12px);
+	left: 60%;
+	transform: translateX(-40%);
+}
+
+.endPoint .top {
+	left: auto;
+	right: 0;
+	transform: translateX(0);
+	text-align: right;
+}
+
+.endPoint .top .labelInner {
+	transform-origin: right center;
+}
+
+.date {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: #e2e8f0;
+	margin-bottom: 0.15rem;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.title {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: #64748b;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.todayLabel .date {
+	color: #34d399;
+	font-size: 1rem;
+}
+
+.todayLabel .title {
+	color: #6ee7b7;
+}
+
+/* ===== Fade-in stagger ===== */
+.anim0 {
+	animation: fadeInUp 0.5s ease-out 0.2s both;
+}
+
+.anim1 {
+	animation: fadeInDown 0.5s ease-out 0.5s both;
+}
+
+.anim2 {
+	animation: fadeInDown 0.5s ease-out 0.7s both;
+}
+
+/* ===== Expired Card ===== */
+.expiredCard {
+	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+	border-radius: 20px;
+	padding: 2rem;
+	border: 2px solid rgba(239, 68, 68, 0.35);
+	box-shadow:
+		0 10px 40px rgba(0, 0, 0, 0.3),
+		0 0 60px rgba(239, 68, 68, 0.08);
+	position: relative;
+	overflow: hidden;
+	opacity: 0;
+	transform: translateY(16px);
+	transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expiredCard.mounted {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.expiredBg {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(135deg, rgba(239, 68, 68, 0.06) 0%, rgba(239, 68, 68, 0.02) 100%);
+}
+
+.expiredContent {
+	position: relative;
+	z-index: 1;
+}
+
+.expiredHead {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+	padding-bottom: 1.25rem;
+	border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+}
+
+.expiredIcon {
+	width: 60px;
+	height: 60px;
+	border-radius: 16px;
+	display: grid;
+	place-items: center;
+	font-size: 2rem;
+	background: linear-gradient(135deg, #ef4444, #dc2626);
+	box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+	animation:
+		shake 4s ease-in-out infinite,
+		warningRingPulse 2.5s ease-in-out infinite;
+}
+
+.expiredInfo {
+	flex: 1;
+	min-width: 0;
+}
+
+.expiredTitle {
+	font-size: 1.25rem;
+	font-weight: 800;
+	color: #f87171;
+	margin-bottom: 0.2rem;
+}
+
+.expiredSub {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #94a3b8;
+}
+
+.expiredBadge {
+	background: rgba(239, 68, 68, 0.15);
+	color: #f87171;
+	border: 1px solid rgba(239, 68, 68, 0.3);
+	padding: 0.6rem 1rem;
+	border-radius: 10px;
+	font-weight: 700;
+	font-size: 0.85rem;
+	white-space: nowrap;
+}
+
+.expiredPanel {
+	background: rgba(255, 255, 255, 0.03);
+	border-radius: 14px;
+	padding: 1rem 1.25rem;
+	border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.expiredRow {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.65rem 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.expiredRow:last-child {
+	border-bottom: none;
+}
+
+.expiredLabel {
+	color: #64748b;
+	font-weight: 600;
+	font-size: 0.85rem;
+}
+
+.expiredValue {
+	color: #e2e8f0;
+	font-weight: 700;
+	font-size: 0.85rem;
+	text-align: right;
+}
+
+.actions {
+	margin-top: 1.25rem;
+	display: flex;
+	gap: 0.75rem;
+}
+
+.btn {
+	flex: 1;
+	border-radius: 12px;
+	padding: 0.85rem 1rem;
+	font-weight: 700;
+	font-size: 0.85rem;
+	border: none;
+	cursor: pointer;
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease,
+		background 0.2s ease;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+}
+
+.btn:active {
+	transform: scale(0.97);
+}
+
+.primary {
+	color: #fff;
+	background: linear-gradient(135deg, #ef4444, #dc2626);
+	box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+}
+
+.primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
+
+.secondary {
+	background: rgba(255, 255, 255, 0.05);
+	color: #f87171;
+	border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.secondary:hover {
+	background: rgba(239, 68, 68, 0.08);
+	transform: translateY(-2px);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+	.card,
+	.expiredCard {
+		padding: 1.5rem;
+	}
+
+	.header,
+	.expiredHead {
+		flex-wrap: wrap;
+	}
+
+	.icon {
+		width: 44px;
+		height: 44px;
+		font-size: 1.4rem;
+	}
+
+	.expiredIcon {
+		width: 50px;
+		height: 50px;
+		font-size: 1.7rem;
+	}
+
+	.name {
+		font-size: 1rem;
+	}
+
+	.expiredTitle {
+		font-size: 1.1rem;
+	}
+
+	.badge,
+	.expiredBadge {
+		width: 100%;
+		justify-content: center;
+		text-align: center;
+		margin-top: 0.5rem;
+	}
+
+	.timelineWrap {
+		padding: 4rem 0;
+	}
+
+	.date {
+		font-size: 0.78rem;
+	}
+
+	.title {
+		font-size: 0.6rem;
+	}
+
+	.actions {
+		flex-direction: column;
+	}
+}
+
+@media (max-width: 480px) {
+	.marker {
+		width: 14px;
+		height: 14px;
+	}
+
+	.todayMarker {
+		width: 18px;
+		height: 18px;
+	}
+}

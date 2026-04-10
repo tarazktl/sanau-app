@@ -162,7 +162,7 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 							formatDateWithTime(getMeterInfoType?.createdAt)}
 					</Text>
 				</Group>
-				{meterType === 'electric' && (
+				{meterType === 'electric' && getMeterInfoType?.lastTimeConnected && (
 					<Group justify="space-between" wrap="nowrap">
 						<Text>Последнее подключение</Text>
 						<Text c="dimmed">

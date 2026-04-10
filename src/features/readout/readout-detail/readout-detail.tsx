@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	Anchor,
 	Box,
 	Button,
 	Fieldset,
@@ -18,12 +19,17 @@ import { parseAsBoolean, useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLastMeterByTypeStore } from '@/features/readout/hooks/useLastMeterByType.store';
 
-import { getMeterInfo, getReadoutExcel } from '@/entities/readout/api';
+import {
+	getMeterInfo,
+	getMeterInfoByMeterIds,
+	getReadoutExcel,
+} from '@/entities/readout/api';
 import { IReadoutFilterToken } from '@/entities/readout/types';
+import { MeterDetailDrawer } from '@/entities/readout/ui/meter-detail-drawer';
 
 import {
 	ACTIVE_SELECTED_METER_ID,
@@ -85,7 +91,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 }) => {
 	const { open, openEventDrawer } = useDrawerStore();
 	const { meterType } = useParams();
-
+	const [openedMeterDetailDrawer, setOpenedMeterDetailDrawer] = useState(false);
 	const [isSelectAll, setIsSelectAll] = useQueryState(
 		IS_SELECTED_ALL,
 		parseAsBoolean.withDefault(false)
@@ -158,6 +164,13 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 	);
 
 	const { getLast, setLast } = useLastMeterByTypeStore();
+
+	const { data: getMeterInfoTypeById } = useQuery({
+		queryKey: ['meter-info-by-id', activeSelectedMeterId],
+		queryFn: () => getMeterInfoByMeterIds(activeSelectedMeterId as string),
+		select: (data) => data[0],
+		enabled: !!activeSelectedMeterId,
+	});
 
 	// авто-инициализация: ровно один счётчик — выберем его (и отключим "Все")
 	useEffect(() => {
@@ -286,6 +299,9 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 		});
 	};
 
+	const openMeterDetailDrawer = () => setOpenedMeterDetailDrawer(true);
+	const closeMeterDetailDrawer = () => setOpenedMeterDetailDrawer(false);
+
 	const isMobile = useMediaQuery('(max-width: 48em)');
 
 	return (
@@ -356,11 +372,23 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 							<Fieldset
 								h={'100%'}
 								legend={
-									<Text fw={600} fz={13}>
+									<Anchor
+										underline="always"
+										fw={600}
+										fz={13}
+										onClick={openMeterDetailDrawer}
+										c="blue"
+									>
 										Прибор учета
-									</Text>
+									</Anchor>
 								}
 							>
+								<MeterDetailDrawer
+									key={activeSelectedMeterId}
+									meterId={activeSelectedMeterId || ''}
+									opened={openedMeterDetailDrawer}
+									onClose={closeMeterDetailDrawer}
+								/>
 								<MeterAttachmentDrawer />
 								<EventDrawer deviceType={deviceType} />
 								<Stack gap="xs">
@@ -377,7 +405,12 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 										deviceType={deviceType}
 										activeSelectedMeterId={activeSelectedMeterId}
 									/>
-
+									<Group justify="space-between">
+										<Text fz={13}>IP адрес:</Text>
+										<Text c="dimmed" fz={13}>
+											{getMeterInfoTypeById?.ip ?? '-'}
+										</Text>
+									</Group>
 									<Group justify="space-between">
 										<Text fz={13}>Тип прибора учета:</Text>
 										<Text c="dimmed" fz={13}>

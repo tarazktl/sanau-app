@@ -70,6 +70,7 @@ export type DetailMeterInfo = {
 	personalAccountNumber: string;
 	startTime: string;
 	type: string;
+	ip: string;
 	vid: string;
 	temperature: number;
 	battery: number;
