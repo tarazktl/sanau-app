@@ -140,7 +140,7 @@ export const MeterDetailDrawer: TReactFC<IMeterDetailDrawerProps> = ({
 				</Group>
 				{meterType === 'electric' && (
 					<Group justify="space-between" wrap="nowrap">
-						<Text>Ip адрес:</Text>
+						<Text>IP адрес:</Text>
 						<Text c="dimmed">{getMeterInfoType?.ip}</Text>
 					</Group>
 				)}
