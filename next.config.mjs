@@ -1,5 +1,10 @@
+import pkg from './package.json' with { type: 'json' };
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    APP_VERSION: pkg.version,
+  },
   bundlePagesRouterDependencies: true,
   experimental: {
     optimizePackageImports: ["@mantine/core", "@mantine/hooks"],

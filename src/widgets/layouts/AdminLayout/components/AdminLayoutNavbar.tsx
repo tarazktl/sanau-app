@@ -61,12 +61,17 @@ export const AdminLayoutNavbar: TReactFC = () => {
 						animate={{ opacity: 1, x: 0 }}
 						transition={{ duration: 0.5 }}
 					>
-						<Image
-							src="/images/main-logo.png"
-							alt="logo"
-							width={120}
-							height={28}
-						/>
+						<Group gap={6} align="end">
+							<Image
+								src="/images/main-logo.png"
+								alt="logo"
+								width={120}
+								height={28}
+							/>
+							<Text size="10px" c="dimmed" fw={500} lh={1}>
+								v{process.env.APP_VERSION}
+							</Text>
+						</Group>
 					</motion.div>
 					{isMobile && (
 						<ActionIcon
