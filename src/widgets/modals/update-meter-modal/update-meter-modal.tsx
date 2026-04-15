@@ -54,6 +54,31 @@ export const legalTypeOptions = [
 	{ value: 'LEGAL_ENTITY', label: 'Юр.лицо' },
 ];
 
+export const phaseTypeOptions = [
+	{ value: 'ONE_PHASE', label: 'Однофазный' },
+	{ value: 'THREE_PHASE', label: 'Трёхфазный' },
+];
+
+export const connectionTypeOptions = [
+	{ value: 'direct', label: 'Прямое подключение' },
+	{ value: 'current-transformer', label: 'Через трансформатор тока' },
+];
+
+const ELECTRIC_DEVICE_TYPES = [
+	'dlms-otan',
+	'dlms-uspd',
+	'alpha',
+	'alpha-meter',
+	'otan',
+	'gprs',
+	'network',
+	'lorawan',
+	'dinRail',
+	'dinrail',
+	'uspd',
+	'bluetooth',
+];
+
 function UpdateMeterModalComponent({
 	context,
 	id: modalId,
@@ -196,6 +221,8 @@ function UpdateMeterModalComponent({
 		organization: string | null | undefined;
 		port: number;
 		serial: string;
+		phaseType: string | null;
+		connectionType: string | null;
 	}>({
 		initialValues: {
 			createdAt: null,
@@ -206,6 +233,8 @@ function UpdateMeterModalComponent({
 			organization: '',
 			port: 0,
 			serial: '',
+			phaseType: null,
+			connectionType: null,
 		},
 	});
 
@@ -220,6 +249,8 @@ function UpdateMeterModalComponent({
 				manufacturer: data.manufacturer ?? '',
 				organization: data.organization ?? '',
 				port: data.port ? data.port : 0,
+				phaseType: data.phaseType ?? null,
+				connectionType: data.connectionType ?? null,
 			});
 		}
 	}, [data]);
@@ -359,7 +390,7 @@ function UpdateMeterModalComponent({
 							<Grid.Col span={6}>
 								<Stack gap="sm">
 									<TextInput
-										disabled
+
 										label={data?.isNetwork ? 'Сетевой адрес' : 'Серийный номер'}
 										placeholder={
 											data?.isNetwork
@@ -425,6 +456,28 @@ function UpdateMeterModalComponent({
 									/>
 								</Stack>
 							</Grid.Col>
+							{ELECTRIC_DEVICE_TYPES.includes(deviceType) && (
+								<>
+									<Grid.Col span={6}>
+										<Select
+											label="Тип по фазе"
+											placeholder="Выберите тип по фазе"
+											data={phaseTypeOptions}
+											clearable
+											{...form.getInputProps('phaseType')}
+										/>
+									</Grid.Col>
+									<Grid.Col span={6}>
+										<Select
+											label="Тип подключения"
+											placeholder="Выберите тип подключения"
+											data={connectionTypeOptions}
+											clearable
+											{...form.getInputProps('connectionType')}
+										/>
+									</Grid.Col>
+								</>
+							)}
 						</Grid>
 						<Group justify="flex-end">
 							<Button type="submit" w={200} variant="primary">

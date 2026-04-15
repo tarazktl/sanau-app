@@ -8,7 +8,7 @@ import { useParams, usePathname } from 'next/navigation';
 
 import { useMemo } from 'react';
 
-import { paramSelectData } from '@/entities/readout/lib';
+import { paramSelectData, primaryElectricParamOptions } from '@/entities/readout/lib';
 import {
 	defaultPeriodOptions,
 	monitoringOptions,
@@ -26,7 +26,7 @@ const monthAgo = (base = new Date()) => {
 	return d;
 };
 
-export const ReadoutFilterList: TReactFC = () => {
+export const ReadoutFilterList: TReactFC<{ hasPrimaryEnergy?: boolean }> = ({ hasPrimaryEnergy } = {}) => {
 	const { meterType } = useParams<{ meterType: TMeterType }>();
 	const pathname = usePathname();
 	const isMonitoring = pathname.includes('monitoring');
@@ -57,8 +57,12 @@ export const ReadoutFilterList: TReactFC = () => {
 
 	const paramOptions = useMemo(() => {
 		const base = paramSelectData[meterType as TMeterType] ?? [];
-		return Array.isArray(base) ? base : [];
-	}, [meterType]);
+		const options = Array.isArray(base) ? base : [];
+		if (hasPrimaryEnergy && meterType === 'electric') {
+			return [...options, ...primaryElectricParamOptions];
+		}
+		return options;
+	}, [meterType, hasPrimaryEnergy]);
 
 	const isMobile = useMediaQuery('(max-width: 48em)');
 

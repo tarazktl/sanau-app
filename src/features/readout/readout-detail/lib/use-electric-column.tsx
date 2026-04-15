@@ -4,7 +4,7 @@ import { useQueryState } from 'nuqs';
 
 import { ElectricParamType, IElectricReadout } from '@/entities/readout/types';
 
-export const useElectricColumns = (paramType: ElectricParamType | string) => {
+export const useElectricColumns = (paramType: ElectricParamType | string, hasPrimaryEnergy?: boolean) => {
 	const [period] = useQueryState('period');
 
 	const defaultColumn = {
@@ -553,21 +553,473 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 			},
 		],
 	};
+
+	// ── Первичные энергии (показываются только при hasPrimaryEnergy) ──
+
+	const primaryPositiveActiveEnergy = {
+		id: 'primaryPositiveActiveEnergy',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. активная энергия +, кВт*ч
+			</Text>
+		),
+		columns: [
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_diff1',
+							title: 'Расход за период',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveActiveEnergy?.diff || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_total1',
+				title: 'Всего',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveActiveEnergy?.total || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_t1_1',
+				title: period === 'QUARTERLY' ? 'Q1' : 'Т1',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveActiveEnergy?.t1 || '-'}</>;
+				},
+			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_t2_1',
+							title: 'Т2',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveActiveEnergy?.t2 || '-'}</>;
+							},
+						},
+						{
+							accessor: 'p_t3_1',
+							title: 'Т3',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveActiveEnergy?.t3 || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_t4_1',
+				title: period === 'QUARTERLY' ? 'Q4' : 'Т4',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveActiveEnergy?.t4 || '-'}</>;
+				},
+			},
+		],
+	};
+
+	const primaryReverseActiveEnergy = {
+		id: 'primaryReverseActiveEnergy',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. активная энергия -, кВт*ч
+			</Text>
+		),
+		columns: [
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_diff2',
+							title: 'Расход за период',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseActiveEnergy?.diff || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_total2',
+				title: 'Всего',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseActiveEnergy?.total || '-'}</>;
+				},
+			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_t1_2',
+							title: 'Т1',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseActiveEnergy?.t1 || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_t2_2',
+				title: period === 'QUARTERLY' ? 'Q2' : 'Т2',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseActiveEnergy?.t2 || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_t3_2',
+				title: period === 'QUARTERLY' ? 'Q3' : 'Т3',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseActiveEnergy?.t3 || '-'}</>;
+				},
+			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_t4_2',
+							title: 'Т4',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseActiveEnergy?.t4 || '-'}</>;
+							},
+						},
+					]
+				: []),
+		],
+	};
+
+	const primaryPositiveReactiveEnergy = {
+		id: 'primaryPositiveReactiveEnergy',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. реактивная энергия +, кВт*ч
+			</Text>
+		),
+		columns: [
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_diff3',
+							title: 'Расход за период',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveReactiveEnergy?.diff || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_total3',
+				title: 'Всего',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveReactiveEnergy?.total || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_t1_3',
+				title: period === 'QUARTERLY' ? 'Q1' : 'Т1',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveReactiveEnergy?.t1 || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_t2_3',
+				title: period === 'QUARTERLY' ? 'Q2' : 'Т2',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPositiveReactiveEnergy?.t2 || '-'}</>;
+				},
+			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_t3_3',
+							title: 'Т3',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveReactiveEnergy?.t3 || '-'}</>;
+							},
+						},
+						{
+							accessor: 'p_t4_3',
+							title: 'Т4',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryPositiveReactiveEnergy?.t4 || '-'}</>;
+							},
+						},
+					]
+				: []),
+		],
+	};
+
+	const primaryReverseReactiveEnergy = {
+		id: 'primaryReverseReactiveEnergy',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. реактивная энергия -, кВт*ч
+			</Text>
+		),
+		columns: [
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_diff4',
+							title: 'Расход за период',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseReactiveEnergy?.diff || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_total4',
+				title: 'Всего',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseReactiveEnergy?.total || '-'}</>;
+				},
+			},
+			...(period !== 'QUARTERLY'
+				? [
+						{
+							accessor: 'p_t1_4',
+							title: 'Т1',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseReactiveEnergy?.t1 || '-'}</>;
+							},
+						},
+						{
+							accessor: 'p_t2_4',
+							title: 'Т2',
+							textAlignment: 'center',
+							render: (record: IElectricReadout) => {
+								return <>{record.primaryReverseReactiveEnergy?.t2 || '-'}</>;
+							},
+						},
+					]
+				: []),
+			{
+				accessor: 'p_t3_4',
+				title: period === 'QUARTERLY' ? 'Q3' : 'Т3',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseReactiveEnergy?.t3 || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_t4_4',
+				title: period === 'QUARTERLY' ? 'Q4' : 'Т4',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryReverseReactiveEnergy?.t4 || '-'}</>;
+				},
+			},
+		],
+	};
+
+	const primaryPower = {
+		id: 'primaryPower',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. мощность, Вт
+			</Text>
+		),
+		columns: [
+			{
+				accessor: 'p_activePower',
+				title: 'Активная',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPower?.activePower || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_reactivePower',
+				title: 'Реактивная',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPower?.reactivePower || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_fullPower',
+				title: 'Общая',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPower?.fullPower || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_coefficient',
+				title: 'Коэффициент',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPower?.coefficient || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_frequency',
+				title: 'Частота',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryPower?.frequency || '-'}</>;
+				},
+			},
+		],
+	};
+
+	const primaryVoltage = {
+		id: 'primaryVoltage',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. напряжение, В
+			</Text>
+		),
+		columns: [
+			{
+				accessor: 'p_phaseA_v',
+				title: 'Фаза А',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryVoltage?.phaseA || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_phaseB_v',
+				title: 'Фаза B',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryVoltage?.phaseB || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_phaseC_v',
+				title: 'Фаза C',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryVoltage?.phaseC || '-'}</>;
+				},
+			},
+		],
+	};
+
+	const primaryAmperage = {
+		id: 'primaryAmperage',
+		title: (
+			<Text fz={13} ta="center">
+				Перв. ток, А
+			</Text>
+		),
+		columns: [
+			{
+				accessor: 'p_phaseA_a',
+				title: 'Фаза А',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryAmperage?.phaseA || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_phaseB_a',
+				title: 'Фаза B',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryAmperage?.phaseB || '-'}</>;
+				},
+			},
+			{
+				accessor: 'p_phaseC_a',
+				title: 'Фаза C',
+				textAlignment: 'center',
+				render: (record: IElectricReadout) => {
+					return <>{record.primaryAmperage?.phaseC || '-'}</>;
+				},
+			},
+		],
+	};
+
+	// ── Сборка колонок ──
+
+	const primaryGroups = hasPrimaryEnergy
+		? [
+				primaryPositiveActiveEnergy,
+				primaryReverseActiveEnergy,
+				primaryPositiveReactiveEnergy,
+				primaryReverseReactiveEnergy,
+				primaryPower,
+				primaryVoltage,
+				primaryAmperage,
+			]
+		: [];
+
 	switch (paramType) {
 		case 'positiveActiveEnergy':
-			return [defaultColumn, positiveActiveEnergy];
+			return [
+				defaultColumn,
+				positiveActiveEnergy,
+				...(hasPrimaryEnergy ? [primaryPositiveActiveEnergy] : []),
+			];
 		case 'positiveReactiveEnergy':
-			return [defaultColumn, positiveReactiveEnergy];
+			return [
+				defaultColumn,
+				positiveReactiveEnergy,
+				...(hasPrimaryEnergy ? [primaryPositiveReactiveEnergy] : []),
+			];
 		case 'power':
-			return [defaultColumn, power];
+			return [
+				defaultColumn,
+				power,
+				...(hasPrimaryEnergy ? [primaryPower] : []),
+			];
 		case 'reverseActiveEnergy':
-			return [defaultColumn, reverseActiveEnergy];
+			return [
+				defaultColumn,
+				reverseActiveEnergy,
+				...(hasPrimaryEnergy ? [primaryReverseActiveEnergy] : []),
+			];
 		case 'reverseReactiveEnergy':
-			return [defaultColumn, reverseReactiveEnergy];
+			return [
+				defaultColumn,
+				reverseReactiveEnergy,
+				...(hasPrimaryEnergy ? [primaryReverseReactiveEnergy] : []),
+			];
 		case 'voltage':
-			return [defaultColumn, voltage];
+			return [
+				defaultColumn,
+				voltage,
+				...(hasPrimaryEnergy ? [primaryVoltage] : []),
+			];
 		case 'amperage':
-			return [defaultColumn, amperage];
+			return [
+				defaultColumn,
+				amperage,
+				...(hasPrimaryEnergy ? [primaryAmperage] : []),
+			];
+		case 'primaryPositiveActiveEnergy':
+			return [defaultColumn, primaryPositiveActiveEnergy];
+		case 'primaryReverseActiveEnergy':
+			return [defaultColumn, primaryReverseActiveEnergy];
+		case 'primaryPositiveReactiveEnergy':
+			return [defaultColumn, primaryPositiveReactiveEnergy];
+		case 'primaryReverseReactiveEnergy':
+			return [defaultColumn, primaryReverseReactiveEnergy];
+		case 'primaryPower':
+			return [defaultColumn, primaryPower];
+		case 'primaryVoltage':
+			return [defaultColumn, primaryVoltage];
+		case 'primaryAmperage':
+			return [defaultColumn, primaryAmperage];
 		default:
 			return [
 				defaultColumn,
@@ -578,6 +1030,7 @@ export const useElectricColumns = (paramType: ElectricParamType | string) => {
 				power,
 				voltage,
 				amperage,
+				...primaryGroups,
 			];
 	}
 };

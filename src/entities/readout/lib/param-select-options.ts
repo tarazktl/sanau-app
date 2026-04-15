@@ -44,6 +44,40 @@ export const electricParamOptions: {
   // },
 ];
 
+export const primaryElectricParamOptions: {
+  value: ElectricParamType;
+  label: string;
+}[] = [
+  {
+    value: "primaryPositiveActiveEnergy",
+    label: "Перв. активная энергия +",
+  },
+  {
+    value: "primaryReverseActiveEnergy",
+    label: "Перв. активная энергия -",
+  },
+  {
+    value: "primaryPositiveReactiveEnergy",
+    label: "Перв. реактивная энергия +",
+  },
+  {
+    value: "primaryReverseReactiveEnergy",
+    label: "Перв. реактивная энергия -",
+  },
+  {
+    value: "primaryAmperage",
+    label: "Перв. ток",
+  },
+  {
+    value: "primaryVoltage",
+    label: "Перв. напряжение",
+  },
+  {
+    value: "primaryPower",
+    label: "Перв. мощность",
+  },
+];
+
 export const warmParamOptions: {
   value: WarmParamType;
   label: string;

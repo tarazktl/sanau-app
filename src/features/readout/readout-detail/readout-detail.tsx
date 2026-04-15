@@ -71,6 +71,7 @@ interface ReadoutDetailProps {
 	isLoading: boolean;
 	isFetchingNextPage: boolean;
 	deviceTypesInfo: IReadoutFilterToken[];
+	hasPrimaryEnergy: boolean;
 	queryParams: {
 		dateFrom: string;
 		dateTo: string;
@@ -87,6 +88,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 	isLoading,
 	isFetchingNextPage,
 	deviceTypesInfo,
+	hasPrimaryEnergy,
 	queryParams,
 }) => {
 	const { open, openEventDrawer } = useDrawerStore();
@@ -314,7 +316,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 				bg="#fff"
 				style={{ zIndex: 100, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}
 			>
-				<ReadoutFilterList />
+				<ReadoutFilterList hasPrimaryEnergy={hasPrimaryEnergy} />
 			</Paper>
 
 			<Paper p="sm" mb="md">
@@ -525,6 +527,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 				readoutData={infiniteReadoutData as any}
 				isLoading={isLoading}
 				defaultButtonFilterValue={queryParams.param}
+				hasPrimaryEnergy={hasPrimaryEnergy}
 			/>
 
 			<Paper p="sm">
@@ -533,6 +536,7 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 					totalElements={totalElements}
 					isLoading={isLoading || isFetchingNextPage}
 					readoutData={infiniteReadoutData ?? []}
+					hasPrimaryEnergy={hasPrimaryEnergy}
 				/>
 				<Group justify="end" mt="md">
 					<Button

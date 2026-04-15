@@ -10,6 +10,7 @@ export type BaseQueryResponse<
   totalElements: number;
   totalPage: number;
   numberOfElements: number;
+  hasPrimaryEnergy?: boolean;
 } & {
   [key in resultKey]: ResponseContentType[];
 };

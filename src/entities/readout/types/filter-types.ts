@@ -4,8 +4,15 @@ export type ElectricParamType =
   | "positiveReactiveEnergy"
   | "reverseActiveEnergy"
   | "positiveActiveEnergy"
-  | "voltage";
-// | "power";
+  | "voltage"
+  // | "power"
+  | "primaryPositiveActiveEnergy"
+  | "primaryReverseActiveEnergy"
+  | "primaryPositiveReactiveEnergy"
+  | "primaryReverseReactiveEnergy"
+  | "primaryVoltage"
+  | "primaryAmperage"
+  | "primaryPower";
 
 export type WarmParamType =
   | "volume"

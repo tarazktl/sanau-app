@@ -30,6 +30,7 @@ interface IReadoutDetailTableProps {
   totalElements: number;
   fetchNextPage: () => void;
   isLoading: boolean;
+  hasPrimaryEnergy?: boolean;
 }
 
 export const ReadoutDetailTable: TReactFC<IReadoutDetailTableProps> = ({
@@ -37,6 +38,7 @@ export const ReadoutDetailTable: TReactFC<IReadoutDetailTableProps> = ({
   isLoading,
   totalElements,
   fetchNextPage,
+  hasPrimaryEnergy,
 }) => {
   const { meterType } = useParams() as { meterType: TMeterType };
   const [param] = useQueryState("param", {
@@ -45,7 +47,7 @@ export const ReadoutDetailTable: TReactFC<IReadoutDetailTableProps> = ({
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(0));
 
-  const electricColumns = useElectricColumns(param);
+  const electricColumns = useElectricColumns(param, hasPrimaryEnergy);
   const waterColumns = useWaterColumn(param);
   const gasColumns = useGasColumn();
   const warmColumns = useWarmColumns(param);

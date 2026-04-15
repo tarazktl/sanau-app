@@ -23,7 +23,7 @@ export const gasChartOptions: {
 export const electricChartOptions: {
   [key in ElectricParamType]: Record<
     string,
-    "diff" | "t1" | "t2" | "t3" | "phaseA" | "phaseB" | "phaseC"
+    "diff" | "t1" | "t2" | "t3" | "phaseA" | "phaseB" | "phaseC" | "activePower" | "reactivePower" | "fullPower"
   >;
 } = {
   amperage: {
@@ -39,7 +39,6 @@ export const electricChartOptions: {
     t2: "t2",
     t3: "t3",
   },
-
   positiveReactiveEnergy: {
     t1: "t1",
     t2: "t2",
@@ -54,6 +53,39 @@ export const electricChartOptions: {
     phaseA: "phaseA",
     phaseB: "phaseB",
     phaseC: "phaseC",
+  },
+  primaryPositiveActiveEnergy: {
+    diff: "diff",
+  },
+  primaryReverseActiveEnergy: {
+    t1: "t1",
+    t2: "t2",
+    t3: "t3",
+  },
+  primaryPositiveReactiveEnergy: {
+    t1: "t1",
+    t2: "t2",
+    t3: "t3",
+  },
+  primaryReverseReactiveEnergy: {
+    t1: "t1",
+    t2: "t2",
+    t3: "t3",
+  },
+  primaryVoltage: {
+    phaseA: "phaseA",
+    phaseB: "phaseB",
+    phaseC: "phaseC",
+  },
+  primaryAmperage: {
+    phaseA: "phaseA",
+    phaseB: "phaseB",
+    phaseC: "phaseC",
+  },
+  primaryPower: {
+    activePower: "activePower",
+    reactivePower: "reactivePower",
+    fullPower: "fullPower",
   },
 };
 
@@ -96,6 +128,9 @@ export const electricSeriesColorsOptions: {
   phaseB: "#2196F3",
   phaseC: "#673AB7",
   diff: "#FFC107",
+  activePower: "#E91E63",
+  reactivePower: "#9C27B0",
+  fullPower: "#00BCD4",
 };
 
 export const warmSeriesColorsOptions: {
@@ -129,6 +164,9 @@ export const electricSeriesNameOptions: {
   phaseB: "Фаза B",
   phaseC: "Фаза C",
   diff: "Расход",
+  activePower: "Активная",
+  reactivePower: "Реактивная",
+  fullPower: "Полная",
 };
 
 export const warmSeriesNameOptions: {

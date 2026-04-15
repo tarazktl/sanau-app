@@ -258,6 +258,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 		}, []) ?? [];
 
 	const totalElements = readoutData?.pages[0]?.elementsSize ?? 0;
+	const hasPrimaryEnergy = readoutData?.pages[0]?.hasPrimaryEnergy ?? false;
 	const isMobile = useMediaQuery('(max-width: 48em)');
 
 	return (
@@ -302,6 +303,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 					isLoading={isLoading}
 					isFetchingNextPage={isFetchingNextPage}
 					deviceTypesInfo={tokenData.data}
+					hasPrimaryEnergy={hasPrimaryEnergy}
 				/>
 			)}
 		</Box>

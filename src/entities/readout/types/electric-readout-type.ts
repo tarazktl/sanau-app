@@ -80,4 +80,11 @@ export interface IElectricReadout {
   coeffA: number;
   coeffB: number;
   coeffC: number;
+  primaryPositiveActiveEnergy?: IPositiveActiveEnergy;
+  primaryReverseActiveEnergy?: IReverseActiveEnergy;
+  primaryPositiveReactiveEnergy?: IPositiveActiveEnergy;
+  primaryReverseReactiveEnergy?: IReverseReactiveEnergy;
+  primaryVoltage?: IVoltage;
+  primaryAmperage?: IAmperage;
+  primaryPower?: IPower;
 }

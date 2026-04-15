@@ -27,9 +27,10 @@ interface IChartProps {
 		| IGasReadout[];
 	isLoading: boolean;
 	defaultButtonFilterValue: string;
+	hasPrimaryEnergy?: boolean;
 }
 
-export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading, defaultButtonFilterValue }) => {
+export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading, defaultButtonFilterValue, hasPrimaryEnergy }) => {
 	const [chartSegmentValue, setChartSegmentValue] = useQueryState(
 		'chartSegmentValue',
 		{
@@ -81,7 +82,7 @@ export const Chart: TReactFC<IChartProps> = ({ readoutData, isLoading, defaultBu
 							}}
 						>
 							<ChartChangeSegment />
-							<ChartFilterButtons defaultButtonFilterValue={defaultButtonFilterValue} />
+							<ChartFilterButtons defaultButtonFilterValue={defaultButtonFilterValue} hasPrimaryEnergy={hasPrimaryEnergy} />
 						</Group>
 
 						{chartSegmentValue === 'barChart' && (

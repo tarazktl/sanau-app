@@ -12,12 +12,14 @@ import { useParamOptions } from '../lib/use-param-options';
 
 interface IChartFilterButtonsProps {
 	defaultButtonFilterValue: string;
+	hasPrimaryEnergy?: boolean;
 }
 
 export const ChartFilterButtons: TReactFC<IChartFilterButtonsProps> = ({
 	defaultButtonFilterValue,
+	hasPrimaryEnergy,
 }) => {
-	const buttonOptions = useParamOptions();
+	const buttonOptions = useParamOptions(hasPrimaryEnergy);
 
 	const { meterType } = useParams() as { meterType: TMeterType };
 
