@@ -4,7 +4,10 @@ import { useQueryState } from 'nuqs';
 
 import { ElectricParamType, IElectricReadout } from '@/entities/readout/types';
 
-export const useElectricColumns = (paramType: ElectricParamType | string, hasPrimaryEnergy?: boolean) => {
+export const useElectricColumns = (
+	paramType: ElectricParamType | string,
+	hasPrimaryEnergy?: boolean
+) => {
 	const [period] = useQueryState('period');
 
 	const defaultColumn = {
@@ -964,6 +967,20 @@ export const useElectricColumns = (paramType: ElectricParamType | string, hasPri
 		: [];
 
 	switch (paramType) {
+		case 'primaryPositiveActiveEnergy':
+			return [defaultColumn, primaryPositiveActiveEnergy];
+		case 'primaryReverseActiveEnergy':
+			return [defaultColumn, primaryReverseActiveEnergy];
+		case 'primaryPositiveReactiveEnergy':
+			return [defaultColumn, primaryPositiveReactiveEnergy];
+		case 'primaryReverseReactiveEnergy':
+			return [defaultColumn, primaryReverseReactiveEnergy];
+		case 'primaryPower':
+			return [defaultColumn, primaryPower];
+		case 'primaryVoltage':
+			return [defaultColumn, primaryVoltage];
+		case 'primaryAmperage':
+			return [defaultColumn, primaryAmperage];
 		case 'positiveActiveEnergy':
 			return [
 				defaultColumn,
@@ -1006,20 +1023,7 @@ export const useElectricColumns = (paramType: ElectricParamType | string, hasPri
 				amperage,
 				...(hasPrimaryEnergy ? [primaryAmperage] : []),
 			];
-		case 'primaryPositiveActiveEnergy':
-			return [defaultColumn, primaryPositiveActiveEnergy];
-		case 'primaryReverseActiveEnergy':
-			return [defaultColumn, primaryReverseActiveEnergy];
-		case 'primaryPositiveReactiveEnergy':
-			return [defaultColumn, primaryPositiveReactiveEnergy];
-		case 'primaryReverseReactiveEnergy':
-			return [defaultColumn, primaryReverseReactiveEnergy];
-		case 'primaryPower':
-			return [defaultColumn, primaryPower];
-		case 'primaryVoltage':
-			return [defaultColumn, primaryVoltage];
-		case 'primaryAmperage':
-			return [defaultColumn, primaryAmperage];
+
 		default:
 			return [
 				defaultColumn,
