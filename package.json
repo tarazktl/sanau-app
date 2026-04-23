@@ -1,6 +1,6 @@
 {
-	"name": "stoman",
-	"version": "1.1.1",
+	"name": "sanau",
+	"version": "1.1.2",
 	"private": true,
 	"scripts": {
 		"dev": "cross-env NODE_OPTIONS=--inspect next dev",
