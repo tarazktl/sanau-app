@@ -7,6 +7,7 @@ export * from './homePagePath';
 export * from './iconSize';
 export * from './mimeMap';
 export * from './privilege';
+export * from './menu-privilege';
 export * from './signInPathname';
 export * from './tablePageSize';
 export * from './themeComponents';

@@ -1,8 +1,9 @@
 import { AdminLayout } from "@/widgets/layouts/AdminLayout";
-import { TReactFC } from "@/shared";
 
-const RootAdminLayout: TReactFC = ({ children, ...props }) => {
+export default function RootAdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <AdminLayout>{children}</AdminLayout>;
-};
-
-export default RootAdminLayout;
+}

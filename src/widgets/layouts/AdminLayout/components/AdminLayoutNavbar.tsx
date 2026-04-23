@@ -23,6 +23,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { useMemo } from 'react';
+
+import { useCurrentUserPrivileges } from '@/entities/current-user/lib/use-current-user-privileges';
 import { TReactFC } from '@/shared';
 import { useBurgerStore } from '@/shared/utils/burger-store';
 
@@ -35,10 +38,43 @@ import { isLinkActive } from '../utils';
 
 import { NavbarActions } from './NavbarActions';
 
+const filterNavLinksByPrivileges = (
+	links: TAdminNavLink[],
+	hasAnyPrivilege: (required?: string[]) => boolean
+): TAdminNavLink[] => {
+	return links.reduce<TAdminNavLink[]>((acc, link) => {
+		const filteredSubLinks = link.links
+			? filterNavLinksByPrivileges(link.links, hasAnyPrivilege)
+			: undefined;
+
+		const hasChildren = !!link.links && link.links.length > 0;
+		const hasVisibleChildren = !!filteredSubLinks && filteredSubLinks.length > 0;
+
+		if (hasChildren && !hasVisibleChildren) {
+			return acc;
+		}
+
+		if (!hasAnyPrivilege(link.requiredPrivileges)) {
+			return acc;
+		}
+
+		acc.push({ ...link, links: filteredSubLinks });
+		return acc;
+	}, []);
+};
+
 export const AdminLayoutNavbar: TReactFC = () => {
 	const pathname = usePathname();
 	const { toggle } = useBurgerStore();
 	const isMobile = useMediaQuery('(max-width: 48em)');
+	const { hasAnyPrivilege, isLoading: isPrivilegesLoading } =
+		useCurrentUserPrivileges();
+
+	const visibleLinks = useMemo(() => {
+		const source = isMobile ? ADMIN_NAV_MOBILE_LINKS : ADMIN_NAV_LINKS;
+		if (isPrivilegesLoading) return [];
+		return filterNavLinksByPrivileges(source, hasAnyPrivilege);
+	}, [isMobile, isPrivilegesLoading, hasAnyPrivilege]);
 
 	return (
 		<AppShellNavbar
@@ -95,22 +131,20 @@ export const AdminLayoutNavbar: TReactFC = () => {
 					type="never"
 				>
 					<Stack align="stretch" pt={16} gap={4}>
-						{(isMobile ? ADMIN_NAV_MOBILE_LINKS : ADMIN_NAV_LINKS).map(
-							(link, index) => (
-								<motion.div
-									key={`${link.href}-${index}`}
-									initial={{ opacity: 0, x: -20 }}
-									animate={{ opacity: 1, x: 0 }}
-									transition={{ duration: 0.3, delay: index * 0.05 }}
-								>
-									<NavLinkComponent
-										link={link}
-										pathname={pathname}
-										index={index}
-									/>
-								</motion.div>
-							)
-						)}
+						{visibleLinks.map((link, index) => (
+							<motion.div
+								key={`${link.href}-${index}`}
+								initial={{ opacity: 0, x: -20 }}
+								animate={{ opacity: 1, x: 0 }}
+								transition={{ duration: 0.3, delay: index * 0.05 }}
+							>
+								<NavLinkComponent
+									link={link}
+									pathname={pathname}
+									index={index}
+								/>
+							</motion.div>
+						))}
 					</Stack>
 				</ScrollAreaAutosize>
 			</AppShellSection>

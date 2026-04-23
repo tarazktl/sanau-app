@@ -26,9 +26,9 @@ const phoneKz_Schema = z
 const login_Schema = z
   .string()
   .min(1, { message: "Логин не должен быть пустым" })
-  .regex(/^[a-zA-Z0-9_-]+$/, {
+  .regex(/^[a-zA-Z0-9._-]+$/, {
     message:
-      "Логин может содержать только латинские буквы, цифры, дефисы и подчеркивания",
+      "Логин может содержать только латинские буквы, цифры, точки, дефисы и подчеркивания",
   });
 
 export const operatorEditValidationSchema = z.object({
