@@ -1027,6 +1027,7 @@ export const useElectricColumns = (
 		default:
 			return [
 				defaultColumn,
+				...(hasPrimaryEnergy ? primaryGroups : []),
 				positiveActiveEnergy,
 				reverseActiveEnergy,
 				positiveReactiveEnergy,
@@ -1034,7 +1035,6 @@ export const useElectricColumns = (
 				power,
 				voltage,
 				amperage,
-				...primaryGroups,
 			];
 	}
 };
