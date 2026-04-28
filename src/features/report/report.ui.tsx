@@ -5,7 +5,6 @@ import {
 	Grid,
 	Group,
 	Paper,
-	ScrollAreaAutosize,
 	Space,
 	Text,
 } from '@mantine/core';
@@ -23,19 +22,18 @@ import { useTreeStore } from '@/entities/meter-structure/lib/use-tree-rc-store';
 import { RCStructureTree } from '@/entities/meter-structure/structure-tree';
 import { StructureTreeSearchBar } from '@/entities/meter-structure/ui/structure-tree-search-bar.ui';
 import { DateFilter } from '@/entities/readout/ui';
+import { startAsyncReport } from '@/entities/report/api/async-report-api';
 import {
-	downloadReport,
 	getConcentrators,
 	getReports,
 } from '@/entities/report/api/report-api';
+import { useAsyncReportStore } from '@/entities/report/lib/use-async-report-store';
 import { IReportType } from '@/entities/report/types/report-type';
 
 import {
 	TMeterType,
 	TReactFC,
 	showErrorNotification,
-	showLoadingNotification,
-	showSuccessNotification,
 } from '@/shared';
 import {
 	REPORT_DATE_FROM,
@@ -69,7 +67,6 @@ export const Report: TReactFC = () => {
 	}
 
 	const [reportType] = useQueryState(REPORT_TYPE);
-	console.log('report type', reportType);
 
 	// const disabledDates = {
 	//   to: new Date(),
@@ -108,44 +105,30 @@ export const Report: TReactFC = () => {
 		return reports?.find((item) => item.value === reportType);
 	}, [reportType, reports]) as IReportType;
 
-	console.log('report = ', reports);
+	const { addTask } = useAsyncReportStore();
 
 	const { mutate, isPending } = useMutation({
-		mutationKey: ['downloadReport'],
-		mutationFn: downloadReport,
-		onSuccess: (data) => {
-			const blob = new Blob([data]);
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement('a');
-			a.href = url;
-			a.download = `${report.description}.xlsx`;
-			a.click();
-			showSuccessNotification({
-				updateId: 'download-report',
-				notificationProps: {
-					title: 'Отчет сформирован',
-				},
-			});
+		mutationKey: ['startAsyncReport'],
+		mutationFn: startAsyncReport,
+		onSuccess: (task) => {
+			addTask(task);
 		},
-		onError: (error) => {
+		onError: (error: { message?: string; status?: number }) => {
+			const isLimitExceeded = error.status === 429;
 			showErrorNotification({
-				updateId: 'download-report',
 				notificationProps: {
-					title: 'Ошибка при формировании отчета',
-					message: error.message ?? 'Не удалось сформировать отчет',
+					title: isLimitExceeded
+						? 'Достигнут лимит отчетов'
+						: 'Ошибка при запуске отчета',
+					message: isLimitExceeded
+						? 'Одновременно может формироваться не более 3 отчетов. Дождитесь завершения текущих или отмените их.'
+						: (error.message ?? 'Не удалось запустить формирование'),
 				},
 			});
 		},
 	});
 
 	const handleDownloadReport = () => {
-		showLoadingNotification({
-			notificationProps: {
-				id: 'download-report',
-				title: 'Сформирование отчета',
-			},
-		});
-
 		mutate({
 			from: onlyOneDateInput ? undefined : (dateFrom ?? ''),
 			to: dateTo,
@@ -155,6 +138,7 @@ export const Report: TReactFC = () => {
 			timeType: report.timeType,
 			parameter: report.parameter,
 			recordId: report.value,
+			reportName: report.description,
 		});
 	};
 
@@ -179,13 +163,6 @@ export const Report: TReactFC = () => {
 			concentratorsIds = rootData?.map((item) => item.key) ?? [];
 		}
 
-		showLoadingNotification({
-			notificationProps: {
-				id: 'download-report',
-				title: 'Сформирование отчета',
-			},
-		});
-
 		mutate({
 			from: onlyOneDateInput ? undefined : (dateFrom ?? ''),
 			to: dateTo,
@@ -195,6 +172,7 @@ export const Report: TReactFC = () => {
 			timeType: report.timeType,
 			parameter: report.parameter,
 			recordId: report.value,
+			reportName: report.description,
 		});
 	};
 

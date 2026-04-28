@@ -23,6 +23,8 @@ export async function getBaseApi() {
     async onResponseError({ response, error }) {
       throw {
         message: response._data?.message ?? "Неизвестная ошибка",
+        status: response.status,
+        data: response._data,
       };
     },
   });

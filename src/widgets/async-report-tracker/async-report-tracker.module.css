@@ -1,0 +1,36 @@
+.wrapper {
+	position: fixed;
+	top: 80px;
+	right: 16px;
+	z-index: 200;
+	width: 340px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.card {
+	box-shadow: 0px 1px 7px 0px #7d8fb394;
+	border-radius: var(--mantine-radius-md);
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+.cardCompleted {
+	border-left: 4px solid var(--mantine-color-green-7);
+}
+
+.cardFailed {
+	border-left: 4px solid var(--mantine-color-red-7);
+}
+
+.cardCancelled {
+	border-left: 4px solid var(--mantine-color-gray-5);
+}
+
+.cardExpired {
+	border-left: 4px solid var(--mantine-color-orange-6);
+}
+
+.cardActive {
+	border-left: 4px solid var(--mantine-color-blue-6);
+}

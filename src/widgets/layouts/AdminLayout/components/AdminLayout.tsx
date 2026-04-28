@@ -8,6 +8,9 @@ import { useElementSize, useMediaQuery } from '@mantine/hooks';
 import { TReactFC } from '@/shared';
 import { useBurgerStore } from '@/shared/utils/burger-store';
 
+import { useAsyncReportPolling } from '@/entities/report/lib/use-async-report-polling';
+import { AsyncReportTracker } from '@/widgets/async-report-tracker/async-report-tracker';
+
 import { AdminLayoutHeader } from './AdminLayoutHeader';
 import { AdminLayoutNavbar } from './AdminLayoutNavbar';
 
@@ -15,6 +18,8 @@ export const AdminLayout: TReactFC = ({ children }) => {
 	const { opened, toggle } = useBurgerStore();
 	const isMobile = useMediaQuery('(max-width: 48em)');
 	const { ref, width, height } = useElementSize();
+
+	useAsyncReportPolling();
 
 	return (
 		<AppShell
@@ -32,6 +37,8 @@ export const AdminLayout: TReactFC = ({ children }) => {
 			>
 				{children}
 			</AppShell.Main>
+
+			<AsyncReportTracker />
 		</AppShell>
 	);
 };
