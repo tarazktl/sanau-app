@@ -5,10 +5,8 @@ import {
 	InputBase,
 	Loader,
 	ScrollArea,
-	Select,
 	useCombobox,
 } from '@mantine/core';
-import { IconFileDescription } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 
@@ -132,6 +130,9 @@ export const ReportSelect: TReactFC = () => {
 					}
 					onClick={() => store.toggleDropdown()}
 					leftSection={isLoading ? <Loader size="xs" /> : undefined}
+					style={{
+						minWidth: '200px',
+					}}
 				/>
 			</Combobox.Target>
 
