@@ -130,6 +130,10 @@ import { useBaseColumns } from './use-base-columns';
 
 // src/features/readout/readout-right-section/ui/use-default-columns.ts
 
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
+// src/features/readout/readout-right-section/ui/use-default-columns.ts
+
 // ── утилиты для безопасного диапазона
 const isValidIso = (v?: string | null) =>
 	!!v && !Number.isNaN(new Date(v).getTime());
@@ -193,6 +197,8 @@ export const useDefaultColumns = () => {
 	const meterStatus = params.get('meterStatus') || 'ALL';
 	const selectedStructure = params.get('selectedStructure') || '';
 	const pageFromQuery = Number(params.get('page') || 1);
+
+	console.log('pageFromQuery', pageFromQuery);
 
 	const recordsPerPage = Number(params.get('recordsPerPage') || PAGE_SIZE);
 	// выбранные ID из стора
@@ -414,7 +420,15 @@ export const useDefaultColumns = () => {
 				: []),
 			...baseColumns,
 		];
-	}, [baseColumns, hasSelection, isGetTokenPending, handleOpenOne, meterType]);
+	}, [
+		baseColumns,
+		hasSelection,
+		isGetTokenPending,
+		handleOpenOne,
+		meterType,
+		pageFromQuery,
+		recordsPerPage,
+	]);
 
 	return columns;
 };
