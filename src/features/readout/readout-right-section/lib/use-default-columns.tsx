@@ -23,7 +23,6 @@ import { IReadoutMeter } from '@/entities/readout/types/readout-meter-type';
 
 import {
 	CustomBadge,
-	PAGE_SIZE,
 	TMeterType,
 	showErrorNotification,
 	showLoadingNotification,
@@ -175,7 +174,12 @@ const normalizeRange = (
 	return { dateFrom: toIsoStartOfDay(from), dateTo: toIsoEndOfDay(to) };
 };
 
-export const useDefaultColumns = () => {
+interface UseDefaultColumnsParams {
+	page: number;
+	recordsPerPage: number;
+}
+
+export const useDefaultColumns = ({ page, recordsPerPage }: UseDefaultColumnsParams) => {
 	const baseColumns = useBaseColumns();
 	const params = useSearchParams();
 	const { meterType } = useParams<{ meterType: TMeterType }>();
@@ -196,11 +200,7 @@ export const useDefaultColumns = () => {
 
 	const meterStatus = params.get('meterStatus') || 'ALL';
 	const selectedStructure = params.get('selectedStructure') || '';
-	const pageFromQuery = Number(params.get('page') || 1);
 
-	console.log('pageFromQuery', pageFromQuery);
-
-	const recordsPerPage = Number(params.get('recordsPerPage') || PAGE_SIZE);
 	// выбранные ID из стора
 	const selectedMeterIds = useSelectedMetersStore((s) => s.selectedMeterIds);
 	const hasSelection = selectedMeterIds.length > 0;
@@ -228,7 +228,7 @@ export const useDefaultColumns = () => {
 					param: values.param ?? 'ALL',
 					dateFrom: safeDates.dateFrom,
 					dateTo: safeDates.dateTo,
-					page: pageFromQuery.toString(),
+					page: page.toString(),
 					searchQueryText: queryParams.searchQueryText,
 					isSelectAll: 'true', // смарт-логика на детале сама подстроится при одном счётчике
 				});
@@ -271,7 +271,7 @@ export const useDefaultColumns = () => {
 				toggleable: true,
 				render: (record: IReadoutMeter, index: number) => (
 					<Text fz={13}>
-						{(pageFromQuery - 1) * recordsPerPage + (index + 1)}
+						{(page - 1) * recordsPerPage + (index + 1)}
 					</Text>
 				),
 			},
@@ -426,7 +426,7 @@ export const useDefaultColumns = () => {
 		isGetTokenPending,
 		handleOpenOne,
 		meterType,
-		pageFromQuery,
+		page,
 		recordsPerPage,
 	]);
 

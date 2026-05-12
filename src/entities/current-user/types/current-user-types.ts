@@ -1,3 +1,5 @@
+import { IPrivileges } from '@/shared/types';
+
 export type TUserRole =
   | "ROLE_USER"
   | "ROLE_ADMIN"
@@ -16,6 +18,7 @@ export type ICurrentUser = {
   oldPassword: string | null;
   phoneNumber: string;
   role?: TUserRole;
+  privileges: IPrivileges[];
 };
 
 export type ProfileUserHistory = {

@@ -1,23 +1,32 @@
 'use client';
 
 import { Carousel } from '@mantine/carousel';
-import { Group, Loader, Tabs, Text, ThemeIcon } from '@mantine/core';
+import { Group, Loader, Tabs, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { match } from 'ts-pattern';
 
 import { useParams, useRouter } from 'next/navigation';
 
+import { getCurrentUser } from '@/entities/current-user/api/current-user-api';
+import { FULL_ACCESS_ROLES } from '@/entities/current-user/types/current-user-types';
 import { getServiceStatus } from '@/entities/service/api/service-api';
 
-import { TReactFC } from '@/shared';
+import { IPrivileges, TReactFC } from '@/shared';
 
-import { meterTypeTabOptions } from './lib/meter-type-tab-options';
+import {
+	getPrivilegeContext,
+	meterTypeTabOptions,
+} from './lib/meter-type-tab-options';
 
 interface MeterTypeTabsProps {
 	path: string;
 	finalPath?: string;
 }
+
+const hasPrivilege = (codes: string[], profilePrivileges: IPrivileges[]) => {
+	return profilePrivileges.some((p) => codes.includes(p.code || ''));
+};
 
 export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 	path,
@@ -31,6 +40,16 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 		queryFn: getServiceStatus,
 	});
 
+	const { data: profileData, isLoading: isProfileLoading } = useQuery({
+		queryKey: ['current-user'],
+		queryFn: getCurrentUser,
+	});
+
+	const isFullAccess =
+		profileData?.role && FULL_ACCESS_ROLES.includes(profileData.role);
+
+	const privilegeContext = getPrivilegeContext(path);
+
 	const viewedTabs = serviceData?.filter((item) => item.active === true);
 
 	const setQueryParamValue = (meterType: string) => {
@@ -39,9 +58,6 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 		} else {
 			router.push(`/${path}/${meterType}`);
 		}
-
-		// router.push(`/${path.replace('${meterType}', meterType)}${lastPath ? `/${lastPath}` : ''}`);
-		//deleteQueryParam(["page", "searchText", "searchField", "selectedStructure"]);
 	};
 
 	const isMobile = useMediaQuery('(max-width: 48em)');
@@ -60,6 +76,15 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 				{viewedTabs?.map((item) => {
 					if (item.type === 'mobile') {
 						return null;
+					}
+					if (!isFullAccess) {
+						const hasPrivilegeForTab = hasPrivilege(
+							meterTypeTabOptions[item.type].privileges[privilegeContext],
+							profileData?.privileges || []
+						);
+						if (!hasPrivilegeForTab) {
+							return null;
+						}
 					}
 					const { icon, label } = meterTypeTabOptions[item.type];
 					return (
@@ -109,6 +134,15 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 						{viewedTabs?.map((item) => {
 							if (item.type === 'mobile') {
 								return null;
+							}
+							if (!isFullAccess) {
+								const hasPrivilegew = hasPrivilege(
+									meterTypeTabOptions[item.type].privileges[privilegeContext],
+									profileData?.privileges || []
+								);
+								if (!hasPrivilegew) {
+									return null;
+								}
 							}
 
 							const { icon, label } = meterTypeTabOptions[item.type];

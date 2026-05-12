@@ -1,5 +1,7 @@
 'use client';
 
+import classes from './async-report-tracker.module.css';
+
 import {
 	ActionIcon,
 	Group,
@@ -16,8 +18,6 @@ import { useMutation } from '@tanstack/react-query';
 import { cancelAsyncTask } from '@/entities/report/api/async-report-api';
 import { useAsyncReportStore } from '@/entities/report/lib/use-async-report-store';
 import { ReportTask } from '@/entities/report/types/async-report';
-
-import classes from './async-report-tracker.module.css';
 
 function TaskCard({ task }: { task: ReportTask }) {
 	const { updateTask, dismissTask } = useAsyncReportStore();
@@ -50,6 +50,8 @@ function TaskCard({ task }: { task: ReportTask }) {
 		}
 		dismissTask(task.taskId);
 	};
+
+	console.log('task = ', task);
 
 	return (
 		<Paper className={cardClassName}>

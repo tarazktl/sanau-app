@@ -11,11 +11,16 @@ import { TMeterType } from '@/shared';
 import { useDefaultColumns } from './use-default-columns';
 import { useWaterColumns } from './use-water-columns';
 
-export const useColumns = (key: string) => {
+interface UseColumnsParams {
+	page: number;
+	recordsPerPage: number;
+}
+
+export const useColumns = (key: string, { page, recordsPerPage }: UseColumnsParams) => {
 	const { meterType } = useParams() as { meterType: TMeterType };
 
 	const waterColumns = useWaterColumns();
-	const defaultColumns = useDefaultColumns();
+	const defaultColumns = useDefaultColumns({ page, recordsPerPage });
 
 	// Стабилизируем выбор между water/default колонками
 	const rawColumns = useMemo(

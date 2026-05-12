@@ -42,6 +42,7 @@ export const OperatorEditPanel: TReactFC = () => {
         },
       });
       queryClient.invalidateQueries({ queryKey: ["operators"] });
+      queryClient.invalidateQueries({ queryKey: ["operator", operatorId] });
       push(`/operators`);
     },
     onError: (error) => {

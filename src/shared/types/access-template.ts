@@ -1,7 +1,7 @@
 export interface IPrivileges {
 	id?: number | string;
 	name?: string;
-	code?: string;
+	code?: string | null;
 }
 
 export interface IAccessTemplate {

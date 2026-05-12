@@ -74,7 +74,7 @@ export const ReadoutMeterTable: TReactFC = () => {
 		columnsToggle,
 		setColumnsToggle,
 		resetColumnsToggle,
-	} = useColumns(key);
+	} = useColumns(key, { page: queryParams.page, recordsPerPage: queryParams.recordsPerPage });
 
 	// Сортировка: URL → sortStatus для DataTable
 	const sortStatus: DataTableSortStatus<IReadoutMeter> = useMemo(() => {
