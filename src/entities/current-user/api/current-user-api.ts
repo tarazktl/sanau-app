@@ -9,7 +9,7 @@ export const getCurrentUser = async (): Promise<ICurrentUser> => {
 };
 
 export const updateCurrentUser = async (
-  body: ICurrentUser
+  body: Omit<ICurrentUser, "privileges" | "role">
 ): Promise<ICurrentUser> => {
   const baseApi = await getBaseApi();
   const response = await baseApi("admin-system/user-profile/update", {
