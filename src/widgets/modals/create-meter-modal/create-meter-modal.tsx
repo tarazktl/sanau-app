@@ -267,7 +267,7 @@ export const CreateMeterModalForm: TReactFC<{
         },
       });
       queryClient.invalidateQueries({
-        queryKey: ["meter-management-tree", deviceTypeCode],
+        queryKey: ["rootStructureMeters", deviceTypeCode],
       });
 
       onClose();

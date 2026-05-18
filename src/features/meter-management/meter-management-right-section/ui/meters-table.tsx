@@ -202,6 +202,9 @@ export const MetersTable: TReactFC = () => {
 					pageNumber,
 				],
 			});
+			queryClient.invalidateQueries({
+				queryKey: ['rootStructureMeters', deviceType],
+			});
 		},
 		onError: (error) => {
 			showErrorNotification({

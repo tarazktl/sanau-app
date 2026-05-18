@@ -125,7 +125,7 @@ const RenderStructureItem = ({
 			});
 			removeNode(node.id);
 			queryClient.invalidateQueries({
-				queryKey: ['meter-management-tree', meterType],
+				queryKey: ['rootStructureMeters'],
 			});
 		},
 		onError: (error) => {

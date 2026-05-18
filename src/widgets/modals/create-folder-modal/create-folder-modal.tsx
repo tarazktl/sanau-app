@@ -87,7 +87,7 @@ function CreateFolderModalComponent({
 				},
 			});
 			queryClient.invalidateQueries({
-				queryKey: ['meter-management-tree', deviceTypeCode],
+				queryKey: ['rootStructureMeters', deviceTypeCode],
 			});
 			onClose();
 		},
@@ -123,7 +123,7 @@ function CreateFolderModalComponent({
 				},
 			});
 			queryClient.invalidateQueries({
-				queryKey: ['meter-management-tree', deviceTypeCode],
+				queryKey: ['rootStructureMeters', deviceTypeCode],
 			});
 			onClose();
 		},
