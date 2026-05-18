@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Button, Group, Paper } from '@mantine/core';
+import { Button, Group, Paper } from '@mantine/core';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { useParams } from 'next/navigation';
@@ -76,7 +76,10 @@ export const OperatorGroupPermissionPanel = () => {
 		<>
 			<AdminLayoutHeaderPortal>
 				<Group justify="space-between">
-					<HeaderTitle title={`Доступы к группам ${operator?.login}`} />
+					<HeaderTitle
+						title={`Доступы к группам ${operator?.login}`}
+						href={`/operators`}
+					/>
 					<Button onClick={handleSave}>Сохранить</Button>
 				</Group>
 			</AdminLayoutHeaderPortal>
