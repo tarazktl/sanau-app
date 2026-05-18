@@ -18,7 +18,7 @@ export function buildFlatIndex<T extends Keyed>(
 	tree: T[]
 ): {
 	flat: FlatNode<T>[];
-	buckets: Map<string, number[]>; // первые 2 символа -> индексы в flat
+	buckets: Map<string, number[]>; // первые 2 символа каждого слова -> индексы в flat
 } {
 	const flat: FlatNode<T>[] = [];
 	const buckets = new Map<string, number[]>();
@@ -32,9 +32,10 @@ export function buildFlatIndex<T extends Keyed>(
 	const dfs = (nodes: T[], parentKey: string | null, path: string[]) => {
 		for (const n of nodes) {
 			const title = String(n.title ?? '');
+			const titleLc = norm(title);
 			const item: FlatNode<T> = {
 				key: n.key,
-				titleLc: norm(title),
+				titleLc,
 				parentKey,
 				pathKeys: [...path, n.key],
 				src: n,
@@ -42,8 +43,16 @@ export function buildFlatIndex<T extends Keyed>(
 			const idx = flat.length;
 			flat.push(item);
 
-			const bKey = item.titleLc.slice(0, 2); // бакет по 2 символам
-			if (bKey.length === 2) pushToBucket(bKey, idx);
+			// Индексируем по первым 2 символам каждого слова + всей строки
+			const words = titleLc.split(/\s+/);
+			const seen = new Set<string>();
+			for (const w of words) {
+				const bKey = w.slice(0, 2);
+				if (bKey.length === 2 && !seen.has(bKey)) {
+					seen.add(bKey);
+					pushToBucket(bKey, idx);
+				}
+			}
 
 			if (Array.isArray((n as any).children) && (n as any).children.length) {
 				dfs((n as any).children, n.key, item.pathKeys);
@@ -72,15 +81,14 @@ export function searchInIndex<T extends Keyed>(
 
 	let pool: FlatNode<T>[];
 	if (candidatesIdx && candidatesIdx.length > 0) {
-		// узкий пул
+		// узкий пул из бакета
 		if (candidatesIdx.length > limitCandidates) {
 			candidatesIdx = candidatesIdx.slice(0, limitCandidates);
 		}
 		pool = candidatesIdx.map((i) => flat[i]);
 	} else {
-		// бакета нет — ищем по всему flat, но с ограничением
-		pool =
-			flat.length > limitCandidates ? flat.slice(0, limitCandidates) : flat;
+		// бакета нет — полный перебор
+		pool = flat;
 	}
 
 	// простой contains с грубой сортировкой: ближе к началу — выше
