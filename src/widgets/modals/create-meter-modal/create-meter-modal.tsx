@@ -294,6 +294,17 @@ export const CreateMeterModalForm: TReactFC<{
 
   console.log("socketData = ", socketData);
 
+  // Для однофазных счётчиков на gprs/dlms-otan/dlms-otan-dynamic — только прямое подключение
+  const isSinglePhaseDirectOnly =
+    form.values.type === "ONE_PHASE" &&
+    ["gprs", "dlms-otan", "dlms-otan-dynamic"].includes(deviceTypeCode ?? "");
+
+  useEffect(() => {
+    if (isSinglePhaseDirectOnly && connectionType) {
+      form.setFieldValue("connectionType", "DIRECT");
+    }
+  }, [isSinglePhaseDirectOnly]);
+
   const handleSubmit = form.onSubmit(async (values) => {
     showLoadingNotification({
       notificationProps: {
@@ -451,6 +462,7 @@ export const CreateMeterModalForm: TReactFC<{
               label: type.text,
               value: type.name,
             })) : []}
+            disabled={isSinglePhaseDirectOnly}
             {...form.getInputProps("connectionType")}
           />
         )}
