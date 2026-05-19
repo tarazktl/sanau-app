@@ -395,6 +395,13 @@ export const ReadoutDetail: TReactFC<ReadoutDetailProps> = ({
 								<EventDrawer deviceType={deviceType} />
 								<Stack gap="xs">
 									<Group justify="space-between">
+										<Text fz={13}>Путь к прибору учета:</Text>
+										<Text c="dimmed" fz={13}>
+											{detailMeterInfo?.hierarchy ?? '-'}
+										</Text>
+									</Group>
+
+									<Group justify="space-between">
 										<Text fz={13}>Название прибора учета:</Text>
 										<Text c="dimmed" fz={13}>
 											{currentDeviceMeters.find(

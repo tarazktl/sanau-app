@@ -86,4 +86,6 @@ export type DetailMeterInfo = {
 	imei: string;
 	workTime: string;
 	csq: string;
+
+	hierarchy: string;
 };

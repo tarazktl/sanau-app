@@ -6,6 +6,7 @@ import {
 	IconCircleX,
 	IconEdit,
 	IconInfoCircle,
+	IconReplace,
 	IconTrash,
 	IconXboxX,
 } from '@tabler/icons-react';
@@ -15,6 +16,7 @@ import { parseAsInteger, useQueryState } from 'nuqs';
 import { useParams } from 'next/navigation';
 
 import { EditDeviceIpModal } from '@/widgets/modals/edit-device-ip-modal/edit-device-ip-modal';
+import { ReplaceMeterModal } from '@/widgets/modals/replace-meter-modal/replace-meter-modal';
 import { UpdateMeterModal } from '@/widgets/modals/update-meter-modal/update-meter-modal';
 
 import { openAppModal } from '@/features/modal/open-app-modal';
@@ -375,7 +377,7 @@ export const MetersTable: TReactFC = () => {
 				{
 					accessor: 'actions-menu',
 					title: 'Действия',
-					render: ({ id, active, ip }) => {
+					render: ({ id, active, ip, serialNumber }) => {
 						return (
 							<OptionsMenuButton
 								menuItems={
@@ -419,6 +421,25 @@ export const MetersTable: TReactFC = () => {
 												</Menu.Item>
 											</>
 										) : null}
+										<Menu.Item
+											key="replace-meter"
+											leftSection={<IconReplace size={18} />}
+											onClick={() => {
+												openAppModal(ReplaceMeterModal.id, {
+													title: 'Замена ПУ',
+													innerProps: {
+														formProps: {
+															meterId: id,
+															folderId: selectedStructure,
+															deviceTypeCode: directDeviceTypeCode,
+															serialNumber,
+														},
+													},
+												});
+											}}
+										>
+											Замена ПУ
+										</Menu.Item>
 										<Menu.Item
 											key="activate-meter"
 											disabled={active}

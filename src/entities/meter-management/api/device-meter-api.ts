@@ -455,6 +455,40 @@ export const reloadUspdMeterList = async ({
 	});
 };
 
+export const replaceMeter = async ({
+	folderId,
+	meterId,
+	newSerialNumber,
+	periodType,
+	phaseType,
+	deviceTypeCode,
+}: {
+	folderId: string;
+	meterId: string;
+	newSerialNumber: string;
+	periodType: 'legacy' | 'modern';
+	phaseType: 'ONE_PHASE' | 'THREE_PHASE';
+	deviceTypeCode: string;
+}): Promise<{
+	message: string;
+	oldSerial: string;
+	newSerial: string;
+	position: number;
+	totalMeters: number;
+}> => {
+	const baseApi = await getBaseApi();
+	return baseApi(`meter/${deviceTypeCode}/replace`, {
+		method: 'POST',
+		body: {
+			folderId,
+			meterId,
+			newSerialNumber,
+			periodType,
+			phaseType,
+		},
+	});
+};
+
 // ⬇️ вверху: импорт для FormData не нужен, но пригодится тип
 export type UploadPersonsExcelType =
 	| 'gprs'

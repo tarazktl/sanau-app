@@ -16,3 +16,4 @@ export const MODAL_ID_IMPORT_REPORT = 'modal-id-import-report';
 export const MODAL_ID_BULK_PREFIX_REPORT = 'modal-id-bulk-prefix-report';
 export const MODAL_ID_UPDATE_FREQUENCY = 'modal-id-update-frequency';
 export const MODAL_ID_VECTOR_CHART = 'vector-chart-modal';
+export const MODAL_ID_REPLACE_METER = 'modal-id-replace-meter';

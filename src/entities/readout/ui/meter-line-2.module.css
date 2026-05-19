@@ -1,30 +1,18 @@
 /* ===== Animations ===== */
-@keyframes iconFloat {
-	0%,
-	100% {
+@keyframes progressGrow {
+	from {
+		width: 0%;
+	}
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
 		transform: translateY(0);
-	}
-	50% {
-		transform: translateY(-3px);
-	}
-}
-
-@keyframes progressShimmer {
-	0% {
-		background-position: -200% center;
-	}
-	100% {
-		background-position: 200% center;
-	}
-}
-
-@keyframes todayBounce {
-	0%,
-	100% {
-		transform: scale(1);
-	}
-	50% {
-		transform: scale(1.12);
 	}
 }
 
@@ -32,142 +20,73 @@
 	0%,
 	100% {
 		transform: scale(1);
-		opacity: 0.3;
+		opacity: 0.4;
 	}
 	50% {
-		transform: scale(2);
+		transform: scale(2.2);
 		opacity: 0;
-	}
-}
-
-@keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(12px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes fadeInDown {
-	from {
-		opacity: 0;
-		transform: translateY(-12px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes shake {
-	0%,
-	100% {
-		transform: translateX(0);
-	}
-	10%,
-	30%,
-	50%,
-	70%,
-	90% {
-		transform: translateX(-3px);
-	}
-	20%,
-	40%,
-	60%,
-	80% {
-		transform: translateX(3px);
-	}
-}
-
-@keyframes warningRingPulse {
-	0%,
-	100% {
-		box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
-	}
-	50% {
-		box-shadow: 0 0 0 18px rgba(239, 68, 68, 0);
-	}
-}
-
-@keyframes badgePulse {
-	0%,
-	100% {
-		transform: scale(1);
-	}
-	50% {
-		transform: scale(1.04);
 	}
 }
 
 /* ===== Error state ===== */
 .error {
-	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-	border-radius: 20px;
-	padding: 2.5rem 2rem;
-	border: 1px solid rgba(239, 68, 68, 0.2);
+	background: #fef2f2;
+	border-radius: 12px;
+	padding: 1.25rem;
+	border: 1px solid #fecaca;
 	text-align: center;
-	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 
 .errorIcon {
-	font-size: 3rem;
-	margin-bottom: 1rem;
-	opacity: 0.9;
-}
-
-.errorTitle {
-	font-size: 1.15rem;
-	font-weight: 700;
-	color: #f87171;
+	font-size: 1.5rem;
 	margin-bottom: 0.5rem;
 }
 
-.errorMsg {
-	color: #94a3b8;
-	font-size: 0.9rem;
-	line-height: 1.5;
+.errorTitle {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #dc2626;
+	margin-bottom: 0.25rem;
 }
 
-/* ===== Card (normal + warning) ===== */
+.errorMsg {
+	color: #6b7280;
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+/* ===== Card (light theme) ===== */
 .card {
-	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-	border-radius: 20px;
-	padding: 2rem;
-	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-	border: 1px solid rgba(255, 255, 255, 0.06);
+	background: #ffffff;
+	border-radius: 14px;
+	padding: 1.25rem;
+	border: 1px solid #e5e7eb;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 	opacity: 0;
-	transform: translateY(16px);
-	transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+	animation: fadeIn 0.4s ease-out forwards;
 }
 
 .card.mounted {
 	opacity: 1;
-	transform: translateY(0);
 }
 
 /* ===== Header ===== */
 .header {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
-	margin-bottom: 1.75rem;
-	padding-bottom: 1.25rem;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
 }
 
 .icon {
-	width: 52px;
-	height: 52px;
-	border-radius: 14px;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
 	display: grid;
 	place-items: center;
-	font-size: 1.7rem;
-	background: rgba(255, 255, 255, 0.04);
-	border: 2px solid var(--meter-color);
-	animation: iconFloat 3s ease-in-out infinite;
+	font-size: 1.2rem;
+	background: color-mix(in srgb, var(--meter-color) 10%, white);
+	border: 1.5px solid var(--meter-color);
 	flex-shrink: 0;
 }
 
@@ -177,16 +96,17 @@
 }
 
 .name {
-	font-size: 1.1rem;
+	font-size: 0.95rem;
 	font-weight: 700;
-	color: #f1f5f9;
-	margin: 0 0 0.2rem 0;
+	color: #1f2937;
+	margin: 0;
+	line-height: 1.3;
 }
 
 .sub {
-	font-size: 0.85rem;
+	font-size: 0.75rem;
 	font-weight: 500;
-	color: #64748b;
+	color: #9ca3af;
 	margin: 0;
 }
 
@@ -194,40 +114,37 @@
 .badge {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.6rem 1rem;
-	border-radius: 10px;
+	gap: 0.3rem;
+	padding: 0.35rem 0.65rem;
+	border-radius: 8px;
 	font-weight: 700;
-	font-size: 0.85rem;
+	font-size: 0.75rem;
 	white-space: nowrap;
-	transition: all 0.3s ease;
 }
 
 .badge.active {
-	background: rgba(16, 185, 129, 0.1);
-	color: #34d399;
-	border: 1px solid rgba(16, 185, 129, 0.25);
+	background: #ecfdf5;
+	color: #059669;
+	border: 1px solid #a7f3d0;
 }
 
 .badge.warning {
-	background: rgba(245, 158, 11, 0.1);
-	color: #fbbf24;
-	border: 1px solid rgba(245, 158, 11, 0.25);
-	animation: badgePulse 2s ease-in-out infinite;
+	background: #fffbeb;
+	color: #d97706;
+	border: 1px solid #fde68a;
 }
 
 /* ===== Timeline ===== */
 .timelineWrap {
 	position: relative;
-	padding: 3.5rem 0;
+	padding: 2.5rem 0 2.25rem;
 }
 
 .track {
 	position: relative;
-	height: 5px;
-	background: rgba(255, 255, 255, 0.06);
-	border-radius: 10px;
-	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+	height: 4px;
+	background: #e5e7eb;
+	border-radius: 4px;
 }
 
 .progress {
@@ -235,16 +152,9 @@
 	left: 0;
 	top: 0;
 	height: 100%;
-	border-radius: 10px;
-	background: linear-gradient(
-		90deg,
-		var(--meter-color),
-		color-mix(in srgb, var(--meter-color) 75%, white)
-	);
-	background-size: 200% 100%;
-	box-shadow: 0 0 16px color-mix(in srgb, var(--meter-color) 50%, transparent);
-	transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
-	animation: progressShimmer 3s linear infinite;
+	border-radius: 4px;
+	background: linear-gradient(90deg, var(--meter-color), color-mix(in srgb, var(--meter-color) 70%, white));
+	animation: progressGrow 1s ease-out forwards;
 }
 
 /* ===== Points on timeline ===== */
@@ -256,43 +166,27 @@
 }
 
 .marker {
-	width: 18px;
-	height: 18px;
+	width: 12px;
+	height: 12px;
 	border-radius: 50%;
-	border: 3px solid #0f172a;
+	border: 2px solid #ffffff;
 	background: var(--meter-color);
-	box-shadow:
-		0 0 0 3px rgba(255, 255, 255, 0.08),
-		0 3px 10px rgba(0, 0, 0, 0.4);
-	transition:
-		transform 0.25s ease,
-		box-shadow 0.25s ease;
-	cursor: pointer;
-}
-
-.point:hover .marker {
-	transform: scale(1.35);
-	box-shadow:
-		0 0 0 4px rgba(255, 255, 255, 0.12),
-		0 6px 20px rgba(0, 0, 0, 0.5);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--meter-color) 25%, transparent);
 }
 
 .todayMarker {
-	width: 22px;
-	height: 22px;
+	width: 14px;
+	height: 14px;
 	border-radius: 50%;
-	border: 3px solid #0f172a;
-	background: linear-gradient(135deg, #10b981, #059669);
-	box-shadow:
-		0 0 0 3px rgba(16, 185, 129, 0.2),
-		0 4px 12px rgba(16, 185, 129, 0.25);
+	border: 2px solid #ffffff;
+	background: #10b981;
+	box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
 	position: relative;
-	animation: todayBounce 2.5s ease-in-out infinite;
 }
 
 .todayPulse {
 	position: absolute;
-	inset: -8px;
+	inset: -6px;
 	border-radius: 50%;
 	background: #10b981;
 	animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -303,30 +197,22 @@
 	position: absolute;
 	white-space: nowrap;
 	text-align: center;
-	padding: 0.5rem;
-	cursor: pointer;
 }
 
 .labelInner {
-	transition: transform 0.25s ease;
-	transform-origin: center;
-	will-change: transform;
-}
-
-.point:hover .labelInner {
-	transform: scale(1.08);
+	/* clean */
 }
 
 .top {
-	bottom: calc(100% + 20px);
+	bottom: calc(100% + 14px);
 	left: 50%;
 	transform: translateX(-50%);
 }
 
 .bottom {
-	top: calc(100% + 12px);
-	left: 60%;
-	transform: translateX(-40%);
+	top: calc(100% + 10px);
+	left: 50%;
+	transform: translateX(-50%);
 }
 
 .endPoint .top {
@@ -336,73 +222,58 @@
 	text-align: right;
 }
 
-.endPoint .top .labelInner {
-	transform-origin: right center;
-}
-
 .date {
-	font-size: 0.9rem;
+	font-size: 0.8rem;
 	font-weight: 700;
-	color: #e2e8f0;
-	margin-bottom: 0.15rem;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+	color: #1f2937;
+	margin-bottom: 0.1rem;
 }
 
 .title {
-	font-size: 0.7rem;
+	font-size: 0.6rem;
 	font-weight: 600;
-	color: #64748b;
+	color: #9ca3af;
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 }
 
 .todayLabel .date {
-	color: #34d399;
-	font-size: 1rem;
+	color: #059669;
+	font-size: 0.85rem;
 }
 
 .todayLabel .title {
-	color: #6ee7b7;
+	color: #34d399;
 }
 
 /* ===== Fade-in stagger ===== */
-.anim0 {
-	animation: fadeInUp 0.5s ease-out 0.2s both;
-}
-
-.anim1 {
-	animation: fadeInDown 0.5s ease-out 0.5s both;
-}
-
+.anim0,
+.anim1,
 .anim2 {
-	animation: fadeInDown 0.5s ease-out 0.7s both;
+	/* no stagger */
 }
 
 /* ===== Expired Card ===== */
 .expiredCard {
-	background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-	border-radius: 20px;
-	padding: 2rem;
-	border: 2px solid rgba(239, 68, 68, 0.35);
-	box-shadow:
-		0 10px 40px rgba(0, 0, 0, 0.3),
-		0 0 60px rgba(239, 68, 68, 0.08);
+	background: #ffffff;
+	border-radius: 14px;
+	padding: 1.25rem;
+	border: 1px solid #fecaca;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 	position: relative;
 	overflow: hidden;
 	opacity: 0;
-	transform: translateY(16px);
-	transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+	animation: fadeIn 0.4s ease-out forwards;
 }
 
 .expiredCard.mounted {
 	opacity: 1;
-	transform: translateY(0);
 }
 
 .expiredBg {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(135deg, rgba(239, 68, 68, 0.06) 0%, rgba(239, 68, 68, 0.02) 100%);
+	background: linear-gradient(135deg, rgba(254, 202, 202, 0.15) 0%, transparent 100%);
 }
 
 .expiredContent {
@@ -413,24 +284,21 @@
 .expiredHead {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
-	margin-bottom: 1.5rem;
-	padding-bottom: 1.25rem;
-	border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px solid #f3f4f6;
 }
 
 .expiredIcon {
-	width: 60px;
-	height: 60px;
-	border-radius: 16px;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
 	display: grid;
 	place-items: center;
-	font-size: 2rem;
-	background: linear-gradient(135deg, #ef4444, #dc2626);
-	box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
-	animation:
-		shake 4s ease-in-out infinite,
-		warningRingPulse 2.5s ease-in-out infinite;
+	font-size: 1.2rem;
+	background: #fef2f2;
+	border: 1.5px solid #fca5a5;
 }
 
 .expiredInfo {
@@ -439,42 +307,42 @@
 }
 
 .expiredTitle {
-	font-size: 1.25rem;
-	font-weight: 800;
-	color: #f87171;
-	margin-bottom: 0.2rem;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: #dc2626;
 }
 
 .expiredSub {
-	font-size: 0.85rem;
-	font-weight: 600;
-	color: #94a3b8;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: #9ca3af;
 }
 
 .expiredBadge {
-	background: rgba(239, 68, 68, 0.15);
-	color: #f87171;
-	border: 1px solid rgba(239, 68, 68, 0.3);
-	padding: 0.6rem 1rem;
-	border-radius: 10px;
+	background: #fef2f2;
+	color: #dc2626;
+	border: 1px solid #fecaca;
+	padding: 0.35rem 0.65rem;
+	border-radius: 8px;
 	font-weight: 700;
-	font-size: 0.85rem;
+	font-size: 0.75rem;
 	white-space: nowrap;
 }
 
 .expiredPanel {
-	background: rgba(255, 255, 255, 0.03);
-	border-radius: 14px;
-	padding: 1rem 1.25rem;
-	border: 1px solid rgba(255, 255, 255, 0.05);
+	background: #f9fafb;
+	border-radius: 10px;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid #e5e7eb;
 }
 
 .expiredRow {
 	display: flex;
 	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.65rem 0;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.45rem 0;
+	border-bottom: 1px solid #f3f4f6;
 }
 
 .expiredRow:last-child {
@@ -482,40 +350,37 @@
 }
 
 .expiredLabel {
-	color: #64748b;
-	font-weight: 600;
-	font-size: 0.85rem;
+	color: #6b7280;
+	font-weight: 500;
+	font-size: 0.8rem;
 }
 
 .expiredValue {
-	color: #e2e8f0;
-	font-weight: 700;
-	font-size: 0.85rem;
+	color: #1f2937;
+	font-weight: 600;
+	font-size: 0.8rem;
 	text-align: right;
 }
 
 .actions {
-	margin-top: 1.25rem;
+	margin-top: 0.75rem;
 	display: flex;
-	gap: 0.75rem;
+	gap: 0.5rem;
 }
 
 .btn {
 	flex: 1;
-	border-radius: 12px;
-	padding: 0.85rem 1rem;
-	font-weight: 700;
-	font-size: 0.85rem;
+	border-radius: 8px;
+	padding: 0.55rem 0.75rem;
+	font-weight: 600;
+	font-size: 0.8rem;
 	border: none;
 	cursor: pointer;
-	transition:
-		transform 0.2s ease,
-		box-shadow 0.2s ease,
-		background 0.2s ease;
+	transition: all 0.15s ease;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.4rem;
+	gap: 0.3rem;
 }
 
 .btn:active {
@@ -524,31 +389,28 @@
 
 .primary {
 	color: #fff;
-	background: linear-gradient(135deg, #ef4444, #dc2626);
-	box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+	background: #dc2626;
 }
 
 .primary:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+	background: #b91c1c;
 }
 
 .secondary {
-	background: rgba(255, 255, 255, 0.05);
-	color: #f87171;
-	border: 1px solid rgba(239, 68, 68, 0.2);
+	background: #f9fafb;
+	color: #dc2626;
+	border: 1px solid #fecaca;
 }
 
 .secondary:hover {
-	background: rgba(239, 68, 68, 0.08);
-	transform: translateY(-2px);
+	background: #fef2f2;
 }
 
 /* ===== Responsive ===== */
 @media (max-width: 768px) {
 	.card,
 	.expiredCard {
-		padding: 1.5rem;
+		padding: 1rem;
 	}
 
 	.header,
@@ -556,59 +418,19 @@
 		flex-wrap: wrap;
 	}
 
-	.icon {
-		width: 44px;
-		height: 44px;
-		font-size: 1.4rem;
-	}
-
-	.expiredIcon {
-		width: 50px;
-		height: 50px;
-		font-size: 1.7rem;
-	}
-
-	.name {
-		font-size: 1rem;
-	}
-
-	.expiredTitle {
-		font-size: 1.1rem;
-	}
-
 	.badge,
 	.expiredBadge {
 		width: 100%;
 		justify-content: center;
 		text-align: center;
-		margin-top: 0.5rem;
+		margin-top: 0.25rem;
 	}
 
 	.timelineWrap {
-		padding: 4rem 0;
-	}
-
-	.date {
-		font-size: 0.78rem;
-	}
-
-	.title {
-		font-size: 0.6rem;
+		padding: 2.5rem 0 2rem;
 	}
 
 	.actions {
 		flex-direction: column;
-	}
-}
-
-@media (max-width: 480px) {
-	.marker {
-		width: 14px;
-		height: 14px;
-	}
-
-	.todayMarker {
-		width: 18px;
-		height: 18px;
 	}
 }
