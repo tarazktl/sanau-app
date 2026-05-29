@@ -6,7 +6,7 @@ import {
 	IconArrowMoveRightFilled,
 	IconSettingsAutomation,
 } from '@tabler/icons-react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRouter } from 'next/navigation';
 
@@ -25,6 +25,7 @@ import {
 	getReadoutIntegration,
 	getReadoutMeters,
 } from '@/entities/readout/api';
+import { convertIntegrationToReadoutPage } from '@/entities/readout/lib';
 
 import {
 	HeaderTitle,
@@ -52,6 +53,7 @@ export const ReadoutPanel: TReactFC = () => {
 	const hasSelection = selectedMeterIds.length > 0;
 	const firstSelectedId = selectedMeterIds[0];
 
+	const queryClient = useQueryClient();
 	const { push } = useRouter();
 	const [isNavigating, startTransition] = useTransition();
 
@@ -159,23 +161,6 @@ export const ReadoutPanel: TReactFC = () => {
 		useMutation({
 			mutationKey: ['readout-integration'],
 			mutationFn: getReadoutIntegration,
-			onSuccess: ({ token }) => {
-				showSuccessNotification({
-					updateId: 'readout-integration',
-					notificationProps: {
-						title: 'Считывание показаний',
-						message: 'Показания успешно считаны',
-					},
-				});
-
-				const url = buildDetailUrl({
-					token,
-					isSelectAll: 'true',
-					...(hasSelection ? { activeSelectedMeterId: firstSelectedId } : {}),
-				});
-
-				startTransition(() => push(url));
-			},
 			onError: (error: any) => {
 				showErrorNotification({
 					updateId: 'readout-integration',
@@ -202,7 +187,8 @@ export const ReadoutPanel: TReactFC = () => {
 			},
 		});
 
-		await readoutMutateAsync({
+		// 1) Считываем показания — получаем data + graph
+		const integrationResponse = await readoutMutateAsync({
 			dateFrom,
 			dateTo,
 			timeType: values.period,
@@ -210,6 +196,43 @@ export const ReadoutPanel: TReactFC = () => {
 			meterType: values.meterType as TMeterType,
 			parameterValue: values.param ?? 'ALL',
 		});
+
+		// 2) Получаем токен для навигации
+		const { token } = await getMeterIdsToken({ meterIds: selectedMeterIds });
+
+		showSuccessNotification({
+			updateId: 'readout-integration',
+			notificationProps: {
+				title: 'Считывание показаний',
+				message: 'Показания успешно считаны',
+			},
+		});
+
+		// 3) Подставляем данные интеграции в кэш readout-data
+		const convertedPage = convertIntegrationToReadoutPage(integrationResponse);
+		const readoutQueryKey = [
+			'readout-data',
+			token,
+			hasSelection ? firstSelectedId : null,
+			dateFrom,
+			dateTo,
+			values.period,
+			'',
+			values.param ?? 'ALL',
+		];
+		queryClient.setQueryData(readoutQueryKey, {
+			pages: [convertedPage],
+			pageParams: [0],
+		});
+
+		// 4) Навигация на detail-страницу
+		const url = buildDetailUrl({
+			token,
+			isSelectAll: 'true',
+			...(hasSelection ? { activeSelectedMeterId: firstSelectedId } : {}),
+		});
+
+		startTransition(() => push(url));
 	}, [
 		readoutMutateAsync,
 		selectedMeterIds,
@@ -218,6 +241,12 @@ export const ReadoutPanel: TReactFC = () => {
 		values.period,
 		values.meterType,
 		values.param,
+		queryClient,
+		buildDetailUrl,
+		hasSelection,
+		firstSelectedId,
+		push,
+		startTransition,
 	]);
 
 	// 4) Мутация: Получить токен по списку ID

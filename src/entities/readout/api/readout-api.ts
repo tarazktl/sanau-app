@@ -12,6 +12,7 @@ import {
 import {
 	IElectricReadout,
 	IGasReadout,
+	IIntegrationResponse,
 	IReadoutFilterToken,
 	IWarmReadout,
 	IWaterReadout,
@@ -181,7 +182,7 @@ export const getReadoutIntegration = async (credentials: {
 	meterIds: string[];
 	meterType: TMeterType | string;
 	parameterValue: string;
-}): Promise<{ token: string }> => {
+}): Promise<IIntegrationResponse> => {
 	const baseApi = await getBaseApi();
 	return baseApi('readout/integration', {
 		method: 'POST',

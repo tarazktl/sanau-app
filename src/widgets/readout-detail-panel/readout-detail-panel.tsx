@@ -13,7 +13,7 @@ import { parseAsBoolean, useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { useSelectedMetersStore } from '@/features/readout/readout-detail/lib/selected-meters-store';
 import { ReadoutDetail } from '@/features/readout/readout-detail/readout-detail';
@@ -24,9 +24,11 @@ import {
 	getReadoutFilterToken,
 	getReadoutIntegration,
 } from '@/entities/readout/api';
+import { convertIntegrationToReadoutPage } from '@/entities/readout/lib';
 import {
 	IElectricReadout,
 	IGasReadout,
+	IIntegrationResponse,
 	IWarmReadout,
 	IWaterReadout,
 } from '@/entities/readout/types';
@@ -119,7 +121,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 	const { mutateAsync, isPending } = useMutation({
 		mutationKey: ['readout-integration'],
 		mutationFn: getReadoutIntegration,
-		onSuccess: () => {
+		onSuccess: (response: IIntegrationResponse) => {
 			showSuccessNotification({
 				updateId: 'readout-integration',
 				notificationProps: {
@@ -127,17 +129,24 @@ export const ReadoutDetailPanel: TReactFC = () => {
 					message: 'Показания успешно считаны',
 				},
 			});
-			queryClient.invalidateQueries({
-				queryKey: [
-					'readout-data',
-					requestToken,
-					requestMeterId,
-					period === 'CURRENT' ? null : dateFrom,
-					period === 'CURRENT' ? null : dateTo,
-					period,
-					effectiveDeviceType,
-					param,
-				],
+
+			// Конвертируем ответ интеграции и подставляем в кэш readout-data
+			const readoutQueryKey = [
+				'readout-data',
+				requestToken,
+				requestMeterId,
+				dateFrom,
+				dateTo,
+				period,
+				effectiveDeviceType,
+				param,
+			];
+
+			const convertedPage = convertIntegrationToReadoutPage(response);
+
+			queryClient.setQueryData(readoutQueryKey, {
+				pages: [convertedPage],
+				pageParams: [0],
 			});
 		},
 		onError: (error: any) => {
@@ -151,8 +160,29 @@ export const ReadoutDetailPanel: TReactFC = () => {
 		},
 	});
 
+	const isCurrent = period === 'CURRENT';
+
+	const fireIntegration = useCallback(async () => {
+		showLoadingNotification({
+			notificationProps: {
+				id: 'readout-integration',
+				title: 'Считывание показаний',
+				message: 'Пожалуйста, подождите...',
+			},
+		});
+
+		await mutateAsync({
+			dateFrom,
+			dateTo,
+			timeType: period,
+			meterIds: meterIdsToReadout,
+			meterType: meterType as TMeterType,
+			parameterValue: param,
+		});
+	}, [mutateAsync, dateFrom, dateTo, period, meterIdsToReadout, meterType, param]);
+
 	const handleReadoutIntegration = async () => {
-		if (period !== 'CURRENT' && (!dateFrom || !dateTo)) {
+		if (!isCurrent && (!dateFrom || !dateTo)) {
 			showErrorNotification({
 				updateId: 'readout-integration',
 				notificationProps: {
@@ -173,23 +203,16 @@ export const ReadoutDetailPanel: TReactFC = () => {
 			return;
 		}
 
-		showLoadingNotification({
-			notificationProps: {
-				id: 'readout-integration',
-				title: 'Считывание показаний',
-				message: 'Пожалуйста, подождите...',
-			},
-		});
-
-		await mutateAsync({
-			dateFrom,
-			dateTo,
-			timeType: period,
-			meterIds: meterIdsToReadout,
-			meterType: meterType as TMeterType,
-			parameterValue: param,
-		});
+		await fireIntegration();
 	};
+
+	// Авто-запрос при выборе "Мгновенные показания" (CURRENT)
+	useEffect(() => {
+		if (isCurrent && meterIdsToReadout.length > 0 && !isPending) {
+			fireIntegration();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isCurrent, meterIdsToReadout.length]);
 
 	// Вычисляем правильный токен и meterId для запроса
 	const requestToken = (() => {
@@ -246,7 +269,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 		initialPageParam: 0,
 		getNextPageParam: (_lastPage, allPages) => allPages.length * 1,
 		queryFn: getInfiniteReadout,
-		enabled: !!dateFrom && !!dateTo,
+		enabled: !isCurrent && !!dateFrom && !!dateTo,
 	});
 
 	const infiniteReadoutData =
@@ -272,7 +295,7 @@ export const ReadoutDetailPanel: TReactFC = () => {
 					<Group wrap="nowrap" w={isMobile ? '100%' : 'auto'}>
 						<Button
 							fullWidth={isMobile}
-							disabled={isPending || !dateFrom || !dateTo}
+							disabled={isPending || (!isCurrent && (!dateFrom || !dateTo))}
 							onClick={handleReadoutIntegration}
 							leftSection={<IconSettingsAutomation size={ICON_SIZE} />}
 						>
