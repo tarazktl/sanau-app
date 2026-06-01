@@ -1,74 +1,75 @@
-/** Энергия (activeEnergy / reactiveEnergy / negativeActiveEnergy / negativeReactiveEnergy) */
+/** Энергия (positiveActiveEnergy / positiveReactiveEnergy / reverseActiveEnergy / reverseReactiveEnergy) */
 export interface IIntegrationEnergy {
-	total: number;
-	diff: number;
-	t1: number;
-	t2: number;
-	t3: number;
-	t4: number;
-	type: string;
-	totalGreaterOrLess: boolean;
-	currentLessThanPrev: boolean;
+	id: string;
+	t1: number | null;
+	t2: number | null;
+	t3: number | null;
+	t4: number | null;
+	total: number | null;
+	diff: number | null;
+}
+
+/** Напряжение / Ток */
+export interface IIntegrationPhase {
+	id: string;
+	phaseA: number | null;
+	phaseB: number | null;
+	phaseC: number | null;
+	diff: number | null;
+	zeroPhase?: number | null;
+	type: string | null;
 	incorrectData: boolean;
 	successfulRead: boolean;
-	createdAt: string;
-	syncAt: string;
-	fixedAt: string;
+	createdAt: string | null;
+	syncAt: string | null;
+	fixedAt: string | null;
 }
 
 /** Мощность из интеграции */
 export interface IIntegrationPower {
 	id: string;
-	instantKw: number;
-	diff: number;
-	maxKw: number;
+	instantKw: number | null;
+	diff: number | null;
+	maxKw: number | null;
 	activePower: number | null;
 	reactivePower: number | null;
 	fullPower: number | null;
 	coefficient: number | null;
 	frequency: number | null;
-	type: string;
+	type: string | null;
 	incorrectData: boolean;
 	successfulRead: boolean;
-	maxKwFixedTime: string;
-	createdAt: string;
-	syncAt: string;
-	fixedAt: string;
-}
-
-/** Элемент графика */
-export interface IIntegrationGraphValue {
-	fixedAt: string;
-	value: number;
+	maxKwFixedTime: string | null;
+	createdAt: string | null;
+	syncAt: string | null;
+	fixedAt: string | null;
 }
 
 /** Элемент data[] из ответа интеграции */
 export interface IIntegrationReadoutItem {
-	activeEnergy: IIntegrationEnergy | null;
-	reactiveEnergy: IIntegrationEnergy | null;
-	negativeActiveEnergy: IIntegrationEnergy | null;
-	negativeReactiveEnergy: IIntegrationEnergy | null;
-	power: IIntegrationPower | null;
-	amperage: any | null;
-	voltage: any | null;
-	serial: number;
+	index: number;
 	id: string;
+	deviceId: string;
+	positiveActiveEnergy: IIntegrationEnergy | null;
+	positiveReactiveEnergy: IIntegrationEnergy | null;
+	reverseActiveEnergy: IIntegrationEnergy | null;
+	reverseReactiveEnergy: IIntegrationEnergy | null;
+	power: IIntegrationPower | null;
+	amperage: IIntegrationPhase | null;
+	voltage: IIntegrationPhase | null;
 	fixedAt: string;
-}
-
-/** Элемент graph[] из ответа интеграции */
-export interface IIntegrationGraphItem {
-	activeEnergy: IIntegrationGraphValue | null;
-	reactiveEnergy: IIntegrationGraphValue | null;
-	power: IIntegrationGraphValue | null;
-	amperage: IIntegrationGraphValue | null;
-	voltage: IIntegrationGraphValue | null;
-	fixedAt: string;
-	serial: number;
+	type: string;
+	teploValues: any | null;
 }
 
 /** Полный ответ /readout/integration */
 export interface IIntegrationResponse {
+	page: number;
+	size: number;
+	hasNext: boolean;
+	totalPage: number;
+	totalElementsOnPage: number;
+	elementsSize: number;
+	hasPrimaryEnergy: boolean | null;
 	data: IIntegrationReadoutItem[];
-	graph: IIntegrationGraphItem[];
 }
