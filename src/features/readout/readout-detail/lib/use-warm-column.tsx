@@ -303,6 +303,31 @@ export const useWarmColumns = (paramType: WarmParamType | string) => {
     ],
   };
 
+  const time = {
+    id: "time",
+    title: <Text ta="center">Время (часы)</Text>,
+    columns: [
+      {
+        accessor: "workTime",
+        title: "Время работы",
+        textAlignment: "center",
+        render: (record: IWarmReadout) => {
+          const val = record.workTime;
+          return <>{val !== null && val !== undefined ? val : "-"}</>;
+        },
+      },
+      {
+        accessor: "idleTime",
+        title: "Время простоя",
+        textAlignment: "center",
+        render: (record: IWarmReadout) => {
+          const val = record.idleTime;
+          return <>{val !== null && val !== undefined ? val : "-"}</>;
+        },
+      },
+    ],
+  };
+
   if (paramType === "energy") {
     return [defaultColumn, energy];
   }
@@ -319,5 +344,5 @@ export const useWarmColumns = (paramType: WarmParamType | string) => {
     return [defaultColumn, volume];
   }
 
-  return [defaultColumn, energy, temp, weight, volume];
+  return [defaultColumn, energy, temp, weight, volume, time];
 };

@@ -51,4 +51,6 @@ export interface IWarmReadout {
     t2: number;
     diff1?: number;
   };
+  workTime: number | null;
+  idleTime: number | null;
 }
