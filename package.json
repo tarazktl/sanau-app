@@ -1,6 +1,6 @@
 {
 	"name": "sanau",
-	"version": "1.8.0",
+	"version": "1.9.0",
 	"private": true,
 	"scripts": {
 		"dev": "cross-env NODE_OPTIONS=--inspect next dev",

@@ -327,7 +327,12 @@ function RowImpl(props: StructureTreeRowProps) {
 	return (
 		<div
 			style={rowStyle}
-			onClick={(e) => node.handleClick(e)}
+			onClick={(e) => {
+				node.handleClick(e);
+				if (hasChildren) {
+					handleToggle();
+				}
+			}}
 			onMouseEnter={(e) => {
 				(e.currentTarget as HTMLDivElement).style.backgroundColor = isSelected
 					? 'var(--mantine-color-blue-light)'
