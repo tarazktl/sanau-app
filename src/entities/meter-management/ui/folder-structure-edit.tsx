@@ -5,7 +5,12 @@ import '@/entities/configuration/lib/style.css';
 
 import { Center, Loader, Stack } from '@mantine/core';
 import { useViewportSize } from '@mantine/hooks';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+	useMutation,
+	useQueries,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +29,6 @@ import { MODAL_ID_UPDATE_FREQUENCY } from '@/shared/global-id/modal-id.constants
 
 import { getFolderStructure, moveFolder } from '../api/meter-management-api';
 import { useFolderStructureTreeStore } from '../lib/config-structure-tree';
-import { useRootFolderStructureMeters } from '../lib/use-structure-api';
 import {
 	CreateFolderType,
 	FolderStructure,
@@ -47,14 +51,7 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 	openCreateModal,
 	openEditModal,
 }) => {
-	const {
-		expandedKeys,
-		setExpandedKeys,
-		setTreeData,
-		treeData,
-		addChildren,
-		moveNode,
-	} = useFolderStructureTreeStore();
+	const { expandedKeys, setExpandedKeys } = useFolderStructureTreeStore();
 
 	const queryClient = useQueryClient();
 	const treeRef = useRef<TreeApi<FolderStructure>>(null);
@@ -71,15 +68,14 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 
 	const [loadingNodeId, setLoadingNodeId] = useState<string | null>(null);
 
-	// Загрузка корневых данных
-	const { data: rootData, isLoading: rootLoading } =
-		useRootFolderStructureMeters({
-			searchText: '',
-			parentId: null,
-			deviceTypeCode: deviceType,
-		});
+	// Корень дерева
+	const { data: rootData, isLoading: rootLoading } = useQuery({
+		queryKey: ['rootStructureMeters', deviceType],
+		queryFn: () => getFolderStructure({ deviceTypeCode: deviceType }),
+		enabled: !!deviceType && !searchQueryText,
+	});
 
-	// Загрузка данных поиска
+	// Полное дерево по поиску (сервер возвращает уже развёрнутую структуру)
 	const { data: searchData, isLoading: searchLoading } = useQuery({
 		queryKey: ['folder-structure-search', deviceType, searchQueryText],
 		enabled: !!searchQueryText && !!deviceType,
@@ -90,39 +86,67 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 			}),
 	});
 
-	// Устанавливаем корневые данные
-	useEffect(() => {
-		if (rootData && !searchQueryText) {
-			setTreeData(rootData);
-		}
-	}, [rootData, searchQueryText, setTreeData]);
+	// Дети для каждого раскрытого узла — кэшируются React Query.
+	// В поисковом режиме не подписываемся (дерево приходит целиком из searchData).
+	const expandedKeysList = useMemo(
+		() =>
+			!searchQueryText && deviceType
+				? expandedKeys.map((k) => String(k))
+				: [],
+		[expandedKeys, searchQueryText, deviceType]
+	);
 
-	// Данные для отображения
-	const displayedTreeData = useMemo(() => {
+	const childrenQueries = useQueries({
+		queries: expandedKeysList.map((parentId) => ({
+			queryKey: ['folder-children', deviceType, parentId],
+			queryFn: () =>
+				getFolderStructure({ parentId, deviceTypeCode: deviceType }),
+			enabled: !!deviceType,
+		})),
+	});
+
+	const childrenMap = useMemo(() => {
+		const m = new Map<string, FolderStructure[]>();
+		expandedKeysList.forEach((parentId, i) => {
+			const data = childrenQueries[i]?.data;
+			if (Array.isArray(data)) m.set(parentId, data);
+		});
+		return m;
+	}, [expandedKeysList, childrenQueries]);
+
+	// Сборка дерева: корень + рекурсивная подстановка детей из кэша
+	const treeData = useMemo<FolderStructure[]>(() => {
 		if (searchQueryText && Array.isArray(searchData)) {
 			return searchData as FolderStructure[];
 		}
-		return treeData;
-	}, [searchQueryText, searchData, treeData]);
+		if (!rootData) return [];
+		const apply = (nodes: FolderStructure[]): FolderStructure[] =>
+			nodes.map((node) => {
+				const cached = childrenMap.get(node.id);
+				if (cached) {
+					return { ...node, children: apply(cached) };
+				}
+				return node;
+			});
+		return apply(rootData);
+	}, [searchQueryText, searchData, rootData, childrenMap]);
 
-	// При поиске раскрываем все узлы
+	// В режиме поиска раскрываем все ноды визуально (expandedKeys управляет UI-состоянием)
 	useEffect(() => {
-		if (searchQueryText && displayedTreeData) {
+		if (searchQueryText && Array.isArray(searchData)) {
 			const collectIds = (nodes: FolderStructure[]): string[] => {
 				const ids: string[] = [];
 				nodes.forEach((node) => {
 					ids.push(node.id);
-					if (node.children) {
-						ids.push(...collectIds(node.children));
-					}
+					if (node.children) ids.push(...collectIds(node.children));
 				});
 				return ids;
 			};
-			setExpandedKeys(collectIds(displayedTreeData));
+			setExpandedKeys(collectIds(searchData as FolderStructure[]));
 		}
-	}, [searchQueryText, displayedTreeData, setExpandedKeys]);
+	}, [searchQueryText, searchData, setExpandedKeys]);
 
-	// Мутация для перемещения
+	// Мутация перемещения. На успех инвалидируем родителей (старого и нового) — кэш сам перетянет актуальное состояние.
 	const { mutate: doMoveFolder } = useMutation({
 		mutationFn: moveFolder,
 		onSuccess: () => {
@@ -132,6 +156,12 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 					message: 'Элемент перемещен',
 				},
 			});
+			queryClient.invalidateQueries({
+				queryKey: ['rootStructureMeters', deviceType],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ['folder-children', deviceType],
+			});
 		},
 		onError: (error: any) => {
 			showErrorNotification({
@@ -140,35 +170,38 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 					message: error?.message ?? 'Не удалось переместить элемент',
 				},
 			});
-			// При ошибке перезагружаем данные
 			queryClient.invalidateQueries({
-				queryKey: ['folder-structure-root', deviceType],
+				queryKey: ['rootStructureMeters', deviceType],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ['folder-children', deviceType],
 			});
 		},
 	});
 
-	// Загрузка детей асинхронно
+	// Предзагрузка детей перед раскрытием узла (вызывается из FolderTreeRow)
 	const handleLoadChildren = useCallback(
 		async (nodeId: string) => {
 			if (!deviceType) return;
 
 			setLoadingNodeId(nodeId);
 			try {
-				const children = await getFolderStructure({
-					parentId: nodeId,
-					deviceTypeCode: deviceType,
+				await queryClient.fetchQuery({
+					queryKey: ['folder-children', deviceType, nodeId],
+					queryFn: () =>
+						getFolderStructure({ parentId: nodeId, deviceTypeCode: deviceType }),
 				});
-				if (children && children.length > 0) {
-					addChildren(nodeId, children);
+				if (!expandedKeys.includes(nodeId)) {
+					setExpandedKeys([...expandedKeys, nodeId]);
 				}
 			} finally {
 				setLoadingNodeId(null);
 			}
 		},
-		[deviceType, addChildren]
+		[deviceType, queryClient, expandedKeys, setExpandedKeys]
 	);
 
-	// Хелпер для поиска узла в дереве
+	// Поиск узла в собранном дереве (для проверки до drop)
 	const findNodeInTree = useCallback(
 		(nodes: FolderStructure[], id: string): FolderStructure | null => {
 			for (const node of nodes) {
@@ -183,7 +216,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 		[]
 	);
 
-	// Обработчик drop - перемещение только в папки
 	const handleMove = useCallback(
 		async ({
 			dragIds,
@@ -194,27 +226,27 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 			index: number;
 		}) => {
 			const movedKey = dragIds[0];
-
-			// Нельзя переместить в себя
 			if (movedKey === parentId) return;
 
-			// Если drop в папку - проверяем загружены ли дети
 			if (parentId && deviceType) {
 				const parentNode = findNodeInTree(treeData, parentId);
 				if (parentNode && parentNode.type === 'folder') {
 					const childrenLoaded =
 						Array.isArray(parentNode.children) &&
 						parentNode.children.length > 0;
-					// Если дети не загружены и папка может иметь детей - загружаем
 					if (!childrenLoaded) {
 						setLoadingNodeId(parentId);
 						try {
-							const children = await getFolderStructure({
-								parentId: parentId,
-								deviceTypeCode: deviceType,
+							await queryClient.fetchQuery({
+								queryKey: ['folder-children', deviceType, parentId],
+								queryFn: () =>
+									getFolderStructure({
+										parentId,
+										deviceTypeCode: deviceType,
+									}),
 							});
-							if (children && children.length > 0) {
-								addChildren(parentId, children);
+							if (!expandedKeys.includes(parentId)) {
+								setExpandedKeys([...expandedKeys, parentId]);
 							}
 						} finally {
 							setLoadingNodeId(null);
@@ -223,19 +255,22 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 				}
 			}
 
-			// Optimistic update
-			moveNode(movedKey, parentId);
-
-			// API call
 			doMoveFolder({
 				id: movedKey,
 				parentId: parentId,
 			});
 		},
-		[moveNode, doMoveFolder, deviceType, treeData, findNodeInTree, addChildren]
+		[
+			doMoveFolder,
+			deviceType,
+			treeData,
+			findNodeInTree,
+			queryClient,
+			expandedKeys,
+			setExpandedKeys,
+		]
 	);
 
-	// Запрет drop - только в папки
 	const disableDrop = useCallback(
 		({
 			parentNode,
@@ -245,31 +280,21 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 			dragNodes: NodeApi<FolderStructure>[];
 		}) => {
 			if (!isEditable) return true;
-
-			// Drop в root разрешен
 			if (!parentNode || parentNode.isRoot) return false;
-
-			// Нельзя drop в себя
 			const isSelf = dragNodes.some((d) => d.id === parentNode.id);
 			if (isSelf) return true;
-
-			// Только в папки
 			return parentNode.data.type !== 'folder';
 		},
 		[isEditable]
 	);
 
-	// Обработчик выбора узла
 	const handleActivate = useCallback(
 		(node: NodeApi<FolderStructure>) => {
-			// if (node.data.type === 'folder') {
-			// }
 			setSelectedMeter(node.id);
 		},
 		[setSelectedMeter]
 	);
 
-	// Обработчик добавления группы
 	const handleAddGroup = useCallback(
 		(createNode: CreateFolderType) => {
 			openCreateModal?.(createNode, null);
@@ -277,7 +302,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 		[openCreateModal]
 	);
 
-	// Обработчик редактирования
 	const handleEditGroup = useCallback(
 		(updateNode: UpdateFolderType) => {
 			openEditModal?.(updateNode);
@@ -285,7 +309,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 		[openEditModal]
 	);
 
-	// Модалка частоты
 	const openFrequencyModal = useCallback((id: string) => {
 		openAppModal(MODAL_ID_UPDATE_FREQUENCY, {
 			title: 'Обновить частоту',
@@ -293,7 +316,6 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 		});
 	}, []);
 
-	// Рендер строки
 	const renderRow = useCallback(
 		(props: any) => (
 			<FolderTreeRow
@@ -319,12 +341,11 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 	);
 
 	const { height: viewportHeight } = useViewportSize();
-	// Динамическая высота: viewport минус header, tabs, search, button и padding
 	const treeHeight = Math.max(300, viewportHeight - 240);
 
 	const isTreeLoading = rootLoading || searchLoading;
 
-	if (isTreeLoading && displayedTreeData.length === 0) {
+	if (isTreeLoading && treeData.length === 0) {
 		return (
 			<Center h={'calc(100vh - 220px)'}>
 				<Loader size="md" />
@@ -356,15 +377,12 @@ export const FolderStructureTree: TReactFC<IConfigStructureTreeProps> = ({
 
 				<Tree<FolderStructure>
 					ref={treeRef as any}
-					data={displayedTreeData}
+					data={treeData}
 					idAccessor="id"
 					childrenAccessor={(node) => {
-						// Папки всегда internal (возвращаем массив, даже пустой)
-						// Это позволяет drop в пустые папки
 						if (node.type === 'folder') {
 							return node.children ?? [];
 						}
-						// Концентраторы - листья
 						return null;
 					}}
 					openByDefault={false}

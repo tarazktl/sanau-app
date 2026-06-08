@@ -11,7 +11,12 @@ import {
 	createFolder,
 	updateFolder,
 } from '@/entities/meter-management/api/meter-management-api';
-import { useFolderStructureTreeStore } from '@/entities/meter-management/lib/config-structure-tree';
+import {
+	addNodeToTreeCache,
+	invalidateTree,
+	updateNodeInTreeCache,
+} from '@/entities/meter-management/lib/tree-cache';
+import type { FolderStructure } from '@/entities/meter-management/types/meter-management-type';
 
 import {
 	showErrorNotification,
@@ -58,7 +63,6 @@ function CreateFolderModalComponent({
 	} = innerProps.formProps || {};
 	const [deviceTypeCode] = useQueryState('deviceType');
 
-	const { addNode, updateNodeInTree } = useFolderStructureTreeStore();
 	const [socketData, setSocketData] = useState<WsSocketResponse | null>(null); // Declare socketData state variable and setSocketData function
 	const [subscribed, setSubscribed] = useState(false);
 	const onClose = () => {
@@ -71,13 +75,26 @@ function CreateFolderModalComponent({
 		mutationKey: ['createFolder'],
 		mutationFn: createFolder,
 		onSuccess: (data: any) => {
-			addNode({
-				id: data.id,
-				title: type === 'folder' ? data.title : data.ip,
-				parentId: data.parentId ?? null,
-				type: type ?? 'folder',
-				port: data.port ?? form.values.port,
-			});
+			if (deviceTypeCode) {
+				const newNode: FolderStructure = {
+					id: data.id,
+					parentId: data.parentId ?? null,
+					type: type ?? 'folder',
+					hasChild: false,
+					deviceTypeCode,
+					detail:
+						type === 'folder'
+							? { title: data.title }
+							: { ip: data.ip, port: data.port ?? form.values.port },
+					children: [],
+				};
+				addNodeToTreeCache(
+					queryClient,
+					deviceTypeCode,
+					data.parentId ?? null,
+					newNode
+				);
+			}
 
 			showSuccessNotification({
 				updateId: 'create-folder',
@@ -86,9 +103,7 @@ function CreateFolderModalComponent({
 					message: 'Папка создана',
 				},
 			});
-			queryClient.invalidateQueries({
-				queryKey: ['rootStructureMeters', deviceTypeCode],
-			});
+			if (deviceTypeCode) invalidateTree(queryClient, deviceTypeCode);
 			onClose();
 		},
 		onError: (error) => {
@@ -107,13 +122,14 @@ function CreateFolderModalComponent({
 		mutationKey: ['updateFolder'],
 		mutationFn: updateFolder,
 		onSuccess: (data: any) => {
-			console.log('data update', data);
-			updateNodeInTree({
-				id: id ?? '',
-				title: type === 'folder' ? data.title : form.values.ip,
-				type: type ?? 'folder',
-				port: form.values.port ?? '',
-			});
+			if (deviceTypeCode && id) {
+				updateNodeInTreeCache(queryClient, deviceTypeCode, id, {
+					detail:
+						type === 'folder'
+							? { title: data.title }
+							: { ip: form.values.ip, port: form.values.port },
+				});
+			}
 
 			showSuccessNotification({
 				updateId: 'update-folder',
@@ -122,9 +138,7 @@ function CreateFolderModalComponent({
 					message: 'Папка обновлена',
 				},
 			});
-			queryClient.invalidateQueries({
-				queryKey: ['rootStructureMeters', deviceTypeCode],
-			});
+			if (deviceTypeCode) invalidateTree(queryClient, deviceTypeCode);
 			onClose();
 		},
 		onError: (error) => {

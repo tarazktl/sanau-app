@@ -12,7 +12,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseAsInteger, useQueryState } from 'nuqs';
 
 import { updateCoefTransform } from '@/entities/meter-management/api/device-meter-api';
-import { useFolderStructureTreeStore } from '@/entities/meter-management/lib/config-structure-tree';
 
 import {
 	SELECTED_METER,
@@ -46,8 +45,6 @@ function CoefTransformModalComponent({
 	const { id, phaseCoeff1, phaseCoeff2, isMain, isFider } =
 		innerProps.formProps || {};
 	const [deviceTypeCode] = useQueryState('deviceType');
-
-	const { addNode, updateNodeInTree } = useFolderStructureTreeStore();
 
 	const onClose = () => {
 		closeModal();

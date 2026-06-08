@@ -40,6 +40,12 @@ import { synchronizationConcentrator } from '../api/device-meter-api';
 import { deleteFolder } from '../api/meter-management-api';
 import { useFolderStructureTreeStore } from '../lib/config-structure-tree';
 import {
+	invalidateTree,
+	removeNodeFromTreeCache,
+	restoreTree,
+	snapshotTree,
+} from '../lib/tree-cache';
+import {
 	CreateFolderType,
 	FolderStructure,
 	UpdateFolderType,
@@ -61,7 +67,6 @@ const RenderStructureItem = ({
 	openFrequencyModal?: (id: string) => void;
 }) => {
 	const {
-		removeNode,
 		openConcentratorInfoDrawer,
 		setOpenedConcentratorInfoDrawerId,
 	} = useFolderStructureTreeStore();
@@ -72,6 +77,7 @@ const RenderStructureItem = ({
 	const [selectedStructure, setSelectedMeter] = useQueryState(SELECTED_METER, {
 		defaultValue: '',
 	});
+	const [deviceType] = useQueryState('deviceType', { defaultValue: '' });
 
 	const { mutate: synchronizationConcentratorMutation } = useMutation({
 		mutationKey: ['synchronizationConcentrator'],
@@ -115,6 +121,14 @@ const RenderStructureItem = ({
 	const { mutate: deleteFolderMutation } = useMutation({
 		mutationKey: ['deleteFolder'],
 		mutationFn: deleteFolder,
+		onMutate: async (variables) => {
+			const dt = deviceType || node.deviceTypeCode;
+			await queryClient.cancelQueries({ queryKey: ['rootStructureMeters', dt] });
+			await queryClient.cancelQueries({ queryKey: ['folder-children', dt] });
+			const snapshot = snapshotTree(queryClient, dt);
+			removeNodeFromTreeCache(queryClient, dt, variables.id);
+			return { snapshot, dt };
+		},
 		onSuccess: () => {
 			showSuccessNotification({
 				updateId: 'delete-folder',
@@ -123,12 +137,9 @@ const RenderStructureItem = ({
 					message: 'Папка удалена',
 				},
 			});
-			removeNode(node.id);
-			queryClient.invalidateQueries({
-				queryKey: ['rootStructureMeters'],
-			});
 		},
-		onError: (error) => {
+		onError: (error, _variables, context) => {
+			if (context) restoreTree(queryClient, context.snapshot);
 			showErrorNotification({
 				updateId: 'delete-folder',
 				notificationProps: {
@@ -136,6 +147,9 @@ const RenderStructureItem = ({
 					message: error.message ?? 'Ошибка при удалении папки',
 				},
 			});
+		},
+		onSettled: (_data, _err, _variables, context) => {
+			invalidateTree(queryClient, context?.dt ?? deviceType);
 		},
 	});
 

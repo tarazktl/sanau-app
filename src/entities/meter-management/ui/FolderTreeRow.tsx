@@ -16,6 +16,7 @@ import {
 	IconWavesElectricity,
 } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryState } from 'nuqs';
 
 import { useParams } from 'next/navigation';
 
@@ -34,6 +35,12 @@ import {
 import { synchronizationConcentrator } from '../api/device-meter-api';
 import { deleteFolder } from '../api/meter-management-api';
 import { useFolderStructureTreeStore } from '../lib/config-structure-tree';
+import {
+	invalidateTree,
+	removeNodeFromTreeCache,
+	restoreTree,
+	snapshotTree,
+} from '../lib/tree-cache';
 import type {
 	CreateFolderType,
 	FolderStructure,
@@ -103,12 +110,14 @@ function RowImpl(props: RowProps) {
 	const isSelected = selectedKey === nodeId;
 
 	const {
-		removeNode,
+		expandedKeys,
+		setExpandedKeys,
 		openConcentratorInfoDrawer,
 		setOpenedConcentratorInfoDrawerId,
 	} = useFolderStructureTreeStore();
 	const queryClient = useQueryClient();
 	const { meterType } = useParams();
+	const [deviceType] = useQueryState('deviceType', { defaultValue: '' });
 
 	const [showDropHighlight, setShowDropHighlight] = useState(false);
 	const [isNodeLoading, setIsNodeLoading] = useState(false);
@@ -164,18 +173,24 @@ function RowImpl(props: RowProps) {
 		return () => clearTimeout(t);
 	}, [node, hasChildren]);
 
-	// При открытии загружаем детей
+	// При раскрытии — догружаем детей в кэш и добавляем nodeId в expandedKeys;
+	// при сворачивании — убираем из expandedKeys, чтобы погасить подписку useQueries.
 	const handleToggle = async () => {
-		if (!node.isOpen && hasChildren && onLoadChildren) {
-			const childrenLoaded = Array.isArray(s.children) && s.children.length > 0;
-			if (!childrenLoaded) {
-				setIsNodeLoading(true);
-				try {
-					await onLoadChildren(nodeId);
-				} finally {
-					setIsNodeLoading(false);
+		if (!node.isOpen) {
+			if (hasChildren && onLoadChildren) {
+				const childrenLoaded =
+					Array.isArray(s.children) && s.children.length > 0;
+				if (!childrenLoaded) {
+					setIsNodeLoading(true);
+					try {
+						await onLoadChildren(nodeId);
+					} finally {
+						setIsNodeLoading(false);
+					}
 				}
 			}
+		} else {
+			setExpandedKeys(expandedKeys.filter((k) => String(k) !== nodeId));
 		}
 		node.toggle();
 	};
@@ -218,24 +233,28 @@ function RowImpl(props: RowProps) {
 		});
 	};
 
-	// Delete
+	// Delete (с оптимистичным обновлением)
 	const { mutate: deleteFolderMutation } = useMutation({
 		mutationKey: ['deleteFolder'],
 		mutationFn: deleteFolder,
+		onMutate: async (variables) => {
+			const dt = deviceType || s.deviceTypeCode;
+			await queryClient.cancelQueries({ queryKey: ['rootStructureMeters', dt] });
+			await queryClient.cancelQueries({ queryKey: ['folder-children', dt] });
+			const snapshot = snapshotTree(queryClient, dt);
+			removeNodeFromTreeCache(queryClient, dt, variables.id);
+			return { snapshot, dt };
+		},
 		onSuccess: () => {
 			showSuccessNotification({
 				updateId: 'delete-folder',
 				notificationProps: {
 					title: 'Успешно',
-					// message: 'Папка удалена',
 				},
 			});
-			removeNode(s.id);
-			queryClient.invalidateQueries({
-				queryKey: ['rootStructureMeters'],
-			});
 		},
-		onError: (error: any) => {
+		onError: (error: any, _variables, context) => {
+			if (context) restoreTree(queryClient, context.snapshot);
 			showErrorNotification({
 				updateId: 'delete-folder',
 				notificationProps: {
@@ -243,6 +262,9 @@ function RowImpl(props: RowProps) {
 					message: error.message ?? 'Ошибка при удалении ',
 				},
 			});
+		},
+		onSettled: (_data, _err, _variables, context) => {
+			invalidateTree(queryClient, context?.dt ?? deviceType);
 		},
 	});
 

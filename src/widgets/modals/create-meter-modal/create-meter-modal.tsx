@@ -25,7 +25,7 @@ import {
   getConnectionTypes,
   updateMeter
 } from "@/entities/meter-management/api/device-meter-api";
-import { useFolderStructureTreeStore } from "@/entities/meter-management/lib/config-structure-tree";
+import { invalidateTree } from "@/entities/meter-management/lib/tree-cache";
 import {
   CreateMeterType
 } from "@/entities/meter-management/types/meter-management-type";
@@ -167,8 +167,6 @@ function CreateMeterModalComponent({
     type,
   } = data || {};
 
-  const { addNode, updateNodeInTree } = useFolderStructureTreeStore();
-
   const onClose = () => {
     closeModal();
   };
@@ -266,9 +264,11 @@ export const CreateMeterModalForm: TReactFC<{
           message: socketData?.message ?? "Счетчик создан",
         },
       });
-      queryClient.invalidateQueries({
-        queryKey: ["rootStructureMeters", deviceTypeCode],
-      });
+
+      if (deviceTypeCode) {
+        invalidateTree(queryClient, deviceTypeCode);
+      }
+      queryClient.invalidateQueries({ queryKey: ["meter-table-data"] });
 
       onClose();
     },

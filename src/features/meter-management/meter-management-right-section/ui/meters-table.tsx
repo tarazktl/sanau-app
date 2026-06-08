@@ -31,6 +31,13 @@ import {
 } from '@/entities/meter-management/api/device-meter-api';
 
 import {
+	invalidateTree,
+	removeNodeFromTreeCache,
+	restoreTree,
+	snapshotTree,
+} from '@/entities/meter-management/lib/tree-cache';
+
+import {
 	OptionsMenuButton,
 	PAGE_SIZE,
 	SELECTED_METER,
@@ -187,6 +194,17 @@ export const MetersTable: TReactFC = () => {
 			isDirect
 				? deleteDirectMeter({ id, deviceTypeCode })
 				: deleteMeter({ id, deviceTypeCode }),
+		onMutate: async (variables) => {
+			await queryClient.cancelQueries({
+				queryKey: ['rootStructureMeters', deviceType],
+			});
+			await queryClient.cancelQueries({
+				queryKey: ['folder-children', deviceType],
+			});
+			const snapshot = snapshotTree(queryClient, deviceType);
+			removeNodeFromTreeCache(queryClient, deviceType, variables.id);
+			return { snapshot };
+		},
 		onSuccess: () => {
 			showSuccessNotification({
 				updateId: 'deleteMeter',
@@ -194,6 +212,18 @@ export const MetersTable: TReactFC = () => {
 					title: 'Счетчик успешно удален',
 				},
 			});
+		},
+		onError: (error, _variables, context) => {
+			if (context) restoreTree(queryClient, context.snapshot);
+			showErrorNotification({
+				updateId: 'deleteMeter',
+				notificationProps: {
+					title: 'Ошибка при удалении счетчика',
+					message: error.message ?? 'Не удалось удалить счетчика',
+				},
+			});
+		},
+		onSettled: () => {
 			queryClient.invalidateQueries({
 				queryKey: [
 					'meter-table-data',
@@ -204,18 +234,7 @@ export const MetersTable: TReactFC = () => {
 					pageNumber,
 				],
 			});
-			queryClient.invalidateQueries({
-				queryKey: ['rootStructureMeters', deviceType],
-			});
-		},
-		onError: (error) => {
-			showErrorNotification({
-				updateId: 'deleteMeter',
-				notificationProps: {
-					title: 'Ошибка при удалении счетчика',
-					message: error.message ?? 'Не удалось удалить счетчика',
-				},
-			});
+			invalidateTree(queryClient, deviceType);
 		},
 	});
 
