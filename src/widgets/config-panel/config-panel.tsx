@@ -11,9 +11,17 @@ import { AdminLayoutHeaderPortal } from '@/entities/admin-layout';
 import { RenderTreeEdit } from '@/entities/configuration/render-tree';
 import { RenderArboristTreeEdit } from '@/entities/configuration/render-tree-edit';
 
-import { HeaderTitle, ICON_SIZE, MeterTypeTabs, TReactFC } from '@/shared';
+import {
+	HeaderTitle,
+	ICON_SIZE,
+	MeterTypeTabs,
+	TReactFC,
+	useMeterTypeAccessGuard,
+} from '@/shared';
 
 export const ConfigPanel: TReactFC = () => {
+	useMeterTypeAccessGuard({ path: 'configuration' });
+
 	const openAppSettingsModal = () => {
 		openAppModal('modal-id-config-settings', {
 			title: 'Настройки группы',

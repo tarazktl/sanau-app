@@ -26,6 +26,7 @@ import {
 	showErrorNotification,
 	showLoadingNotification,
 	showSuccessNotification,
+	useMeterTypeAccessGuard,
 } from '@/shared';
 
 // ── helpers: безопасные даты
@@ -70,6 +71,8 @@ const normalizeRange = (
 };
 
 export const MonitoringPanel: TReactFC = () => {
+	useMeterTypeAccessGuard({ path: 'monitoring' });
+
 	const { meterType } = useParams<{ meterType: TMeterType }>();
 	const { push } = useRouter();
 

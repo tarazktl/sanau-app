@@ -20,6 +20,7 @@ import {
 	showErrorNotification,
 	showLoadingNotification,
 	showSuccessNotification,
+	useMeterTypeAccessGuard,
 } from '@/shared';
 
 export const OperatorGroupPermissionPanel = () => {
@@ -29,6 +30,11 @@ export const OperatorGroupPermissionPanel = () => {
 		operatorId: string;
 		meterType: string;
 	}>();
+
+	useMeterTypeAccessGuard({
+		path: `operators/${meterType}/group-permission`,
+		finalPath: `operators/meterType/group-permission/${operatorId}`,
+	});
 
 	const { data: operator } = useQuery({
 		queryKey: ['operator', operatorId],

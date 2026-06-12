@@ -3,30 +3,19 @@
 import { Carousel } from '@mantine/carousel';
 import { Group, Loader, Tabs, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { useQuery } from '@tanstack/react-query';
 import { match } from 'ts-pattern';
 
 import { useParams, useRouter } from 'next/navigation';
 
-import { getCurrentUser } from '@/entities/current-user/api/current-user-api';
-import { FULL_ACCESS_ROLES } from '@/entities/current-user/types/current-user-types';
-import { getServiceStatus } from '@/entities/service/api/service-api';
+import { TReactFC } from '@/shared';
 
-import { IPrivileges, TReactFC } from '@/shared';
-
-import {
-	getPrivilegeContext,
-	meterTypeTabOptions,
-} from './lib/meter-type-tab-options';
+import { meterTypeTabOptions } from './lib/meter-type-tab-options';
+import { useAccessibleMeterTypes } from './lib/use-accessible-meter-types';
 
 interface MeterTypeTabsProps {
 	path: string;
 	finalPath?: string;
 }
-
-const hasPrivilege = (codes: string[], profilePrivileges: IPrivileges[]) => {
-	return profilePrivileges.some((p) => codes.includes(p.code || ''));
-};
 
 export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 	path,
@@ -34,30 +23,13 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 }) => {
 	const router = useRouter();
 	const { meterType } = useParams();
+	const { tabs, isLoading } = useAccessibleMeterTypes(path);
 
-	const { data: serviceData, isLoading } = useQuery({
-		queryKey: ['service-status'],
-		queryFn: getServiceStatus,
-	});
-
-	const { data: profileData, isLoading: isProfileLoading } = useQuery({
-		queryKey: ['current-user'],
-		queryFn: getCurrentUser,
-	});
-
-	const isFullAccess =
-		profileData?.role && FULL_ACCESS_ROLES.includes(profileData.role);
-
-	const privilegeContext = getPrivilegeContext(path);
-
-	const viewedTabs = serviceData?.filter((item) => item.active === true);
-
-	const setQueryParamValue = (meterType: string) => {
-		if (finalPath) {
-			router.push(`/${finalPath.replace('meterType', meterType as string)}`);
-		} else {
-			router.push(`/${path}/${meterType}`);
-		}
+	const goToTab = (target: string) => {
+		const url = finalPath
+			? `/${finalPath.replace('meterType', target)}`
+			: `/${path}/${target}`;
+		router.push(url);
 	};
 
 	const isMobile = useMediaQuery('(max-width: 48em)');
@@ -73,24 +45,12 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 				slideGap="md"
 				emblaOptions={{ loop: false, align: 'start', slidesToScroll: 1 }}
 			>
-				{viewedTabs?.map((item) => {
-					if (item.type === 'mobile') {
-						return null;
-					}
-					if (!isFullAccess) {
-						const hasPrivilegeForTab = hasPrivilege(
-							meterTypeTabOptions[item.type].privileges[privilegeContext],
-							profileData?.privileges || []
-						);
-						if (!hasPrivilegeForTab) {
-							return null;
-						}
-					}
-					const { icon, label } = meterTypeTabOptions[item.type];
+				{tabs.map((item) => {
+					const { label } = meterTypeTabOptions[item.type];
 					return (
 						<Carousel.Slide
 							key={item.id}
-							onClick={() => setQueryParamValue(item.type)}
+							onClick={() => goToTab(item.type)}
 						>
 							<Group
 								style={{
@@ -117,7 +77,7 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 		<Tabs
 			mb="md"
 			value={meterType as string}
-			onChange={(meterType) => meterType && setQueryParamValue(meterType)}
+			onChange={(target) => target && goToTab(target)}
 		>
 			{match(isLoading)
 				.with(true, () => (
@@ -131,20 +91,7 @@ export const MeterTypeTabs: TReactFC<MeterTypeTabsProps> = ({
 				))
 				.otherwise(() => (
 					<Tabs.List>
-						{viewedTabs?.map((item) => {
-							if (item.type === 'mobile') {
-								return null;
-							}
-							if (!isFullAccess) {
-								const hasPrivilegew = hasPrivilege(
-									meterTypeTabOptions[item.type].privileges[privilegeContext],
-									profileData?.privileges || []
-								);
-								if (!hasPrivilegew) {
-									return null;
-								}
-							}
-
+						{tabs.map((item) => {
 							const { icon, label } = meterTypeTabOptions[item.type];
 							return (
 								<Tabs.Tab leftSection={icon} key={item.id} value={item.type}>

@@ -36,9 +36,12 @@ import {
 	showErrorNotification,
 	showLoadingNotification,
 	showSuccessNotification,
+	useMeterTypeAccessGuard,
 } from '@/shared';
 
 export const ReadoutPanel: TReactFC = () => {
+	useMeterTypeAccessGuard({ path: 'readout' });
+
 	// 1) Единый источник query-значений + дефолты
 	const { values } = useReadoutQuery({
 		period: 'DAILY',
